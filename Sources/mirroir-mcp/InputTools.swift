@@ -44,7 +44,9 @@ extension MirroirMCP {
                 the action does not lead to another screen; a short scroll of a long list \
                 can stay the same screen, so check a scroll with `expect`. With neither, \
                 a swipe that moves nothing is sent once more, and the reply says when the \
-                screen still did not move (end of the content, or a dropped gesture).
+                screen still did not move (end of the content, or a dropped gesture). \
+                A horizontal swipe is judged on the row it crosses; a horizontal row \
+                that never moves with swipe may move with drag.
                 """,
             inputSchema: [
                 "type": .string("object"),
@@ -97,7 +99,8 @@ extension MirroirMCP {
                 }
                 // With expect or expect_change, its check is the authority on what the swipe did.
                 guard let expectation else {
-                    return swipeCheckingMovement(ctx: ctx, reply: reply, swipe: send)
+                    return swipeCheckingMovement(
+                        ctx: ctx, from: (fromX, fromY), to: (toX, toY), reply: reply, swipe: send)
                 }
                 if let error = send() { return .error(error) }
                 return ActionExpectation.check(
@@ -112,7 +115,8 @@ extension MirroirMCP {
                 Drag from one point to another on the mirrored iPhone screen \
                 with sustained contact. Unlike swipe (quick flick), drag is a \
                 slow deliberate movement for rearranging icons, adjusting sliders, \
-                and drag-and-drop operations. Coordinates are relative to the \
+                drag-and-drop operations, and scrolling a horizontal row that does \
+                not move with swipe. Coordinates are relative to the \
                 iPhone Mirroring window.
                 """,
             inputSchema: [

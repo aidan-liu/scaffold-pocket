@@ -35,6 +35,29 @@ enum SwipeMovement: Equatable {
     /// under 1%; a scroll of a few rows changes far more.
     static let movedShare: Double = 0.01
 
+    /// Half the height of the band a horizontal swipe is judged on, as a
+    /// fraction of the window height. A horizontal swipe moves one row (a
+    /// carousel, a row of chips): judged on the whole screen, the static text
+    /// above and below that row outweighs the row that moved.
+    static let horizontalRowHalfHeight: Double = 0.1
+
+    /// The band a swipe from (`fromX`, `fromY`) to (`toX`, `toY`) is judged on:
+    /// for a mostly horizontal swipe, the row around its height within
+    /// `content`; otherwise `content` itself.
+    static func band(fromX: Double, fromY: Double, toX: Double, toY: Double,
+                     windowHeight: Double, content: ClosedRange<Double>) -> ClosedRange<Double> {
+        guard windowHeight > 0, isHorizontal(fromX: fromX, fromY: fromY, toX: toX, toY: toY) else { return content }
+        let rowY = (fromY + toY) / 2 / windowHeight
+        let low = max(content.lowerBound, rowY - horizontalRowHalfHeight)
+        let high = min(content.upperBound, rowY + horizontalRowHalfHeight)
+        return low < high ? low ... high : content
+    }
+
+    /// Whether a swipe from (`fromX`, `fromY`) to (`toX`, `toY`) is mostly horizontal.
+    static func isHorizontal(fromX: Double, fromY: Double, toX: Double, toY: Double) -> Bool {
+        abs(toX - fromX) > abs(toY - fromY)
+    }
+
     /// Judged on the text in the band when either read has some: the text in
     /// place means still, even while the pixels change (an autoplaying card, a
     /// video, an animated banner). With no text at all, on the pixels.
@@ -65,10 +88,14 @@ extension MirroirMCP {
     /// one moves nothing either, the reply says so instead of plain success.
     /// Returns the reply, or the swipe's own error.
     static func swipeCheckingMovement(
-        ctx: TargetContext, reply: String, swipe: () -> String?
+        ctx: TargetContext, from: (x: Double, y: Double), to: (x: Double, y: Double),
+        reply: String, swipe: () -> String?
     ) -> MCPToolResult {
-        let band = ScrollSeeker.band(for: ctx.profile, orientation: ctx.bridge.getOrientation())
         let height = Double(ctx.bridge.getWindowInfo()?.size.height ?? 0)
+        let band = SwipeMovement.band(
+            fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, windowHeight: height,
+            content: ScrollSeeker.band(for: ctx.profile, orientation: ctx.bridge.getOrientation()))
+        let horizontal = SwipeMovement.isHorizontal(fromX: from.x, fromY: from.y, toX: to.x, toY: to.y)
         let read = { ctx.ocrDescriber.describe(settleTimeoutUs: EnvConfig.frameSettleTimeoutUs) }
         let judge = { SwipeMovement.judge(before: $0, after: $1, band: band, windowHeight: height) }
         let before = height > 0 ? read() : nil
@@ -83,8 +110,12 @@ extension MirroirMCP {
         case .moved:
             return .text(reply + " (the first swipe moved nothing and was sent again; the second moved the screen)")
         case .still:
-            return .text(reply + ", but the screen did not move, also after a second swipe: the content is at "
-                + "its end, does not scroll that way, or the gesture is not reaching it")
+            let still = reply + ", but the screen did not move, also after a second swipe: the content is at "
+                + "its end, does not scroll that way, or the gesture is not reaching it"
+            guard horizontal else { return .text(still) }
+            DebugLog.log("swipe", "horizontal swipe moved nothing twice")
+            return .text(still + ". A horizontal row that ignores swipes may move with drag over the same "
+                + "points; a drag across a list row can trigger that row's swipe actions")
         case .unknown:
             return .text(reply + " (the first swipe moved nothing and was sent again)")
         }

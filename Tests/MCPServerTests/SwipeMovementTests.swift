@@ -104,16 +104,25 @@ final class SwipeMovementJudgeTests: XCTestCase {
 final class ScrollingScreen: ScreenDescribing, @unchecked Sendable {
     let moves: (Int) -> Bool
     let animated: Bool
+    /// When set, the list stays put and only a carousel row at y 100 moves
+    /// sideways, 30 pt for each swipe `moves` lets through.
+    let carousel: Bool
     var count: () -> Int = { 0 }
     private var reads = 0
-    init(animated: Bool = false, moves: @escaping (Int) -> Bool) {
+    init(animated: Bool = false, carousel: Bool = false, moves: @escaping (Int) -> Bool) {
         self.moves = moves
         self.animated = animated
+        self.carousel = carousel
     }
     func describe(settleTimeoutUs: UInt32?) -> ScreenDescriber.DescribeResult? {
         reads += 1
-        let offset = (0 ..< count()).filter { moves($0 + 1) }.count * 45
-        return listRead(offset: offset, frameSeed: animated ? reads : 0)
+        let moved = (0 ..< count()).filter { moves($0 + 1) }.count
+        guard carousel else { return listRead(offset: moved * 45, frameSeed: animated ? reads : 0) }
+        let still = listRead(offset: 0)
+        let cards = (0 ..< 3).map { index in
+            TapPoint(text: "Card \(index)", tapX: Double(20 + 30 * index - 30 * moved), tapY: 100, confidence: 0.95)
+        }
+        return ScreenDescriber.DescribeResult(elements: still.elements + cards, screenshotBase64: still.screenshotBase64)
     }
 }
 
@@ -149,6 +158,31 @@ final class SwipeMovementToolTests: XCTestCase {
         let reply = call(up, screen: ScrollingScreen { _ in true }, input: input)
         XCTAssertEqual(reply.text, "Swiped from (50,150) to (50,50)")
         XCTAssertEqual(input.swipeCalls.count, 1)
+    }
+
+    private let left: [String: JSONValue] = ["from_x": .number(90), "from_y": .number(100),
+                                             "to_x": .number(10), "to_y": .number(100)]
+
+    func testAHorizontalSwipeThatMovesItsRowIsSentOnceUnderStaticText() {
+        let input = StubInput()
+        let reply = call(left, screen: ScrollingScreen(carousel: true) { _ in true }, input: input)
+        XCTAssertEqual(reply.text, "Swiped from (90,100) to (10,100)")
+        XCTAssertEqual(input.swipeCalls.count, 1, "the carousel moved: judged on its row, not the static list")
+    }
+
+    func testAHorizontalRowThatNeverMovesNamesDrag() {
+        let input = StubInput()
+        let reply = call(left, screen: ScrollingScreen(carousel: true) { _ in false }, input: input)
+        XCTAssertFalse(reply.isError)
+        XCTAssertTrue(reply.text.contains("may move with drag over the same points"), reply.text)
+        XCTAssertTrue(reply.text.contains("can trigger that row's swipe actions"), reply.text)
+        XCTAssertEqual(input.swipeCalls.count, 2)
+    }
+
+    func testAVerticalStillSwipeDoesNotNameDrag() {
+        let input = StubInput()
+        let reply = call(up, screen: ScrollingScreen { _ in false }, input: input)
+        XCTAssertFalse(reply.text.contains("drag"), reply.text)
     }
 
     func testAStillSwipeIsSentOnceMoreAndReportedWhenStillAgain() {
@@ -190,5 +224,38 @@ final class SwipeMovementToolTests: XCTestCase {
         let reply = call(args, screen: nil, input: input, describer: describer)
         XCTAssertFalse(reply.isError, reply.text)
         XCTAssertEqual(input.swipeCalls.count, 1)
+    }
+}
+
+final class SwipeBandTests: XCTestCase {
+    private let content: ClosedRange<Double> = 0.1 ... 0.9
+
+    func testAHorizontalSwipeIsJudgedOnItsRow() {
+        let band = SwipeMovement.band(fromX: 300, fromY: 400, toX: 60, toY: 400, windowHeight: 800, content: content)
+        XCTAssertEqual(band.lowerBound, 0.5 - SwipeMovement.horizontalRowHalfHeight, accuracy: 1e-9)
+        XCTAssertEqual(band.upperBound, 0.5 + SwipeMovement.horizontalRowHalfHeight, accuracy: 1e-9)
+    }
+
+    func testAVerticalSwipeKeepsTheContentBand() {
+        XCTAssertEqual(SwipeMovement.band(fromX: 200, fromY: 600, toX: 200, toY: 200, windowHeight: 800,
+                                          content: content), content)
+    }
+
+    func testADiagonalSwipeThatIsMostlyVerticalKeepsTheContentBand() {
+        XCTAssertEqual(SwipeMovement.band(fromX: 100, fromY: 600, toX: 200, toY: 200, windowHeight: 800,
+                                          content: content), content)
+    }
+
+    func testARowBandIsClampedToTheContentBand() {
+        let top = SwipeMovement.band(fromX: 300, fromY: 90, toX: 60, toY: 90, windowHeight: 800, content: content)
+        XCTAssertEqual(top.lowerBound, content.lowerBound)
+        let outside = SwipeMovement.band(fromX: 300, fromY: 790, toX: 60, toY: 790, windowHeight: 800,
+                                         content: 0.1 ... 0.8)
+        XCTAssertEqual(outside, 0.1 ... 0.8, "a row outside the content band falls back to the content band")
+    }
+
+    func testNoWindowHeightKeepsTheContentBand() {
+        XCTAssertEqual(SwipeMovement.band(fromX: 300, fromY: 400, toX: 60, toY: 400, windowHeight: 0,
+                                          content: content), content)
     }
 }
