@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -40,12 +41,12 @@ const IOS_SCENARIO: &str = concat!(
     "  - assert_visible: \"Welcome\"\n",
 );
 
-/// On macOS an `ios` block has an executor — `mirroir-mcp test` — so validate
-/// accepts it and names the block. Running it without mirroir-mcp installed
+/// On macOS an `ios` block has an executor — `scaffold-pocket test` — so validate
+/// accepts it and names the block. Running it without scaffold-pocket installed
 /// is an error naming the missing binary, never a pass.
 #[cfg(target_os = "macos")]
 #[test]
-fn validate_accepts_an_ios_block_and_the_run_needs_mirroir_mcp() -> Result<(), String> {
+fn validate_accepts_an_ios_block_and_the_run_needs_scaffold_pocket() -> Result<(), String> {
     let sandbox = Sandbox::new()?;
     let scenario = sandbox.scenario("ios-target.yaml", IOS_SCENARIO)?;
 
@@ -64,9 +65,9 @@ fn validate_accepts_an_ios_block_and_the_run_needs_mirroir_mcp() -> Result<(), S
     }
 
     let run = sandbox.run(&["--run-scenario", &scenario])?;
-    if !run.is_failure() || !run.output().contains("mirroir-mcp is not installed") {
+    if !run.is_failure() || !run.output().contains("scaffold-pocket is not installed") {
         return Err(format!(
-            "an ios block with no mirroir-mcp exited {:?}.\n{}",
+            "an ios block with no scaffold-pocket exited {:?}.\n{}",
             run.code,
             run.output()
         ));
@@ -93,7 +94,7 @@ fn validate_refuses_an_ios_block_off_macos() -> Result<(), String> {
     Ok(())
 }
 
-/// A `macos` window is driven by `mirroir-mcp test` directly; mirroir-run
+/// A `macos` window is driven by `scaffold-pocket test` directly; pocket-run
 /// opens no block for it, and says so by name rather than blaming contiguity.
 #[test]
 fn validate_rejects_a_target_kind_with_no_executor() -> Result<(), String> {
@@ -269,7 +270,7 @@ fn logs_are_written_to_stderr_not_stdout() -> Result<(), String> {
             run.code, run.stdout
         ));
     }
-    if !run.stderr.contains("mirroir-run failed") || !run.stderr.contains("error.sources") {
+    if !run.stderr.contains("pocket-run failed") || !run.stderr.contains("error.sources") {
         return Err(format!(
             "stderr does not carry the failure and its cause:\n{}",
             run.stderr

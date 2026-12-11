@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests how a scene: step runs in mirroir test: the gate before any step, the report the runner reads, never compiled.
+// ABOUTME: Tests how a scene: step runs in scaffold-pocket test: the gate before any step, the report the runner reads, never compiled.
 // ABOUTME: The report bytes are pinned to runner/src/target fixtures that the Rust contract tests read too.
 
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class SceneRunTests: XCTestCase {
 
@@ -49,7 +50,7 @@ final class SceneRunTests: XCTestCase {
             framesToPredicate: verdict == .pass ? 3 : nil,
             promptTokens: 72000, completionTokens: 150, totalTokens: 72150, seconds: 12.5,
             model: "scene-stub", responseModel: "scene-stub", rejectedReplies: 0,
-            waits: 0, deciderCalls: 0, evidenceDir: "/tmp/mirroir-scene/scene-2")
+            waits: 0, deciderCalls: 0, evidenceDir: "/tmp/pocket-scene/scene-2")
     }
 
     private func result(skill: String, report scene: SceneReport, status: StepResult.StepStatus)
@@ -78,7 +79,7 @@ final class SceneRunTests: XCTestCase {
         let data = try PlaywrightReportWriter.document(
             results: [passing], screenCaptures: [0: "GOAL\n"], captureKey: "ios")
         XCTAssertEqual(String(decoding: data, as: UTF8.self),
-                       try runnerFixture("mirroir-mcp-report-scene-pass.json"))
+                       try runnerFixture("scaffold-pocket-report-scene-pass.json"))
     }
 
     func testAnInconclusiveSceneReportMatchesTheRunnerFixture() throws {
@@ -90,7 +91,7 @@ final class SceneRunTests: XCTestCase {
         let data = try PlaywrightReportWriter.document(
             results: [inconclusive], screenCaptures: [0: "MOVE FIRE\n"], captureKey: "ios")
         XCTAssertEqual(String(decoding: data, as: UTF8.self),
-                       try runnerFixture("mirroir-mcp-report-scene-inconclusive.json"))
+                       try runnerFixture("scaffold-pocket-report-scene-inconclusive.json"))
     }
 
     private func runnerFixture(_ name: String) throws -> String {
@@ -231,7 +232,7 @@ final class SceneRunTests: XCTestCase {
         XCTAssertFalse(StepResult.StepStatus.skipped.isFailure)
     }
 
-    func testAKindGameSkillGivenToMirroirTestIsAHardRefusal() throws {
+    func testAKindGameSkillGivenToPocketTestIsAHardRefusal() throws {
         let game = try write("game.md", "---\nname: Game\nkind: game\n---\n\nWatch.\n")
         let plain = try write("plain.yaml", "name: plain\napp: X\ndescription: d\nsteps:\n  - home\n")
         XCTAssertEqual(TestRunner.run(arguments: ["--dry-run", plain, game]), 1,

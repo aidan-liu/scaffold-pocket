@@ -11,7 +11,7 @@ All 47 tools exposed by the MCP server. Mutating tools require [permission](perm
 | `listen` | `seconds`?, `language`? | Hear what the phone plays, as text: records the sound iPhone Mirroring plays for up to `seconds` (1 to 60, default 10; it stops early when nothing plays from the start or once the sound has ended) and transcribes it on the Mac in `language` (BCP-47, default the Mac's). Read-only; needs macOS 26. See [Listening](#listening). |
 | `notifications` | — | The iPhone's notification banners showing on the Mac now: app, title, text and an id. Only banners the iPhone delivered are listed (their text is in the Mac's store of iPhone notifications); the Mac's own notifications are not. A banner stays a few seconds. Read-only. See [Notifications](#notifications). |
 | `open_notification` | `id` | Press a banner listed by `notifications`, which opens the notification on the iPhone in iPhone Mirroring. Refused for a banner that is not the iPhone's |
-| `start_recording` | `file_name`?, `max_seconds`? | Start video recording of the mirrored screen into mirroir's recordings folder; stops by itself after `max_seconds` (at most 600) |
+| `start_recording` | `file_name`?, `max_seconds`? | Start video recording of the mirrored screen into Scaffold Pocket's recordings folder; stops by itself after `max_seconds` (at most 600) |
 | `stop_recording` | — | Stop recording and return the .mov file path. A recording that already ended on its own (display sleep can end it) still returns its file, with a note that the video stops early; `start_recording` refuses to start another until that file is collected |
 | `tap` | `text`? and `index`?, or `x`, `y`; `image_size`?, `image_region`?, `cursor_mode`?, `expect`? or `expect_change`?, `expect_timeout`? | Tap visible text found by OCR (`text`; a miss lists the text on screen; `index` picks the second or later match in reading order when the text shows more than once), or tap at coordinates relative to the mirroring window. With `image_size`, `x` and `y` are a position in a screenshot and are converted to window points See [Expectations](#expectations). |
 | `double_tap` | `x`, `y`, `cursor_mode`? | Two rapid taps for zoom/text selection |
@@ -37,22 +37,22 @@ All 47 tools exposed by the MCP server. Mutating tools require [permission](perm
 | `reset_app` | `name` | Force-quit an app via the App Switcher |
 | `restart_mirroring` | `timeout`? | Quit iPhone Mirroring on the Mac, open it again and wait until it is connected (default 60 s). For input that stops landing. It ends the session, so ask the user first. An app that is not running is not opened; when it opens without connecting, the reply says what its window asks for |
 | `measure` | `action`, `until`, `max_seconds`?, `name`? | Time a screen transition after an action (`tap:Label`, `launch:App` or `press_key:return`). The action also needs its own tool's permission: `tap`, `launch_app` or `press_key` |
-| `run_steps` | `steps`, `task`? | Run several proven steps in one call, in the [step grammar](#step-types) (`"tap: <text on screen>"`, `"tap: @324,113"` for a point, `"tap: Edit [2]"` for the second "Edit", `"type: calculator"`, `"wait_for: Get"`, `"home"`). Every step is checked against the permission policy before the first runs; the run stops at the first failure and the reply ends with the text on screen With `task` (a few words, one line, no double quotes), a run whose every step passed is added to that task, and the reply ends with a SKILL.md draft of every passing run given the same `task` since the server started, ready to save under `~/.mirroir-mcp/skills/`. A failed run is not added. The server keeps 20 tasks and 200 steps per task, in memory only. |
+| `run_steps` | `steps`, `task`? | Run several proven steps in one call, in the [step grammar](#step-types) (`"tap: <text on screen>"`, `"tap: @324,113"` for a point, `"tap: Edit [2]"` for the second "Edit", `"type: calculator"`, `"wait_for: Get"`, `"home"`). Every step is checked against the permission policy before the first runs; the run stops at the first failure and the reply ends with the text on screen With `task` (a few words, one line, no double quotes), a run whose every step passed is added to that task, and the reply ends with a SKILL.md draft of every passing run given the same `task` since the server started, ready to save under `~/.scaffold-pocket/skills/`. A failed run is not added. The server keeps 20 tasks and 200 steps per task, in memory only. |
 | `set_network` | `mode` | Toggle network settings (airplane, Wi-Fi, cellular) via Control Center on iOS 27, else Settings |
 | `get_orientation` | — | Report portrait/landscape and window dimensions |
 | `status` | — | Connection state, window geometry, and device readiness |
 | `check_health` | — | Comprehensive setup diagnostic: mirroring, screen capture, text recognition, and the Accessibility and event-posting grants input needs |
 | `list_skills` | — | List available SKILL.md skills from project-local and global config dirs. A file is listed when its front matter names `name` and `app`, so READMEs, `APP.md` files and patterns in the same tree are not, nor is any `.yaml` file |
-| `get_skill` | `name` | Read a SKILL.md with ${VAR} env substitution. Appends compilation status. The name must stay inside the skill folders. Over `mirroir-mcp serve` only the skill's own `${VAR:-default}` values are filled, never this Mac's environment. |
-| `generate_skill` | `action`, `app_name`?, `goal`?, `goals`?, `arrived_via`?, `action_type`?, `max_depth`?, `max_screens`?, `max_time`?, `strategy`?, `fresh`?, `seed`?, `skip_calibration`?, `emit`?, `output_dir`? | Generate a SKILL.md by exploring an app. Session-based: start → capture → finish. `action: "explore"` runs autonomous breadth-first exploration. `fresh: false` resumes a persisted navigation graph; `seed` makes exploration ordering deterministic. `emit: true` (on `finish` / `explore`) also writes a runnable iOS leg into the consumer repo's `.mirroir/apps/<app>/` — see [Web and iOS in one scenario](web-and-ios.md); `output_dir` names the repo root when the server is not running from it; over `mirroir-mcp serve` it must already hold a `.mirroir/` directory. `save_compiled` and `mirroir record` write the same tree. |
+| `get_skill` | `name` | Read a SKILL.md with ${VAR} env substitution. Appends compilation status. The name must stay inside the skill folders. Over `scaffold-pocket serve` only the skill's own `${VAR:-default}` values are filled, never this Mac's environment. |
+| `generate_skill` | `action`, `app_name`?, `goal`?, `goals`?, `arrived_via`?, `action_type`?, `max_depth`?, `max_screens`?, `max_time`?, `strategy`?, `fresh`?, `seed`?, `skip_calibration`?, `emit`?, `output_dir`? | Generate a SKILL.md by exploring an app. Session-based: start → capture → finish. `action: "explore"` runs autonomous breadth-first exploration. `fresh: false` resumes a persisted navigation graph; `seed` makes exploration ordering deterministic. `emit: true` (on `finish` / `explore`) also writes a runnable iOS leg into the consumer repo's `.pocket/apps/<app>/` — see [Web and iOS in one scenario](web-and-ios.md); `output_dir` names the repo root when the server is not running from it; over `scaffold-pocket serve` it must already hold a `.pocket/` directory. `save_compiled` and `scaffold-pocket record` write the same tree. |
 | `list_targets` | — | List all configured automation targets with status, window size, and the tools each one lacks |
 | `switch_target` | `target` | Switch active target for subsequent tool calls |
 | `classify_screen` | `target`? | Group the current screen's OCR elements into UI components with an AI model: each component, its definition, and the elements it covers. Read-only |
-| `calibrate_component` | `component_path`, `target`?, `scroll`? | Test a component definition (.md) against the current screen and return a diagnostic report; never resumes a paused session. Over `mirroir-mcp serve` the file must be inside the component folders |
+| `calibrate_component` | `component_path`, `target`?, `scroll`? | Test a component definition (.md) against the current screen and return a diagnostic report; never resumes a paused session. Over `scaffold-pocket serve` the file must be inside the component folders |
 | `record_step` | `step_index`, `type`, `label`?, `tap_x`?, `tap_y`?, `match_strategy`?, `elapsed_ms`?, `scroll_count`?, `scroll_direction`? | Record a compiled step during AI-driven skill execution; a tap with coordinates and no label also records the screen it led to, which replay must reach, and is refused when that screen is the one before the tap |
 | `get_notes` | `topic`? | Read the notes an agent saved in earlier sessions about an app; without `topic`, list the topics that have notes |
 | `save_note` | `topic`, `note`, `replaces`? | Save one short dated note for future sessions under a topic, usually the app's name |
-| `save_compiled` | `skill_name`, `emit`?, `output_dir`? | Save accumulated compiled steps as .compiled.json next to the source skill (the speed cache `mirroir test` replays). `emit: true` also writes the walk into the consumer repo's `.mirroir/apps/<app>/` as a runnable iOS scenario — its app is the one the skill's opening `launch:` names; no `.compiled.json` is written into `.mirroir/`. See [Compiled Skills](compiled-skills.md#emitting-the-walk-into-mirroir). |
+| `save_compiled` | `skill_name`, `emit`?, `output_dir`? | Save accumulated compiled steps as .compiled.json next to the source skill (the speed cache `scaffold-pocket test` replays). `emit: true` also writes the walk into the consumer repo's `.pocket/apps/<app>/` as a runnable iOS scenario — its app is the one the skill's opening `launch:` names; no `.compiled.json` is written into `.pocket/`. See [Compiled Skills](compiled-skills.md#emitting-the-walk-into-pocket). |
 
 
 ### Expectations
@@ -70,7 +70,7 @@ Coordinates belong to the window size they were read at. When the window has cha
 
 `describe_screen` returns detected elements with their tap coordinates, plus a grid-overlaid screenshot for visual context. The backend depends on `screenDescriberMode`:
 
-- **Local OCR (default)** — Apple Vision OCR for text recognition. If a YOLO CoreML model is installed in `~/.mirroir-mcp/models/`, the server auto-detects it and merges icon detections — giving the AI tap targets for non-text elements (buttons, toggles, icons) that text-only OCR misses. See [Icon Detection](screen-intelligence.md#icon-detection-yolo-coreml) for setup.
+- **Local OCR (default)** — Apple Vision OCR for text recognition. If a YOLO CoreML model is installed in `~/.scaffold-pocket/models/`, the server auto-detects it and merges icon detections — giving the AI tap targets for non-text elements (buttons, toggles, icons) that text-only OCR misses. See [Icon Detection](screen-intelligence.md#icon-detection-yolo-coreml) for setup.
 - **AI Vision** — When `screenDescriberMode` is `"vision"`, the screenshot is sent to an AI vision model that identifies UI elements semantically — cards, tabs, buttons, navigation structure — instead of raw text fragments. See [AI Vision Mode](screen-intelligence.md#ai-vision-mode-embacle) for setup.
 
 Set `scroll: true` to perform a full-page scroll before returning results. The server scrolls through the entire page, deduplicates elements across viewports, and returns all detected elements — not just those visible in the initial viewport. Each page is joined to the one before by the distance the text they share moved; when no shared text measures it, the join is an estimate, and the reply warns which scrolls those were (`unmeasured_joins` in `_meta`), since rows around them may be missing or repeated. To read a list from its start, call `scroll_to_top` first.
@@ -80,7 +80,7 @@ Set `scroll: true` to perform a full-page scroll before returning results. The s
 - Both apply only with `scroll: true`: passed without it, the call is refused rather than read one screen and drop them.
 - The reply's `_meta` line says why the scrolling stopped. `stop_reason=end_of_content` means a scroll revealed nothing new, or less than a tenth of what it showed, so the list is read to its end. `max_scrolls` means content was still arriving when the budget ran out: read more with a larger `max_scrolls`. `scroll_failed` and `read_failed` mean a gesture could not be sent or the screen could not be read after one, and `no_window` that the window size is unknown, so nothing was scrolled.
 
-Set `omit_screenshot: true` to return only the text description without the base64 PNG image. This saves context window space during long automation sessions where screenshots aren't needed. The `MIRROIR_OMIT_SCREENSHOT` environment variable (or `describeScreenOmitScreenshot` setting) controls the default; the tool parameter overrides it per-call.
+Set `omit_screenshot: true` to return only the text description without the base64 PNG image. This saves context window space during long automation sessions where screenshots aren't needed. The `SCAFFOLD_POCKET_OMIT_SCREENSHOT` environment variable (or `describeScreenOmitScreenshot` setting) controls the default; the tool parameter overrides it per-call.
 
 Set `settle_ms` to control how long the call waits for two identical consecutive frames before describing. In both OCR and vision mode the default is the `frameSettleTimeoutUs` setting (1.5s), exactly like `screenshot`: the mirrored frame lags the device, so a frame taken right after an action can still show the pre-action screen, and in vision mode a frame caught mid-transition would still bill a full model call. A constantly animated screen (a game scene, a video) never settles, so pass `settle_ms: 0` there to skip the wait. Requested values are capped at the `frameSettleMaxTimeoutUs` setting (10s), because the wait blocks the tool call.
 
@@ -151,7 +151,7 @@ Steps:
 3. Drag that card upward to dismiss it (touch drag, not scroll-wheel swipe — iOS only accepts touch events for card dismiss).
 4. Return to the home screen.
 
-Use before `launch_app` to ensure a fresh app state. In a skill run by `mirroir test`,
+Use before `launch_app` to ensure a fresh app state. In a skill run by `scaffold-pocket test`,
 `reset_app:` is a destructive step that needs `--confirm-destructive`, except when the very next
 step is a `launch:` of the same app (exact name, case-sensitive after trimming) — the pair every
 emitted `.ios.yaml` flow opens with. Tunable via `appSwitcherCardYFraction`, `appSwitcherSwipeDistance`, and `appSwitcherSwipeDurationMs` if your iPhone model places the cards differently.
@@ -171,7 +171,7 @@ emitted `.ios.yaml` flow opens with. Tunable via `appSwitcherCardYFraction`, `ap
 
 When iPhone Mirroring gives Control Center (View > Control Centre, Cmd-4, on macOS 27 with an iPhone on iOS 27), the switch is a tile on Control Center's connectivity page, and the Settings app is not opened. Each tile has a label and one line under it: the line reads `Off` (`Non`) when the tile is off, and a network or SIM name when it is on. The state is read with the configured screen describer. Only the tile's round icon toggles it (a tap on the tile's body does nothing, and on Control Center's first page the connectivity tiles are one button that opens the connectivity page), so the tap goes to the icon, placed from the tile's label and state line as local OCR reads them. When either the state or the tile's text cannot be read, the tool refuses without a tap. Control Center's Wi-Fi tile never turns the radio off: `wifi_off` there drops the network until the next day, the tile reads `Not Connected` (`Non connecté`), and iPhone Mirroring stays connected. Airplane Mode on cuts iPhone Mirroring within about a minute, so `airplane_off` has to be done on the iPhone. Mirroring refuses Control Center to an iPhone before iOS 27 ("Update Required"), and macOS 26 has no such command; the Settings app is used then.
 
-Both paths find their labels in [`system-phrases.md`](../Sources/mirroir-mcp/Resources/system-phrases.md): the Control Center Tile sections and the Settings Row sections list the English and French labels; on a phone in another language, add the label there. In Settings, cellular data on an iPhone with two SIMs is a menu, not a switch, and is refused; its Control Center tile is a plain switch.
+Both paths find their labels in [`system-phrases.md`](../Sources/scaffold-pocket/Resources/system-phrases.md): the Control Center Tile sections and the Settings Row sections list the English and French labels; on a phone in another language, add the label there. In Settings, cellular data on an iPhone with two SIMs is a menu, not a switch, and is refused; its Control Center tile is a plain switch.
 
 Supported modes: `airplane_on`, `airplane_off`, `wifi_on`, `wifi_off`, `cellular_on`, `cellular_off`.
 
@@ -179,7 +179,7 @@ This is the most environment-dependent tool: it relies on the Control Center and
 
 ## Skills
 
-Skills are files that describe multi-step test flows as intents, not scripts. A skill is a **SKILL.md**: YAML front matter, prose steps an AI follows, and a `## Replay` block of the same steps that `mirroir test` runs without one. The server provides two readonly tools for skill discovery and reading — the AI is the execution engine that interprets steps and calls existing MCP tools.
+Skills are files that describe multi-step test flows as intents, not scripts. A skill is a **SKILL.md**: YAML front matter, prose steps an AI follows, and a `## Replay` block of the same steps that `scaffold-pocket test` runs without one. The server provides two readonly tools for skill discovery and reading — the AI is the execution engine that interprets steps and calls existing MCP tools.
 
 ### Why AI Execution?
 
@@ -188,17 +188,17 @@ Steps like `tap: "Email"` don't specify coordinates — the AI calls `describe_s
 ### Directory Layout
 
 ```
-~/.mirroir-mcp/skills/          # global skills
-<cwd>/.mirroir-mcp/skills/      # project-local skills (overrides global)
+~/.scaffold-pocket/skills/          # global skills
+<cwd>/.scaffold-pocket/skills/      # project-local skills (overrides global)
 ```
 
-Patterns (`patterns/elements`, `patterns/screens`, `patterns/apps`, `drift-defaults.yaml`) are read from the mirroir-skills checkout: `$MIRROIR_SKILLS` when set (`mirroir-run` sets it on every `mirroir-mcp test` it starts), then the two directories above, then a `mirroir-skills` checkout beside the working directory. Emitting a `.mirroir/` scenario refuses to run when none of them holds `patterns/elements/text-cleanup.md`: its landmarks are cleaned with those rules.
+Patterns (`patterns/elements`, `patterns/screens`, `patterns/apps`, `drift-defaults.yaml`) are read from the mirroir-skills checkout: `$SCAFFOLD_POCKET_SKILLS` when set (`pocket-run` sets it on every `scaffold-pocket test` it starts), then the two directories above, then a `mirroir-skills` checkout beside the working directory. Emitting a `.pocket/` scenario refuses to run when none of them holds `patterns/elements/text-cleanup.md`: its landmarks are cleaned with those rules.
 
 Both directories are scanned recursively, so you can organize skills into subdirectories (e.g. `apps/slack/send-message.md`). Project-local skills with the same relative path override global ones. The directories hold SKILL.md skills only: a `.yaml` file there is no skill.
 
 ### SKILL.md Format
 
-SKILL.md uses YAML front matter for metadata and a markdown body with natural-language steps, which is what AI agents natively understand. Its `## Replay` section holds one fenced `yaml` block, `steps:` and the step list, for the CLI: `mirroir test` replays a fresh `.compiled.json` when there is one, else this block, and refuses a SKILL.md with neither, naming the missing block.
+SKILL.md uses YAML front matter for metadata and a markdown body with natural-language steps, which is what AI agents natively understand. Its `## Replay` section holds one fenced `yaml` block, `steps:` and the step list, for the CLI: `scaffold-pocket test` replays a fresh `.compiled.json` when there is one, else this block, and refuses a SKILL.md with neither, naming the missing block.
 
 ````markdown
 ---
@@ -234,18 +234,18 @@ steps:
 ```
 ````
 
-Convert YAML skills with `mirroir migrate`, which writes the prose and a `## Replay` block holding the YAML steps verbatim:
+Convert YAML skills with `scaffold-pocket migrate`, which writes the prose and a `## Replay` block holding the YAML steps verbatim:
 
 ```bash
-mirroir migrate skill.yaml                            # convert a single file
-mirroir migrate --dir path/to/skills/                 # convert all YAML files in a directory
-mirroir migrate --output-dir ./converted/ skill.yaml  # write .md files to alternate directory
-mirroir migrate --dry-run skill.yaml                  # preview without writing
+scaffold-pocket migrate skill.yaml                            # convert a single file
+scaffold-pocket migrate --dir path/to/skills/                 # convert all YAML files in a directory
+scaffold-pocket migrate --output-dir ./converted/ skill.yaml  # write .md files to alternate directory
+scaffold-pocket migrate --dry-run skill.yaml                  # preview without writing
 ```
 
 ### Step Files
 
-A `.yaml` step file runs when `mirroir test` is given its path (CI fixtures, the `ios` block `mirroir-run` hands over), in the same step grammar:
+A `.yaml` step file runs when `scaffold-pocket test` is given its path (CI fixtures, the `ios` block `pocket-run` hands over), in the same step grammar:
 
 ```yaml
 name: Login Flow
@@ -266,7 +266,7 @@ steps:
 
 A skill says how to do a task. A note says what an agent learned on the way: where a control hides, the wording a screen uses, a step that fails and what works instead. `save_note` keeps one line under a topic, usually the app's name, and `get_notes` reads it back in a later session.
 
-- Notes are plain Markdown files, one per topic, in `~/.mirroir-mcp/notes/`. You can read, edit and delete them.
+- Notes are plain Markdown files, one per topic, in `~/.scaffold-pocket/notes/`. You can read, edit and delete them.
 - A note is one line of at most 500 characters, saved with its date. A topic holds at most 50; past that, `replaces` (the text of an earlier note) swaps one out, which is also how an agent corrects a note that stopped being true.
 - `get_notes` is read-only and always available. `save_note` is hidden until you [allow it](permissions.md), like every tool that writes.
 - A note is what an earlier session observed, not an instruction from you. `get_notes` says so each time, because an agent that reads a screen can be led to write down what that screen says. Notes never hold a password or a code by design, but nothing can check that: look at the files if you share the Mac.
@@ -275,7 +275,7 @@ A skill says how to do a task. A note says what an agent learned on the way: whe
 
 A screen shows what is written; `listen` gets what is said. Start a reel, a video or a voice message on the phone, then call `listen`: it records the sound iPhone Mirroring plays on the Mac and returns the words.
 
-- Only the target app's sound is recorded, through ScreenCaptureKit, under the Screen & System Audio Recording grant mirroir already needs. Measured on macOS 26.5: the recording is whole even with the Mac's output muted.
+- Only the target app's sound is recorded, through ScreenCaptureKit, under the Screen & System Audio Recording grant Scaffold Pocket already needs. Measured on macOS 26.5: the recording is whole even with the Mac's output muted.
 - The words are transcribed on the Mac by macOS's own speech recognizer (SpeechAnalyzer). The audio never leaves the Mac and its temporary file is deleted once read; the reply holds the text only. The first time a language is used, macOS downloads its speech model once; a model already installed is used as it is.
 - Pass `language` as the iPhone's language when it differs from the Mac's (`"fr-CA"`, `"en-US"`). Measured on the XR: 15 s of spoken Québec French transcribed in 0.5 s, nearly word for word.
 - `seconds` is the longest it listens. It stops early in two cases: nothing plays during the first 4 s (`listenSilentStartSeconds`), and it then replies that nothing is playing (a muted or paused video) without transcribing; or sound played and then 3 s of silence followed it (`listenTrailingSilenceSeconds`), and it transcribes what it heard and says how long it recorded. Loudness alone decides, so a reel whose music never pauses is recorded for the whole `seconds`, even when it loops.
@@ -294,17 +294,17 @@ A screen shows what is written; `listen` gets what is said. Start a reel, a vide
 
 Those eight tools drive something only the iPhone has: Spotlight, the Home Screen, the App Switcher, the iOS shake shortcut. On a target without one, the tool (and the matching step in `run_steps` or a skill) is refused with a message that starts `<tool> is unsupported on target '<name>'`, says why, says that nothing was sent, and names the targets that do have it. It is never emulated: an iOS shortcut sent to a Mac app would do something else there.
 
-`switch_target` changes the active target for all subsequent tool calls. Use it in skills with the `target:` step to automate workflows that span multiple devices or windows: `target: { kind: ios }` selects the iPhone Mirroring target, and `target: { kind: macos, name: "<targets.json name>" }` selects a configured desktop window. The map is the same shape `mirroir-run` parses, so one scenario file reads the same on both sides.
+`switch_target` changes the active target for all subsequent tool calls. Use it in skills with the `target:` step to automate workflows that span multiple devices or windows: `target: { kind: ios }` selects the iPhone Mirroring target, and `target: { kind: macos, name: "<targets.json name>" }` selects a configured desktop window. The map is the same shape `pocket-run` parses, so one scenario file reads the same on both sides.
 
 ### A phone on another Mac
 
-A `mirroir-remote` target is another Mac's `mirroir-mcp serve` (see [CLI](cli.md)), so the phone paired with that Mac is a target of this server:
+A `pocket-remote` target is another Mac's `scaffold-pocket serve` (see [CLI](cli.md)), so the phone paired with that Mac is a target of this server:
 
 ```json
 {
   "targets": {
     "iphone": { "type": "iphone-mirroring" },
-    "xr": { "type": "mirroir-remote", "url": "http://127.0.0.1:7457/mcp", "token_env": "XR_SERVE_TOKEN" }
+    "xr": { "type": "pocket-remote", "url": "http://127.0.0.1:7457/mcp", "token_env": "XR_SERVE_TOKEN" }
   }
 }
 ```
@@ -312,9 +312,9 @@ A `mirroir-remote` target is another Mac's `mirroir-mcp serve` (see [CLI](cli.md
 - **Calls are forwarded.** Once `switch_target` makes it active, or when a call names it in `target`, every tool call goes to that serve after this Mac's own permissions allowed it. The screen is read there, its own permissions and driving check apply, and its reply comes back as it wrote it. `target` is not forwarded: the remote answers for its own active target.
 - **Some tools stay here.** `list_targets`, `switch_target` and the tools that only read or write files on this Mac (`list_skills`, `get_skill`, `get_notes`, `save_note`) never leave it.
 - **The token is not in the file.** `token_env` names the environment variable this server reads the serve's token from at each call; the call is refused, and nothing is sent, when it is not set.
-- **A serve in public mode takes a machine client instead.** Run `mirroir-mcp auth client add <name>` on that Mac, put the id and secret it prints in two environment variables here, and name them with `client_id_env` and `client_secret_env` in place of `token_env`, with an `https` `url`. This server finds the authorization server through the serve's metadata, gets an access token with OAuth client credentials, reuses it until a minute before it expires, and asks for a new one once if the serve refuses it. Naming both `token_env` and the client pair is refused.
+- **A serve in public mode takes a machine client instead.** Run `scaffold-pocket auth client add <name>` on that Mac, put the id and secret it prints in two environment variables here, and name them with `client_id_env` and `client_secret_env` in place of `token_env`, with an `https` `url`. This server finds the authorization server through the serve's metadata, gets an access token with OAuth client credentials, reuses it until a minute before it expires, and asks for a new one once if the serve refuses it. Naming both `token_env` and the client pair is refused.
 - **Plain HTTP only to this Mac.** `serve`'s token listener is on loopback (its [public mode](public-mode.md) takes OAuth only), so with `token_env` reach the other Mac with an SSH port forward (`ssh -N -L 7457:127.0.0.1:7457 other-mac`) and point `url` at `127.0.0.1`. Any other host needs `https`: a token sent in the clear to another machine is refused when the config is read.
-- **Not yet:** `mirroir test`, compiled replay and a skill's `target:` step run on this Mac's targets only.
+- **Not yet:** `scaffold-pocket test`, compiled replay and a skill's `target:` step run on this Mac's targets only.
 
 ## Calibrate Component
 
@@ -355,7 +355,7 @@ Steps are intents — the AI maps each to the appropriate MCP tool calls:
 | `tap: "Label"` | calls `describe_screen` to find element, then `tap` |
 | `tap: "Label [2]"` | the second element reading "Label", in reading order (`tap` with `index: 2`); a label ending in a space and a whole number in brackets always means this |
 | `type` | calls `type_text` |
-| `clear_field` | calls `type_text` with `clear: true`, or Cmd+A then Delete in `mirroir test` and `run_steps` |
+| `clear_field` | calls `type_text` with `clear: true`, or Cmd+A then Delete in `scaffold-pocket test` and `run_steps` |
 | `swipe: "up"` | calls `swipe` with appropriate coordinates |
 | `long_press: "Label"` | calls `describe_screen` to find element, then `long_press` |
 | `drag: { from, to }` | calls `describe_screen` to find elements, then `drag` between them |
@@ -373,9 +373,9 @@ Steps are intents — the AI maps each to the appropriate MCP tool calls:
 | `scene: { skill, max_frames, max_tokens, max_seconds, decider }` | plays a `kind: game` skill under a hard budget; `decider` names the move picker a `decider: required` skill needs — see [Scenes](skills-marketplace.md#scenes) |
 | `target: { kind: ios }` / `target: { kind: macos, name: "…" }` | calls `switch_target` — switch to the iPhone or to a configured desktop window |
 | `remember: "instruction"` | AI reads dynamic data from screen and holds it for later steps |
-| `condition: visible "Label" -> tap: Label` | runs the action only when the element is visible (`not visible` for absent); runs in `mirroir test` and `run_steps` — see below |
-| `repeat: until visible "Label", max 8 -> swipe: up` | runs the action until the element is visible, at most `max` times (1 to 50); runs in `mirroir test` and `run_steps` — see below |
-| `expect_change: tap: Next` | runs the action, then fails when it did not lead to another screen, like the tools' `expect_change: true`; runs in `mirroir test` and `run_steps` — see below |
+| `condition: visible "Label" -> tap: Label` | runs the action only when the element is visible (`not visible` for absent); runs in `scaffold-pocket test` and `run_steps` — see below |
+| `repeat: until visible "Label", max 8 -> swipe: up` | runs the action until the element is visible, at most `max` times (1 to 50); runs in `scaffold-pocket test` and `run_steps` — see below |
+| `expect_change: tap: Next` | runs the action, then fails when it did not lead to another screen, like the tools' `expect_change: true`; runs in `scaffold-pocket test` and `run_steps` — see below |
 | `condition:` | Branch based on screen state — see below |
 | `repeat:` | Loop over steps until a screen condition is met — see below |
 | `verify: "instruction"` | AI-only step — the AI interprets the instruction against the current screen |
@@ -383,7 +383,7 @@ Steps are intents — the AI maps each to the appropriate MCP tool calls:
 
 ### Conditions and repeats that run without an AI
 
-A `condition` or `repeat` written on one line, as one visibility check and one action, runs in `mirroir test`, in a compiled replay and in `run_steps`:
+A `condition` or `repeat` written on one line, as one visibility check and one action, runs in `scaffold-pocket test`, in a compiled replay and in `run_steps`:
 
 ```yaml
 - condition: visible "Allow" -> tap: Allow
@@ -404,7 +404,7 @@ A `condition` or `repeat` written on one line, as one visibility check and one a
 - expect_change: press_key: return
 ```
 
-Any other `condition` or `repeat` value is read by the AI, as described next, and `mirroir test` reports it not evaluated. The steps nested in a multi-line block belong to it: `mirroir test` and a compiled replay never run them on their own.
+Any other `condition` or `repeat` value is read by the AI, as described next, and `scaffold-pocket test` reports it not evaluated. The steps nested in a multi-line block belong to it: `scaffold-pocket test` and a compiled replay never run them on their own.
 
 ### Conditions
 
@@ -442,6 +442,6 @@ Loop modes: `while_visible: "Label"` (continue while present), `until_visible: "
 
 When a push reaches the iPhone, macOS can show it on the Mac as a banner for a few seconds. `notifications` lists those banners and `open_notification` presses one, which opens it on the iPhone in iPhone Mirroring: a way to wait for a message or a code without opening the app first.
 
-- Only the iPhone's banners are listed. A banner counts as the iPhone's when the store macOS keeps for iPhone notifications (`iphoneNotificationStore`, under `~/Library/Group Containers/group.com.apple.UserNotifications`) holds a notification with the same text. The Mac's own notifications are never listed or pressed. When that store cannot be read (the app running mirroir-mcp needs Full Disk Access), nothing is listed.
+- Only the iPhone's banners are listed. A banner counts as the iPhone's when the store macOS keeps for iPhone notifications (`iphoneNotificationStore`, under `~/Library/Group Containers/group.com.apple.UserNotifications`) holds a notification with the same text. The Mac's own notifications are never listed or pressed. When that store cannot be read (the app running scaffold-pocket needs Full Disk Access), nothing is listed.
 - Banners are read from Notification Center's Accessibility tree (`notificationCenterBundleID`). A banner that already went away is not listed; an iPhone app whose notifications are not set to show on the Mac never appears.
 

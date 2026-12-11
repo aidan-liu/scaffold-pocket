@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -28,14 +29,14 @@ pub const PACK_INDEX_FILE: &str = "INDEX.md";
 /// Parsed frontmatter of a pack's `INDEX.md`.
 ///
 /// `pack install` reads it from the fetched checkout to decide where the pack
-/// goes — `~/.mirroir/skills/<name>/<pack_version>/` — and which archetypes it
+/// goes — `~/.pocket/skills/<name>/<pack_version>/` — and which archetypes it
 /// must find there before the install is allowed to land.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct PackIndex {
     /// Frontmatter schema version, gated by [`ArtifactKind::PackIndex`].
     pub version: SchemaVersion,
     /// Pack identifier: the `<pack>` in `<pack>/<name>@<version>` refs and the
-    /// directory under `~/.mirroir/skills/`.
+    /// directory under `~/.pocket/skills/`.
     pub name: String,
     /// Exact semver (`1.0.0`) of this pack revision: the install directory.
     pub pack_version: String,

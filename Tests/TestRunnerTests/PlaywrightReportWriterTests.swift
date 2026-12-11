@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,11 +14,11 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for PlaywrightReportWriter — the Playwright JSON-reporter shape mirroir-run ingests.
-// ABOUTME: Decodes the document the way mirroir-run's report.rs does: status, message, base64 captures.
+// ABOUTME: Tests for PlaywrightReportWriter — the Playwright JSON-reporter shape pocket-run ingests.
+// ABOUTME: Decodes the document the way pocket-run's report.rs does: status, message, base64 captures.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class PlaywrightReportWriterTests: XCTestCase {
 
@@ -38,7 +39,7 @@ final class PlaywrightReportWriterTests: XCTestCase {
     }
 
     /// The failure message names the failing step by its index in the skill —
-    /// the one piece mirroir-run needs to point back into the scenario.
+    /// the one piece pocket-run needs to point back into the scenario.
     func testFailingSkillNamesTheStepIndex() throws {
         let result = skill("fail", [
             StepResult(step: .launch(appName: "Clock"), status: .passed,
@@ -86,7 +87,7 @@ final class PlaywrightReportWriterTests: XCTestCase {
         XCTAssertEqual(config.skillArgs, ["flow.yaml"])
     }
 
-    /// The contract with mirroir-run, pinned byte for byte: this document is
+    /// The contract with pocket-run, pinned byte for byte: this document is
     /// the fixture `runner/src/target/ios.rs` ingests with the same parser it
     /// runs on Playwright's reports. A change to the writer that the runner
     /// has not been taught fails here, on the Swift side, first.
@@ -102,7 +103,7 @@ final class PlaywrightReportWriterTests: XCTestCase {
         let actual = String(decoding: data, as: UTF8.self)
         let fixture = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("runner/src/target/fixtures/mirroir-mcp-report.json")
+            .appendingPathComponent("runner/src/target/fixtures/scaffold-pocket-report.json")
         let expected = try String(contentsOf: fixture, encoding: .utf8)
         XCTAssertEqual(actual, expected, "writer output drifted from the runner fixture:\n\(actual)")
     }

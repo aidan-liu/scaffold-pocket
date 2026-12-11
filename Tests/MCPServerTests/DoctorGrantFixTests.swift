@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: System Settings and the fresh-process probe are a scripted fake; nothing opens a pane or reads real grants.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Stands in for System Settings and the fresh `doctor --grants` process,
 /// which a unit test must not open or depend on: it answers from a script.
@@ -61,7 +62,7 @@ final class DoctorGrantFixTests: XCTestCase {
         var lines: [String] = []
         var waits = 0
         let outcomes = DoctorGrantFix.run(
-            panes: [.accessibility, .screenRecording], grantee: .server(name: "mirroir-mcp"),
+            panes: [.accessibility, .screenRecording], grantee: .server(name: "scaffold-pocket"),
             system: system, polls: 5, wait: { waits += 1 }, say: { lines.append($0) })
 
         XCTAssertEqual(outcomes.map(\.0), [.accessibility, .screenRecording])
@@ -69,8 +70,8 @@ final class DoctorGrantFixTests: XCTestCase {
         XCTAssertEqual(system.opened, [.accessibility, .screenRecording])
         XCTAssertEqual(waits, 1, "the second probe saw Accessibility; Screen Recording's first probe saw it too")
         let text = lines.joined(separator: "\n")
-        XCTAssertTrue(text.contains("turn on \"mirroir-mcp\""), text)
-        XCTAssertTrue(text.contains("Now quit and reopen the app that started mirroir-mcp"), text)
+        XCTAssertTrue(text.contains("turn on \"scaffold-pocket\""), text)
+        XCTAssertTrue(text.contains("Now quit and reopen the app that started scaffold-pocket"), text)
         XCTAssertTrue(text.contains("check_health"), text)
     }
 

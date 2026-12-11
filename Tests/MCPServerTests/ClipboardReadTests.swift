@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// The Mac pasteboard as a script: each look at the change count returns the
 /// next count in `counts` (the last one repeats), and each look at what
@@ -134,7 +135,7 @@ final class ClipboardReadTests: XCTestCase {
     private func server(_ pasteboard: ScriptedPasteboard) -> MCPServer {
         let policy = PermissionPolicy(skipPermissions: true, config: nil)
         let server = MCPServer(policy: policy, transport: .stdio)
-        MirroirMCP.registerClipboardTools(
+        ScaffoldPocket.registerClipboardTools(
             server: server, registry: makeTestRegistry(bridge: StubBridge(), input: input),
             pasteboard: pasteboard)
         return server

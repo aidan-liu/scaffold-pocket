@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -37,7 +38,7 @@ pub struct JudgeProfile {
     /// Profile name (referenced from scenario `judge.profile`).
     pub name: String,
     /// The provider's host, without a path (e.g. `https://api.openai.com`):
-    /// [`ApiTarget::path`] is appended, as mirroir-mcp's agent profiles do.
+    /// [`ApiTarget::path`] is appended, as scaffold-pocket's agent profiles do.
     pub base_url: String,
     /// Model identifier the provider expects.
     pub model: String,
@@ -215,9 +216,9 @@ struct ProfilesFile {
 /// could otherwise redirect prompts + API keys to an attacker-controlled host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Trust {
-    /// `~/.mirroir/oracles/profiles.yaml` — the user's own machine config.
+    /// `~/.pocket/oracles/profiles.yaml` — the user's own machine config.
     Full,
-    /// `<repo>/oracles/profiles.yaml` or `<repo>/.mirroir/oracles/profiles.yaml`.
+    /// `<repo>/oracles/profiles.yaml` or `<repo>/.pocket/oracles/profiles.yaml`.
     RepoLocal,
 }
 
@@ -246,11 +247,11 @@ impl JudgeRegistry {
     /// Built-ins overlaid with user profiles, with a trust boundary on the
     /// endpoint. Two sources are consulted:
     ///
-    /// * **Trusted** — `<home_root>/.mirroir/oracles/profiles.yaml`. The user's
+    /// * **Trusted** — `<home_root>/.pocket/oracles/profiles.yaml`. The user's
     ///   own machine config; may set every field, define new endpoints, and
     ///   override a built-in's `base_url` / `api_key_env`.
     /// * **Untrusted** — `<project_root>/oracles/profiles.yaml` and
-    ///   `<project_root>/.mirroir/oracles/profiles.yaml`. Repo-local config; may
+    ///   `<project_root>/.pocket/oracles/profiles.yaml`. Repo-local config; may
     ///   only tune `model` / `timeout_s` of an existing profile. A repo-local
     ///   `base_url` / `api_key_env` change or a brand-new profile is ignored
     ///   with a warning, so a checked-out repository cannot redirect judge
@@ -269,7 +270,7 @@ impl JudgeRegistry {
     pub fn load(home_root: Option<&Path>, project_root: &Path) -> Result<Self> {
         let mut registry = Self::default();
         if let Some(home) = home_root {
-            let trusted = home.join(".mirroir").join("oracles").join("profiles.yaml");
+            let trusted = home.join(".pocket").join("oracles").join("profiles.yaml");
             if trusted.is_file() {
                 registry.overlay_from_file(&trusted, Trust::Full)?;
             }
@@ -277,7 +278,7 @@ impl JudgeRegistry {
         let repo_candidates = [
             project_root.join("oracles").join("profiles.yaml"),
             project_root
-                .join(".mirroir")
+                .join(".pocket")
                 .join("oracles")
                 .join("profiles.yaml"),
         ];
@@ -394,7 +395,7 @@ impl JudgeRegistry {
                 Trust::RepoLocal => warn!(
                     profile = %spec.name,
                     source = %path.display(),
-                    "ignoring repo-local judge profile; new endpoints must be defined in ~/.mirroir/oracles/profiles.yaml or compiled in as built-ins"
+                    "ignoring repo-local judge profile; new endpoints must be defined in ~/.pocket/oracles/profiles.yaml or compiled in as built-ins"
                 ),
             }
         }

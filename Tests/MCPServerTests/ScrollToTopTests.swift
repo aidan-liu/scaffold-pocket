@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ScrollToTopTests: XCTestCase {
 
@@ -93,7 +94,7 @@ final class ScrollToTopTests: XCTestCase {
         let server = MCPServer(policy: policy, transport: .stdio)
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: describer,
                                         ocrDescriber: describer)
-        MirroirMCP.registerScrollToTopTool(server: server, registry: registry)
+        ScaffoldPocket.registerScrollToTopTool(server: server, registry: registry)
         let response = server.handleRequest(JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("scroll_to_top"), "arguments": .object([:])])))

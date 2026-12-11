@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Also checks that no other source file holds an escape code of its own.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TerminalColorTests: XCTestCase {
 
@@ -51,7 +52,7 @@ final class TerminalColorTests: XCTestCase {
     func testEscapeCodesLiveOnlyInTerminalColor() throws {
         let sources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/mirroir-mcp")
+            .appendingPathComponent("Sources/scaffold-pocket")
         let files = try FileManager.default.contentsOfDirectory(at: sources, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "swift" }
         XCTAssertGreaterThan(files.count, 100, "the scan must see the sources")

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,11 +14,11 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for the HTTP/1.1 request parser behind `mirroir-mcp serve`.
+// ABOUTME: Tests for the HTTP/1.1 request parser behind `scaffold-pocket serve`.
 // ABOUTME: Complete, partial, oversized and malformed requests, and the shape of a serialized response.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class HTTPRequestParserTests: XCTestCase {
 

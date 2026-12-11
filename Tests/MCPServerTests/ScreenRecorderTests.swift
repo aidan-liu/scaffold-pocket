@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import os
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Counts the display-awake assertions a recording takes, without IOKit.
 private final class RecorderAsserter: DisplayAwakeAsserting, @unchecked Sendable {
@@ -169,7 +170,7 @@ final class ScreenRecorderTests: XCTestCase {
 
     func testWithoutANameTheRecordingGetsATimestampedOneInTheFolder() throws {
         let path = try RecordingFile.path(named: nil, in: directory, now: Date(timeIntervalSince1970: 0)).get()
-        XCTAssertEqual(path, directory + "/mirroir-recording-1970-01-01T00-00-00Z.mov")
+        XCTAssertEqual(path, directory + "/pocket-recording-1970-01-01T00-00-00Z.mov")
     }
 
     func testAProcessThatDiesAtOnceIsAFailedStart() {

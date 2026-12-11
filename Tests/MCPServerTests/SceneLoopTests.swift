@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Stands in for the scene's vision model, which is paid and non-deterministic:
 /// it answers each frame from a script and counts what it was asked.

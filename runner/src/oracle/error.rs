@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -238,15 +239,15 @@ pub enum OracleError {
         source: serde_json::Error,
     },
 
-    /// `mirroir-mcp test` passed an `ios` block it was asked to record, and
+    /// `scaffold-pocket test` passed an `ios` block it was asked to record, and
     /// left no compiled skill where it was told to write one. The next run
     /// would have no screen reference to compare against, so the run fails
     /// now instead of passing without one.
     #[error(
-        "mirroir-mcp passed the ios block but recorded no compiled screen reference at {staged}; nothing was written to {destination}"
+        "scaffold-pocket passed the ios block but recorded no compiled screen reference at {staged}; nothing was written to {destination}"
     )]
     CompiledNotRecorded {
-        /// Where `mirroir-mcp test --compiled-out` was told to write.
+        /// Where `scaffold-pocket test --compiled-out` was told to write.
         staged: PathBuf,
         /// The reference the run would have recorded.
         destination: PathBuf,

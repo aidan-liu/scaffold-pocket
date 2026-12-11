@@ -1,28 +1,28 @@
-# mirroir-run
+# pocket-run
 
-Cross-platform replayer for [mirroir](https://mirroir.dev) `SkillStep` YAML
-scenarios. Reads scenarios authored against mirroir's step grammar and drives:
+Cross-platform replayer for [Scaffold Pocket](https://github.com/aidan-liu/scaffold-pocket) `SkillStep` YAML
+scenarios. Reads scenarios authored against Scaffold Pocket's step grammar and drives:
 
 - **Web** — compiles steps to Playwright `.spec.ts` and invokes `npx playwright test` against Chromium / Firefox / WebKit.
 - **Process** — spawns subprocesses (server lifecycle, CLI tests), captures logs, asserts log shape, kills cleanly.
 - **HTTP** — REST probes against MCP, A2A, and other JSON-RPC endpoints.
-- **iOS** — hands a `target: { kind: ios }` block to `mirroir-mcp test`, which drives the iPhone through iPhone Mirroring, and reads back the report it writes. macOS hosts only.
+- **iOS** — hands a `target: { kind: ios }` block to `scaffold-pocket test`, which drives the iPhone through iPhone Mirroring, and reads back the report it writes. macOS hosts only.
 
 Web, process and HTTP run on Linux and macOS without AppKit. An iOS block runs
-on a macOS host with mirroir-mcp and iPhone Mirroring; on any other host it is
+on a macOS host with scaffold-pocket and iPhone Mirroring; on any other host it is
 refused by name, never skipped.
 
 ## Status
 
 The locked spec's build sequence (the design gist, §12) has 18 steps. The
 runner milestones below cover its spine; iOS delegation and live web↔iOS parity
-(steps 17–18, sequential form) run through mirroir-mcp. Still open against the
+(steps 17–18, sequential form) run through scaffold-pocket. Still open against the
 spec: parallel web/iOS lanes, `wait_for_agui_event`, the LLM
 `cross_surface_equivalent` judge,
 and per-browser verdicts. `main.rs` dispatches a
 multi-mode runner: scenario `--validate` / `--emit playwright` /
 `--run-scenario`, `--sample` session replay, `--diff-text` drift, and the
-`.mirroir/` consumer pipeline (explicit `--config` or bare-invocation
+`.pocket/` consumer pipeline (explicit `--config` or bare-invocation
 autodiscovery). Every module carries real implementation — no placeholder code
 per `AGENTS.md`.
 
@@ -41,14 +41,14 @@ Two secret design gists hold the locked specification:
 
 ```bash
 # crates.io
-cargo install mirroir-run
+cargo install pocket-run
 
 # Homebrew
-brew install jfarcand/tap/mirroir-run
+brew install jfarcand/tap/pocket-run
 ```
 
 Prebuilt binaries for macOS (Intel + Apple Silicon), Linux (gnu + musl), and
-Windows are attached to each [`runner-v*` release](https://github.com/jfarcand/mirroir-mcp/releases).
+Windows are attached to each [`runner-v*` release](https://github.com/aidan-liu/scaffold-pocket/releases).
 
 ## Build
 
@@ -70,51 +70,51 @@ cargo build --release --target=x86_64-unknown-linux-musl
 Seven modes are wired and verified end-to-end:
 
 ```bash
-# 0) PRIMARY — `.mirroir/` pipeline. A bare invocation walks `cwd ↑` to the
-#    nearest `.mirroir/mirroir.yaml`, resolves archetypes against
-#    `~/.mirroir/skills/`, checks the lockfile, composes into `.mirroir/.build/`,
+# 0) PRIMARY — `.pocket/` pipeline. A bare invocation walks `cwd ↑` to the
+#    nearest `.pocket/pocket.yaml`, resolves archetypes against
+#    `~/.pocket/skills/`, checks the lockfile, composes into `.pocket/.build/`,
 #    then replays each sample. `--config` points at an explicit plan instead.
-mirroir-run
-mirroir-run --config path/to/.mirroir/mirroir.yaml
+pocket-run
+pocket-run --config path/to/.pocket/pocket.yaml
 
 # 1) Validate a scenario YAML against the SkillStep grammar.
-mirroir-run --validate scenarios/connect-then-broadcast.yaml
+pocket-run --validate scenarios/connect-then-broadcast.yaml
 
 # 2) Compile to disk without running: writes target/playwright/<scenario>/
 #    with the .spec.ts + playwright.config.ts a run would execute.
-mirroir-run --emit playwright scenarios/connect-then-broadcast.yaml
-mirroir-run --emit playwright samples/web-fixture --scenarios all
+pocket-run --emit playwright scenarios/connect-then-broadcast.yaml
+pocket-run --emit playwright samples/web-fixture --scenarios all
 
 # 3) Accept what a run observed: re-record every baseline, then review `git diff`.
 #    Refuses to run in CI — a job must never bless its own drift.
-mirroir-run accept
-mirroir-run accept --run-scenario scenarios/connect-then-broadcast.yaml
+pocket-run accept
+pocket-run accept --run-scenario scenarios/connect-then-broadcast.yaml
 
 # 3b) Install an archetype pack where `<pack>/<name>@<version>` refs resolve:
-#     ~/.mirroir/skills/<name>/<pack_version>/, both read from the pack's INDEX.md.
-mirroir-run pack install https://github.com/jfarcand/mirroir-skills
+#     ~/.pocket/skills/<name>/<pack_version>/, both read from the pack's INDEX.md.
+pocket-run pack install https://github.com/jfarcand/mirroir-skills
 
 # 4) Run a single scenario end-to-end (process / http / web / judge / drift).
-MIRROIR_PLAYWRIGHT_HOME=/path/to/playwright \
-  mirroir-run --run-scenario scenarios/connect-then-broadcast.yaml
+SCAFFOLD_POCKET_PLAYWRIGHT_HOME=/path/to/playwright \
+  pocket-run --run-scenario scenarios/connect-then-broadcast.yaml
 
 # 5) Drive a full sample (SAMPLE.md + multiple scenarios; supports boot_once).
-MIRROIR_PLAYWRIGHT_HOME=/path/to/playwright \
-  mirroir-run --sample samples/mega-sample --scenarios must-pass
+SCAFFOLD_POCKET_PLAYWRIGHT_HOME=/path/to/playwright \
+  pocket-run --sample samples/mega-sample --scenarios must-pass
 
 # 6) Compute drift between two text files (Jaccard + Levenshtein).
-mirroir-run --diff-text baseline.txt current.txt --levenshtein-threshold 0.2
+pocket-run --diff-text baseline.txt current.txt --levenshtein-threshold 0.2
 ```
 
-The `.mirroir/` pipeline (mode 0) takes these flags: `--config <PATH>` (explicit
-plan, overrides cwd-based discovery), `--no-local` (skip `mirroir.local.yaml`),
-`--compose-only` (compose `.mirroir/.build/` and exit without replaying),
-`--recompose` (delete `.mirroir/.build/` and recompose from scratch),
+The `.pocket/` pipeline (mode 0) takes these flags: `--config <PATH>` (explicit
+plan, overrides cwd-based discovery), `--no-local` (skip `pocket.local.yaml`),
+`--compose-only` (compose `.pocket/.build/` and exit without replaying),
+`--recompose` (delete `.pocket/.build/` and recompose from scratch),
 `--no-compose` (reuse the existing `.build/` tree as-is), `--locked` (CI gate:
-error when `mirroir.lock` is missing, stale vs `mirroir.yaml`, or recording a
+error when `pocket.lock` is missing, stale vs `pocket.yaml`, or recording a
 checksum the archetype tree no longer hashes to), `--frozen`
 (`--locked` plus no network fetch), `--report <PATH>` (JSON report artifact),
-`--skills <PATH>` (`MIRROIR_SKILLS` checkout, which supplies the global
+`--skills <PATH>` (`SCAFFOLD_POCKET_SKILLS` checkout, which supplies the global
 `drift-defaults.yaml` layer), and `--scenarios <set>`
 (defaults to the config's `default_set`, falling back to `must_pass`).
 
@@ -130,7 +130,7 @@ needs no Ollama and no network.
 
 Playwright has `passed`, `failed`, `timedOut`, `skipped` and `interrupted`. None
 of them can say *every assertion is green, the log is clean, and the semantics
-moved*. `mirroir-run` has a third verdict for exactly that, and it gets its own
+moved*. `pocket-run` has a third verdict for exactly that, and it gets its own
 exit code so a CI lane can decide for itself whether drift blocks a merge.
 
 | Verdict | Exit | Trigger | Artifact |
@@ -162,9 +162,9 @@ it saw and passes.
 | `scene_frames_pct_increase` | ceiling (`max`) | fractional growth of the frames a passing `scene:` took to see its success predicate, same model |
 
 An `ios` block's screens are held to a different store: the
-`<scenario>.compiled.json` next to the scenario, which mirroir-mcp records on
+`<scenario>.compiled.json` next to the scenario, which scaffold-pocket records on
 the first green run and on `accept`. Each screen is compared by
-`fingerprint_similarity` (mirroir-mcp's structural-text Jaccard), and a screen
+`fingerprint_similarity` (scaffold-pocket's structural-text Jaccard), and a screen
 on one side only, a window of another size or orientation, or a scenario
 edited since recording is a candidate too — see
 [docs/drift-and-accept.md](docs/drift-and-accept.md#ios-screens-the-compiled-reference).
@@ -187,15 +187,15 @@ on purpose: a guessed ceiling silently decides whether a semantic change is
 reported as DRIFT or swallowed as a green run.
 
 The `drift-defaults.yaml` search takes the first that exists: the sample
-directory, `--skills <dir>` / `$MIRROIR_SKILLS`, the working directory,
-`<cwd>/.mirroir/`, then `$HOME/.mirroir/`. The global layer is **required**:
+directory, `--skills <dir>` / `$SCAFFOLD_POCKET_SKILLS`, the working directory,
+`<cwd>/.pocket/`, then `$HOME/.pocket/`. The global layer is **required**:
 a run that finds no `drift-defaults.yaml` on any of those paths is refused at
 load, before a step runs, naming every path it searched. It lives in the
 [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo
 (`drift-defaults.yaml` at its root) with the design's starting values — the one
-copy; this repository carries none. Point `--skills` / `$MIRROIR_SKILLS` at a
-checkout, or let `generate_skill`'s emit seed `.mirroir/drift-defaults.yaml`
-from it. The runner's own tests read the same file, from `$MIRROIR_SKILLS` or
+copy; this repository carries none. Point `--skills` / `$SCAFFOLD_POCKET_SKILLS` at a
+checkout, or let `generate_skill`'s emit seed `.pocket/drift-defaults.yaml`
+from it. The runner's own tests read the same file, from `$SCAFFOLD_POCKET_SKILLS` or
 the sibling checkout `../mirroir-skills`, and fail naming both when it is
 missing.
 
@@ -216,7 +216,7 @@ prose differs. Run `scenarios/order-summary.yaml` against one, then the other:
 Playwright reports `1 passed` both times and the runner reports `DRIFT` the
 second time.
 
-### `mirroir-run accept` — the way out of a DRIFT
+### `pocket-run accept` — the way out of a DRIFT
 
 A verdict that routes to human review is a trap without a command for *yes,
 that is correct now*: the suite's steady state goes amber and someone deletes
@@ -224,16 +224,16 @@ it. `accept` runs the same scenarios with the baselines in write mode and turns
 a reviewed drift into a `git diff`.
 
 ```bash
-mirroir-run                     # exit 65 — DRIFT, with a row in .harness/drift-log.md
+pocket-run                     # exit 65 — DRIFT, with a row in .harness/drift-log.md
 cat .harness/drift-log.md       # read what moved and by how much
-mirroir-run accept              # re-record every baseline from this run
+pocket-run accept              # re-record every baseline from this run
 git diff                        # the reviewed change, as files
-mirroir-run                     # exit 0 again, now holding to the new output
+pocket-run                     # exit 0 again, now holding to the new output
 ```
 
 Five artifacts move, and they are the five a DRIFT verdict can point at:
 `.harness/last-green.json`, every `judge.drift_baseline_file`, every
-`cross_surface.capture.to`, `.mirroir/mirroir.lock`, and every `ios` block's
+`cross_surface.capture.to`, `.pocket/pocket.lock`, and every `ios` block's
 `<scenario>.compiled.json`. `.harness/drift-log.md`
 is deleted first — its rows are the queue accept answers. The judge still runs
 and its `pass_threshold` is still enforced: accept moves the drift baseline, it
@@ -250,7 +250,7 @@ refusal is structural: `accept` exits non-zero the moment it finds `CI`,
 of the other CI markers set.
 
 `accept` takes the same target selectors an ordinary run does — bare (the
-auto-discovered `.mirroir/` plan), `--config <PATH>`, `--sample <DIR>`, or
+auto-discovered `.pocket/` plan), `--config <PATH>`, `--sample <DIR>`, or
 `--run-scenario <FILE>` — plus `--scenarios`, `--skills`, `--report`, and
 `--no-local`.
 
@@ -262,11 +262,11 @@ Playwright attachment into the post-hooks, is in
 
 | Topic | Doc |
 |---|---|
-| The DRIFT verdict, the threshold hierarchy, and `mirroir-run accept` | [docs/drift-and-accept.md](docs/drift-and-accept.md) |
+| The DRIFT verdict, the threshold hierarchy, and `pocket-run accept` | [docs/drift-and-accept.md](docs/drift-and-accept.md) |
 | Scenario grammar (every `SkillStep` variant, dispatch routing, artifact versioning) | [docs/scenario-grammar.md](docs/scenario-grammar.md) |
 | `SAMPLE.md` schema (`Session`, `Boot`, `Scenarios`, `boot_once`) | [docs/sample-md-format.md](docs/sample-md-format.md) |
 | Judge profile registry + Ollama / OpenAI wire format | [docs/judge-profiles.md](docs/judge-profiles.md) |
-| Playwright install + `MIRROIR_PLAYWRIGHT_HOME` walkthrough | [docs/playwright-setup.md](docs/playwright-setup.md) |
+| Playwright install + `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` walkthrough | [docs/playwright-setup.md](docs/playwright-setup.md) |
 | CI lanes, caching, exit codes, integration into downstream repos | [docs/ci-integration.md](docs/ci-integration.md) |
 
 ## Runner milestones
@@ -290,18 +290,18 @@ Playwright attachment into the post-hooks, is in
 Cross-surface implementation note: the runner provides the equivalence-comparison
 primitive (`cross_surface:` step + pairwise Jaccard fingerprint). Surfaces feed
 their captured responses to it via filesystem paths. The web side captures via
-the compiled spec's `mirroir-captures` attachment, which the runner writes to
+the compiled spec's `pocket-captures` attachment, which the runner writes to
 the declared path; the iOS side is the `ios` block's final screen, which
-`mirroir-mcp test --capture` OCRs and attaches to the same kind of report. Both
+`scaffold-pocket test --capture` OCRs and attaches to the same kind of report. Both
 land as files the step compares.
 
 ## Module layout
 
 ```
 src/
-├── main.rs                # CLI entry; clap arg parsing; dispatches to replay:: / mirroir::
-├── accept.rs              # `mirroir-run accept` — re-record every baseline; structural CI refusal
-├── error.rs               # RunnerError + Result (thiserror; sub-enums in compile/, mirroir/, oracle/)
+├── main.rs                # CLI entry; clap arg parsing; dispatches to replay:: / pocket::
+├── accept.rs              # `pocket-run accept` — re-record every baseline; structural CI refusal
+├── error.rs               # RunnerError + Result (thiserror; sub-enums in compile/, Scaffold Pocket/, oracle/)
 ├── verdict.rs             # PASS / FAIL / DRIFT + the exit codes they map to
 ├── replay.rs              # scenario orchestration: hooks and device blocks, in file order
 ├── replay_plan.rs         # hooks + device blocks (web, ios); one block per surface, contiguous
@@ -314,10 +314,10 @@ src/
 │   ├── archetype.rs       # archetype.md manifest (YAML frontmatter + markdown body)
 │   ├── env.rs             # ${VAR} / ${VAR:-default} textual substitution
 │   ├── substitute.rs      # post-parse ${VAR} substitution on serde_norway::Value trees
-│   ├── local_overrides.rs # mirroir.local.yaml merge (instance wins; arrays replace)
-│   ├── lockfile.rs        # mirroir.lock schema + (de)serializer
-│   ├── mirroir.rs         # .mirroir/mirroir.yaml plan (samples + archetype refs)
-│   ├── mirroir_plan.rs    # archetype reference parsing (pack / ./path / user refs)
+│   ├── local_overrides.rs # pocket.local.yaml merge (instance wins; arrays replace)
+│   ├── lockfile.rs        # pocket.lock schema + (de)serializer
+│   ├── pocket.rs         # .pocket/pocket.yaml plan (samples + archetype refs)
+│   ├── pocket_plan.rs    # archetype reference parsing (pack / ./path / user refs)
 │   ├── sample.rs          # SAMPLE.md manifest (fenced-yaml block + Session)
 │   ├── scenario.rs        # Scenario top-level (singleton_map_recursive enum form)
 │   ├── shorthand.rs       # step args as `"label"` shorthand or a record, unknown keys still visible
@@ -326,19 +326,19 @@ src/
 │   ├── step_process_args.rs # process-target step args (spawn, wait_port, kill, assert_log)
 │   ├── surface.rs         # web-vs-runner step classification + step-kind labels
 │   └── version.rs         # artifact version seam: major gate, minor-aware unknown-key policy
-├── mirroir/
-│   ├── mod.rs             # `.mirroir/` discovery → resolve → compose → run index
-│   ├── discover.rs        # walk-up cwd discovery of `.mirroir/mirroir.yaml`
+├── Scaffold Pocket/
+│   ├── mod.rs             # `.pocket/` discovery → resolve → compose → run index
+│   ├── discover.rs        # walk-up cwd discovery of `.pocket/pocket.yaml`
 │   ├── resolve.rs         # ArchetypeRef → on-disk directory + manifest (per-kind dispatch)
 │   ├── resolve_version.rs # semver-ish version parsing + constraint matching
 │   ├── lock.rs            # lockfile modes + --locked/--frozen enforcement
-│   ├── lock_freshness.rs  # ref-set + version-pin comparison vs mirroir.yaml
+│   ├── lock_freshness.rs  # ref-set + version-pin comparison vs pocket.yaml
 │   ├── lock_checksum.rs   # recompute each locked tree's sha256 vs the recorded checksum
 │   ├── lock_generate.rs   # lockfile generation (source/version/checksum + git provenance)
-│   ├── compose.rs         # archetype + plan entry → `.mirroir/.build/<sample>/` tree
+│   ├── compose.rs         # archetype + plan entry → `.pocket/.build/<sample>/` tree
 │   ├── compose_cache.rs   # compose-cache freshness (sha256 + mtime fast-path)
 │   ├── compose_synth.rs   # ${VAR} substitution + SAMPLE.md synthesis helpers
-│   ├── run.rs             # `run_mirroir` orchestrator (discover+resolve+lock+compose+run_sample)
+│   ├── run.rs             # `run_pocket` orchestrator (discover+resolve+lock+compose+run_sample)
 │   └── run_io.rs          # config + local-override loading + run-summary JSON
 ├── target/
 │   ├── mod.rs             # execution targets index (process + http + ios)
@@ -347,9 +347,9 @@ src/
 │   ├── process_port.rs    # TCP port-readiness polling for `wait_port:`
 │   └── http.rs            # reqwest probe + status/body assertions
 ├── compile/
-│   ├── mod.rs             # compilation targets index (Playwright for web, mirroir-mcp dialect for iOS)
+│   ├── mod.rs             # compilation targets index (Playwright for web, scaffold-pocket dialect for iOS)
 │   ├── error.rs           # PlaywrightError (compile / invoke / report-ingest failures)
-│   ├── playwright.rs      # scenario → one .spec.ts, incl. the mirroir-captures attachment
+│   ├── playwright.rs      # scenario → one .spec.ts, incl. the pocket-captures attachment
 │   ├── playwright_config.rs # playwright.config.ts (one project per declared browser)
 │   ├── playwright_emit.rs # per-step Playwright emission (key/modifier/swipe/measure)
 │   ├── invoke.rs          # spawn `npx playwright test`, keep its output, ingest the report
@@ -368,34 +368,34 @@ src/
 
 Single crate; no internal sub-crates until an external consumer appears.
 
-## Relationship to Swift mirroir
+## Relationship to Swift Scaffold Pocket
 
-This runner does **not** port mirroir's Swift code. Both read the shared
+This runner does **not** port Scaffold Pocket's Swift code. Both read the shared
 `SkillStep` grammar, and an `ios` block crosses between them:
 
-- `compile::mirroir_block` writes the block in mirroir-mcp's one-step-per-line
-  dialect; `target::ios` runs `mirroir-mcp test --report-json … --capture ios`.
-- mirroir-mcp's `StepExecutor` drives the phone and writes a Playwright
+- `compile::pocket_block` writes the block in scaffold-pocket's one-step-per-line
+  dialect; `target::ios` runs `scaffold-pocket test --report-json … --capture ios`.
+- scaffold-pocket's `StepExecutor` drives the phone and writes a Playwright
   JSON-reporter document, which `compile::report` ingests exactly as it does
   Playwright's own.
 - The contract is pinned on both sides: Swift's `PlaywrightReportWriterTests`
-  checks its writer against `src/target/fixtures/mirroir-mcp-report.json`, the
+  checks its writer against `src/target/fixtures/scaffold-pocket-report.json`, the
   file `target::ios`'s tests ingest, and the `Build` workflow runs
   `samples/ios-fixture` through both binaries against FakeMirroring. It also
   replays a Clock scenario that `generate_skill` emitted on FakeMirroring in the
   same job, and requires every emitted step to pass.
 
-The runner owns its own `.mirroir/` consumer pipeline (`runner/src/mirroir/`): a
-checked-out repo carries a `.mirroir/mirroir.yaml` plan that lists samples plus
+The runner owns its own `.pocket/` consumer pipeline (`runner/src/pocket/`): a
+checked-out repo carries a `.pocket/pocket.yaml` plan that lists samples plus
 archetype references. The runner discovers it by walking `cwd ↑`, resolves each
-archetype against `~/.mirroir/skills/`, verifies the `mirroir.lock` — the locked
+archetype against `~/.pocket/skills/`, verifies the `pocket.lock` — the locked
 ref set, each pin's version constraint, and each recorded `checksum:`
 recomputed against the archetype tree on disk, so an edited or tampered pack is
 caught rather than replayed — composes the ready-to-replay tree into
-`.mirroir/.build/`, and replays it. A stale or drifted lockfile is regenerated
-in local-dev mode and refused under `--locked` / `--frozen`; `mirroir-run
+`.pocket/.build/`, and replays it. A stale or drifted lockfile is regenerated
+in local-dev mode and refused under `--locked` / `--frozen`; `pocket-run
 accept` re-records it. This
-`.mirroir/` dotfile (a consumer repo's checked-in plan) is distinct from `.mirroir-mcp/`,
+`.pocket/` dotfile (a consumer repo's checked-in plan) is distinct from `.scaffold-pocket/`,
 the Swift MCP server's home directory for element patterns and skills.
 
 ## Discipline
@@ -421,4 +421,4 @@ cap, inline clippy allow-list), fmt, clippy, tests.
 
 ## License
 
-Apache-2.0 — same as the parent `iphone-mirroir-mcp` project.
+Apache-2.0 — same as the parent `scaffold-pocket` project.

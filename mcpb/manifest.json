@@ -1,32 +1,32 @@
 {
   "manifest_version": "0.3",
-  "name": "mirroir-mcp",
-  "display_name": "mirroir",
-  "version": "0.55.0",
+  "name": "scaffold-pocket",
+  "display_name": "Scaffold Pocket",
+  "version": "0.1.0",
   "description": "Drive a stock iPhone via iPhone Mirroring, nothing installed on the phone. LLM-free skill replay.",
-  "long_description": "mirroir-mcp drives a real iPhone through the macOS iPhone Mirroring window. describe_screen returns OCR'd text with tap coordinates; tap, swipe, drag, type_text, launch_app and open_url act on the device; generate_skill explores an app and authors replayable skills. The bundle carries the native Apple Silicon server inside a small app, mirroir-mcp.app, so it starts without Node or a network fetch. Requires macOS 15+ on Apple Silicon and a paired iPhone in iPhone Mirroring. Claude starts the server as its own process, so macOS asks for Screen Recording and Accessibility for \"mirroir-mcp\" (the robot icon), not for Claude: turn it on in System Settings > Privacy & Security, then quit and reopen Claude. The bundle is signed ad hoc, so macOS may ask again after an extension update.",
+  "long_description": "scaffold-pocket drives a real iPhone through the macOS iPhone Mirroring window. describe_screen returns OCR'd text with tap coordinates; tap, swipe, drag, type_text, launch_app and open_url act on the device; generate_skill explores an app and authors replayable skills. The bundle carries the native Apple Silicon server inside a small app, scaffold-pocket.app, so it starts without Node or a network fetch. Requires macOS 15+ on Apple Silicon and a paired iPhone in iPhone Mirroring. Claude starts the server as its own process, so macOS asks for Screen Recording and Accessibility for \"scaffold-pocket\" (Scaffold's icon), not for Claude: turn it on in System Settings > Privacy & Security, then quit and reopen Claude. The bundle is signed ad hoc, so macOS may ask again after an extension update.",
   "author": {
-    "name": "Jean-Francois Arcand",
-    "url": "https://github.com/jfarcand"
+    "name": "Scaffold LLC",
+    "url": "https://scaffold-ai.tech"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/jfarcand/mirroir-mcp"
+    "url": "https://github.com/aidan-liu/scaffold-pocket"
   },
-  "homepage": "https://github.com/jfarcand/mirroir-mcp",
-  "documentation": "https://github.com/jfarcand/mirroir-mcp#readme",
-  "support": "https://github.com/jfarcand/mirroir-mcp/issues",
+  "homepage": "https://github.com/aidan-liu/scaffold-pocket",
+  "documentation": "https://github.com/aidan-liu/scaffold-pocket#readme",
+  "support": "https://github.com/aidan-liu/scaffold-pocket/issues",
   "license": "Apache-2.0",
   "icon": "icon.png",
   "keywords": ["iphone", "ios", "iphone-mirroring", "mobile-testing", "automation"],
   "server": {
     "type": "binary",
-    "entry_point": "server/mirroir-mcp.app/Contents/MacOS/mirroir-mcp",
+    "entry_point": "server/scaffold-pocket.app/Contents/MacOS/scaffold-pocket",
     "mcp_config": {
-      "command": "${__dirname}/server/mirroir-mcp.app/Contents/MacOS/mirroir-mcp",
+      "command": "${__dirname}/server/scaffold-pocket.app/Contents/MacOS/scaffold-pocket",
       "args": [],
       "env": {
-        "MIRROIR_DEBUG": "${user_config.debug_logging}"
+        "SCAFFOLD_POCKET_DEBUG": "${user_config.debug_logging}"
       }
     }
   },
@@ -34,7 +34,7 @@
     "debug_logging": {
       "type": "boolean",
       "title": "Debug logging",
-      "description": "Log every tool call to ~/.mirroir-mcp/debug.log (each line names the process that wrote it). Turn on when reporting a problem.",
+      "description": "Log every tool call to ~/.scaffold-pocket/debug.log (each line names the process that wrote it). Turn on when reporting a problem.",
       "default": false,
       "required": false
     }

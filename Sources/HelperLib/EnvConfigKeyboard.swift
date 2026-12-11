@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -26,7 +27,7 @@ extension EnvConfig {
     /// `keyboardLayout` holds one name, or a list when iPhones with different
     /// layouts take turns on this Mac (`["Canadian-CSA", "US"]`). An empty
     /// name, or no setting at all, means US QWERTY. The environment variable
-    /// takes a comma-separated list. Set via `mirroir-mcp configure`, which
+    /// takes a comma-separated list. Set via `scaffold-pocket configure`, which
     /// saves one name to settings.json.
     public static var keyboardLayouts: [String] {
         layoutNames(setting: settings["keyboardLayout"], env: env["IPHONE_KEYBOARD_LAYOUT"])

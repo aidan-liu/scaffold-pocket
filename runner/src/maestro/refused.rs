@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,14 +14,14 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: The Maestro commands with no faithful mirroir equivalent, each with the reason the import names.
+// ABOUTME: The Maestro commands with no faithful Scaffold Pocket equivalent, each with the reason the import names.
 // ABOUTME: One table, so the refusal a user reads and the docs' mapping table come from the same list.
 
-/// `(command, reason)` for every Maestro command mirroir cannot run as written.
+/// `(command, reason)` for every Maestro command Scaffold Pocket cannot run as written.
 const REFUSED: &[(&str, &str)] = &[
     (
         "doubleTapOn",
-        "the scenario grammar has no double-tap step; mirroir-mcp's `double_tap` tool takes coordinates, not a label",
+        "the scenario grammar has no double-tap step; scaffold-pocket's `double_tap` tool takes coordinates, not a label",
     ),
     (
         "back",
@@ -32,7 +33,7 @@ const REFUSED: &[(&str, &str)] = &[
     ),
     (
         "waitForAnimationToEnd",
-        "mirroir has no settle-wait step; wait for the text the next screen shows with `extendedWaitUntil`",
+        "Scaffold Pocket has no settle-wait step; wait for the text the next screen shows with `extendedWaitUntil`",
     ),
     (
         "clearState",
@@ -48,23 +49,23 @@ const REFUSED: &[(&str, &str)] = &[
     ),
     (
         "evalScript",
-        "mirroir evaluates no JavaScript; compute the value outside the flow and pass it as a `${VAR}`",
+        "Scaffold Pocket evaluates no JavaScript; compute the value outside the flow and pass it as a `${VAR}`",
     ),
     (
         "runScript",
-        "mirroir evaluates no JavaScript; compute the value outside the flow and pass it as a `${VAR}`",
+        "Scaffold Pocket evaluates no JavaScript; compute the value outside the flow and pass it as a `${VAR}`",
     ),
     (
         "assertTrue",
-        "mirroir evaluates no JavaScript; assert on screen text with `assertVisible` instead",
+        "Scaffold Pocket evaluates no JavaScript; assert on screen text with `assertVisible` instead",
     ),
     (
         "copyTextFrom",
-        "reading an element's text into `maestro.copiedText` has no step; mirroir keeps no flow-side clipboard",
+        "reading an element's text into `maestro.copiedText` has no step; Scaffold Pocket keeps no flow-side clipboard",
     ),
     (
         "pasteText",
-        "pastes Maestro's own copied text, which mirroir never holds; type the value with `inputText`",
+        "pastes Maestro's own copied text, which Scaffold Pocket never holds; type the value with `inputText`",
     ),
     (
         "setClipboard",
@@ -72,19 +73,19 @@ const REFUSED: &[(&str, &str)] = &[
     ),
     (
         "inputRandomEmail",
-        "mirroir-run generates no random values; pass one in as a `${VAR}`",
+        "pocket-run generates no random values; pass one in as a `${VAR}`",
     ),
     (
         "inputRandomNumber",
-        "mirroir-run generates no random values; pass one in as a `${VAR}`",
+        "pocket-run generates no random values; pass one in as a `${VAR}`",
     ),
     (
         "inputRandomPersonName",
-        "mirroir-run generates no random values; pass one in as a `${VAR}`",
+        "pocket-run generates no random values; pass one in as a `${VAR}`",
     ),
     (
         "inputRandomText",
-        "mirroir-run generates no random values; pass one in as a `${VAR}`",
+        "pocket-run generates no random values; pass one in as a `${VAR}`",
     ),
     (
         "setLocation",
@@ -116,19 +117,19 @@ const REFUSED: &[(&str, &str)] = &[
     ),
     (
         "assertWithAI",
-        "an AI-only check cannot run inside an ios block; `mirroir-mcp test` has no model",
+        "an AI-only check cannot run inside an ios block; `scaffold-pocket test` has no model",
     ),
     (
         "assertNoDefectsWithAI",
-        "an AI-only check cannot run inside an ios block; `mirroir-mcp test` has no model",
+        "an AI-only check cannot run inside an ios block; `scaffold-pocket test` has no model",
     ),
     (
         "extractTextWithAI",
-        "an AI-only step cannot run inside an ios block; `mirroir-mcp test` has no model",
+        "an AI-only step cannot run inside an ios block; `scaffold-pocket test` has no model",
     ),
     (
         "assertScreenshot",
-        "mirroir compares screens against the scenario's compiled reference, not a PNG; record one with a first green run",
+        "Scaffold Pocket compares screens against the scenario's compiled reference, not a PNG; record one with a first green run",
     ),
     (
         "assertDarkMode",
@@ -149,7 +150,7 @@ const REFUSED: &[(&str, &str)] = &[
     ),
 ];
 
-/// The reason `command` has no mirroir equivalent, if it is one of them.
+/// The reason `command` has no Scaffold Pocket equivalent, if it is one of them.
 #[must_use]
 pub fn refusal(command: &str) -> Option<&'static str> {
     REFUSED

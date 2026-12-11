@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ABOUTME: Interactive one-command installer for mirroir-mcp.
+// ABOUTME: Interactive one-command installer for scaffold-pocket.
 // ABOUTME: Builds from source if in a checkout, asks the keyboard layout, installs agent profiles, configures the client.
 
 const { execSync } = require("child_process");
@@ -24,8 +24,8 @@ function buildFromSource() {
   const releaseBin = path.join(REPO_ROOT, ".build", "release");
 
   fs.mkdirSync(BIN_DIR, { recursive: true });
-  fs.copyFileSync(path.join(releaseBin, "mirroir-mcp"), path.join(BIN_DIR, "mirroir-mcp-native"));
-  fs.chmodSync(path.join(BIN_DIR, "mirroir-mcp-native"), 0o755);
+  fs.copyFileSync(path.join(releaseBin, "scaffold-pocket"), path.join(BIN_DIR, "scaffold-pocket-native"));
+  fs.chmodSync(path.join(BIN_DIR, "scaffold-pocket-native"), 0o755);
 }
 
 // --- MCP Client Configuration ---
@@ -69,11 +69,11 @@ async function configureMcpClient() {
       configureCodex();
       break;
     case "5":
-      console.log("Skipped. See https://github.com/jfarcand/mirroir-mcp for manual config.");
+      console.log("Skipped. See https://github.com/aidan-liu/scaffold-pocket for manual config.");
       break;
     default:
       console.log("Invalid choice. Skipping client configuration.");
-      console.log("See https://github.com/jfarcand/mirroir-mcp for manual config.");
+      console.log("See https://github.com/aidan-liu/scaffold-pocket for manual config.");
       break;
   }
 }
@@ -89,10 +89,10 @@ function configureClaudeCode() {
   }
 
   if (hasCli) {
-    console.log("Adding mirroir to Claude Code via CLI...");
+    console.log("Adding Scaffold Pocket to Claude Code via CLI...");
     try {
       execSync(
-        'claude mcp add --transport stdio mirroir -- npx -y mirroir-mcp',
+        'claude mcp add --transport stdio scaffold-pocket -- npx -y scaffold-pocket',
         { stdio: "inherit" }
       );
     } catch (addErr) {
@@ -109,12 +109,12 @@ function configureClaudeCode() {
 
   console.log("'claude' CLI not found. Updating .mcp.json directly...");
   const written = writeMcpJson(process.cwd(), ".mcp.json", "mcpServers",
-    { type: "stdio", command: "npx", args: ["-y", "mirroir-mcp"] }, "Claude Code",
-    "claude mcp add --transport stdio mirroir -- npx -y mirroir-mcp");
+    { type: "stdio", command: "npx", args: ["-y", "scaffold-pocket"] }, "Claude Code",
+    "claude mcp add --transport stdio scaffold-pocket -- npx -y scaffold-pocket");
   if (written) installSkill();
 }
 
-// Adds the mirroir server to the JSON config `file` in `dir`, under `rootKey`,
+// Adds the Scaffold Pocket server to the JSON config `file` in `dir`, under `rootKey`,
 // keeping every other entry. Prints what it did, naming the client `label`;
 // on a config it cannot parse it prints `manualHint`, when given, and writes
 // nothing. Returns true only when it wrote the entry now.
@@ -134,12 +134,12 @@ function writeMcpJson(dir, file, rootKey, entry, label, manualHint) {
 
   if (!config[rootKey]) config[rootKey] = {};
 
-  if (config[rootKey]["mirroir"]) {
-    console.log(`mirroir already configured in ${configPath}`);
+  if (config[rootKey]["scaffold-pocket"]) {
+    console.log(`Scaffold Pocket already configured in ${configPath}`);
     return false;
   }
 
-  config[rootKey]["mirroir"] = entry;
+  config[rootKey]["scaffold-pocket"] = entry;
 
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
@@ -149,34 +149,34 @@ function writeMcpJson(dir, file, rootKey, entry, label, manualHint) {
 
 // --- Agent Skill ---
 
-// Writes the operating manual (how to drive the iPhone with the mirroir tools)
-// where Claude Code and Codex load skills: `mirroir-mcp skill --install`.
+// Writes the operating manual (how to drive the iPhone with the Scaffold Pocket tools)
+// where Claude Code and Codex load skills: `scaffold-pocket skill --install`.
 function installSkill() {
-  const nativeBin = path.join(BIN_DIR, "mirroir-mcp-native");
+  const nativeBin = path.join(BIN_DIR, "scaffold-pocket-native");
   try {
     execSync(`"${nativeBin}" skill --install`, { stdio: "inherit" });
   } catch (skillErr) {
-    console.log("  Could not install the mirroir skill. Run: npx -y mirroir-mcp skill --install");
+    console.log("  Could not install the scaffold-pocket skill. Run: npx -y scaffold-pocket skill --install");
   }
 }
 
 function configureCursor() {
   writeMcpJson(path.join(process.cwd(), ".cursor"), "mcp.json", "mcpServers",
-    { command: "npx", args: ["-y", "mirroir-mcp"] }, "Cursor");
+    { command: "npx", args: ["-y", "scaffold-pocket"] }, "Cursor");
 }
 
 function configureCopilot() {
   writeMcpJson(path.join(process.cwd(), ".vscode"), "mcp.json", "servers",
-    { type: "stdio", command: "npx", args: ["-y", "mirroir-mcp"] }, "GitHub Copilot");
+    { type: "stdio", command: "npx", args: ["-y", "scaffold-pocket"] }, "GitHub Copilot");
 }
 
 function configureCodex() {
   // Prefer the codex CLI if available
   try {
     execSync("which codex", { stdio: "ignore" });
-    console.log("Adding mirroir to Codex via CLI...");
+    console.log("Adding Scaffold Pocket to Codex via CLI...");
     execSync(
-      'codex mcp add mirroir -- npx -y mirroir-mcp',
+      'codex mcp add scaffold-pocket -- npx -y scaffold-pocket',
       { stdio: "inherit" }
     );
     console.log("Codex configured.");
@@ -192,17 +192,17 @@ function configureCodex() {
 
   if (fs.existsSync(configPath)) {
     const content = fs.readFileSync(configPath, "utf8");
-    if (content.includes("[mcp_servers.mirroir]")) {
-      console.log("mirroir already configured in ~/.codex/config.toml");
+    if (content.includes("[mcp_servers.pocket]")) {
+      console.log("Scaffold Pocket already configured in ~/.codex/config.toml");
       return;
     }
   }
 
   const tomlBlock = [
     "",
-    "[mcp_servers.mirroir]",
+    "[mcp_servers.pocket]",
     'command = "npx"',
-    'args = ["-y", "mirroir-mcp"]',
+    'args = ["-y", "scaffold-pocket"]',
     ""
   ].join("\n");
 
@@ -212,31 +212,31 @@ function configureCodex() {
   installSkill();
 }
 
-// --- Post-install steps (the same ones mirroir.sh runs) ---
+// --- Post-install steps (the same ones scaffold-pocket.sh runs) ---
 
 // The keyboard layout question needs a terminal to answer it; without one
-// (CI, a piped install) typing stays US QWERTY until `mirroir configure`.
+// (CI, a piped install) typing stays US QWERTY until `scaffold-pocket configure`.
 function configureKeyboard() {
   console.log("Configure keyboard layout");
   if (!process.stdin.isTTY) {
     console.log("  No terminal to answer the keyboard layout question: skipped.");
-    console.log("  Typing uses US QWERTY until you run: npx -y mirroir-mcp configure");
+    console.log("  Typing uses US QWERTY until you run: npx -y scaffold-pocket configure");
     return;
   }
-  const nativeBin = path.join(BIN_DIR, "mirroir-mcp-native");
+  const nativeBin = path.join(BIN_DIR, "scaffold-pocket-native");
   try {
     execSync(`"${nativeBin}" configure`, { stdio: "inherit" });
   } catch (configureErr) {
-    console.log("  Keyboard layout not saved. Run: npx -y mirroir-mcp configure");
+    console.log("  Keyboard layout not saved. Run: npx -y scaffold-pocket configure");
   }
 }
 
-// Copies the shipped agent profiles to ~/.mirroir-mcp/agents, keeping any
+// Copies the shipped agent profiles to ~/.scaffold-pocket/agents, keeping any
 // profile the user already has there.
 function installAgentProfiles() {
   console.log("Install agent profiles");
   const source = path.join(__dirname, "agents");
-  const dest = path.join(os.homedir(), ".mirroir-mcp", "agents");
+  const dest = path.join(os.homedir(), ".scaffold-pocket", "agents");
   fs.mkdirSync(dest, { recursive: true });
   for (const name of fs.readdirSync(source).filter((f) => f.endsWith(".yaml"))) {
     const target = path.join(dest, name);
@@ -253,11 +253,11 @@ function installAgentProfiles() {
 
 async function main() {
   console.log("");
-  console.log("=== mirroir-mcp installer ===");
+  console.log("=== scaffold-pocket installer ===");
   console.log("");
 
   // Build from source if in a development checkout
-  const nativeBin = path.join(BIN_DIR, "mirroir-mcp-native");
+  const nativeBin = path.join(BIN_DIR, "scaffold-pocket-native");
   if (!fs.existsSync(nativeBin) && isSourceCheckout()) {
     buildFromSource();
   }

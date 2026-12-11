@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,13 +14,13 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Ties what the docs and website claim to code facts: the tool count, the tools reference table, the MIRROIR_* variables.
+// ABOUTME: Ties what the docs and website claim to code facts: the tool count, the tools reference table, the SCAFFOLD_POCKET_* variables.
 // ABOUTME: Reads the repository's own files; a renamed tool or a dropped variable fails here instead of drifting.
 
 import Foundation
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DocClaimsTests: XCTestCase {
 
@@ -49,10 +50,9 @@ final class DocClaimsTests: XCTestCase {
         }
     }
 
-    /// Pages a reader sees: the README, llms.txt, docs/ and the website.
+    /// Pages a reader sees: the README, llms.txt and docs/.
     private static var publicPages: [String] {
         ["README.md", "llms.txt"] + files(under: "docs", extensions: ["md"])
-            + files(under: "website/src", extensions: ["astro", "md", "mdx"])
     }
 
     /// A count on a line about the read-only allow-list counts that list;
@@ -73,7 +73,7 @@ final class DocClaimsTests: XCTestCase {
                 }
             }
         }
-        XCTAssertGreaterThan(claims, 3, "the scan must find the README and site claims")
+        XCTAssertGreaterThan(claims, 3, "the scan must find the README and docs claims")
     }
 
     func testTheToolsReferenceListsExactlyTheRegisteredTools() {
@@ -84,25 +84,15 @@ final class DocClaimsTests: XCTestCase {
         XCTAssertEqual(Set(table), Set(OperatingManualTests.registeredCatalog().keys))
     }
 
-    /// The tool grid on mirroir.dev/docs names every registered tool once.
-    func testTheWebsiteToolGridListsExactlyTheRegisteredTools() {
-        let page = Self.read("website/src/pages/docs.astro")
-        let grid = page.components(separatedBy: #"<div class="tool-grid">"#).dropFirst().first ?? ""
-        let section = grid.components(separatedBy: "</section>").first ?? ""
-        let listed = Self.matches(#"<li><code>([a-z_]+)</code>"#, in: section).map { $0[1] }
-        XCTAssertEqual(Set(listed).count, listed.count, "a tool listed twice")
-        XCTAssertEqual(Set(listed), Set(OperatingManualTests.registeredCatalog().keys))
-    }
-
-    /// Every `MIRROIR_*` variable some code reads: literal names in the Swift
+    /// Every `SCAFFOLD_POCKET_*` variable some code reads: literal names in the Swift
     /// and Rust sources, and the names EnvConfig derives from its settings keys.
     private static var variablesInCode: Set<String> {
         let sources = files(under: "Sources", extensions: ["swift"]) + files(under: "runner/src", extensions: ["rs"])
-            + files(under: "npm", extensions: ["js"]) + ["Package.swift", "mirroir.sh", "get-mirroir.sh"]
+            + files(under: "npm", extensions: ["js"]) + ["Package.swift", "scaffold-pocket.sh", "get-scaffold-pocket.sh"]
         var names: Set<String> = []
         for file in sources {
             let text = read(file)
-            names.formUnion(matches(#"MIRROIR_[A-Z0-9_]*[A-Z0-9]"#, in: text).map { $0[0] })
+            names.formUnion(matches(#"SCAFFOLD_POCKET_[A-Z0-9_]*[A-Z0-9]"#, in: text).map { $0[0] })
             for key in matches(#"read[A-Za-z0-9]*\(\s*"([a-zA-Z0-9]+)""#, in: text).map({ $0[1] }) {
                 names.insert(EnvConfig.envVarName(key))
             }
@@ -112,9 +102,9 @@ final class DocClaimsTests: XCTestCase {
 
     func testEveryDocumentedVariableIsReadByCode() {
         let known = Self.variablesInCode
-        XCTAssertTrue(known.contains("MIRROIR_OMIT_SCREENSHOT"), "the scan must see EnvConfig")
+        XCTAssertTrue(known.contains("SCAFFOLD_POCKET_OMIT_SCREENSHOT"), "the scan must see EnvConfig")
         for page in Self.publicPages {
-            for name in Set(Self.matches(#"MIRROIR_[A-Z0-9_]*[A-Z0-9]"#, in: Self.read(page)).map({ $0[0] })) {
+            for name in Set(Self.matches(#"SCAFFOLD_POCKET_[A-Z0-9_]*[A-Z0-9]"#, in: Self.read(page)).map({ $0[0] })) {
                 XCTAssertTrue(known.contains(name), "\(page) names \(name), which no code reads")
             }
         }

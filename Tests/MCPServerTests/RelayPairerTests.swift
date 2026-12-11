@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RelayPairerTests: XCTestCase {
 
@@ -186,7 +187,7 @@ final class RelayPairerTests: XCTestCase {
         XCTAssertEqual(failed, .relayHasNoAccounts)
         XCTAssertEqual(exchange.posts.count, 1)
         XCTAssertEqual(failed?.localizedDescription, "This relay has no accounts, so it cannot pair. Enrol with a "
-            + "one-time token from its operator: --token-stdin, --token <token> or MIRROIR_RELAY_TOKEN.")
+            + "one-time token from its operator: --token-stdin, --token <token> or SCAFFOLD_POCKET_RELAY_TOKEN.")
     }
 
     func testAnyOtherStatusAtTheStartStopsAndIsNotSentAgain() {

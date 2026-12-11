@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Also checks the doctor line that reports the chosen path.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class WindowInputPolicyTests: XCTestCase {
 
@@ -34,7 +35,7 @@ final class WindowInputPolicyTests: XCTestCase {
         }
     }
 
-    /// jfarcand/mirroir-mcp#84: macOS 27.3 accepted the records and dropped
+    /// aidan-liu/scaffold-pocket#84: macOS 27.3 accepted the records and dropped
     /// them while 27.2.1 delivers them, so the ceiling is a minor version.
     func testAutoUsesHIDPastTheMeasuredMinorVersion() {
         for version in [later, Version(major: 28, minor: 0)] {

@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug with mirroir-mcp
+description: Report a bug with scaffold-pocket
 title: "[Bug]: "
 labels: ["bug"]
 body:
@@ -12,7 +12,7 @@ body:
     id: target
     attributes:
       label: Target
-      description: What is mirroir driving?
+      description: What is Scaffold Pocket driving?
       options:
         - iPhone through iPhone Mirroring
         - A macOS window (generic target)
@@ -24,10 +24,8 @@ body:
     attributes:
       label: Install method
       options:
-        - npx (`npx -y mirroir-mcp`)
-        - Homebrew (`brew install jfarcand/tap/mirroir-mcp`)
-        - curl installer (`get-mirroir.sh`)
-        - MCP Bundle (`mirroir-mcp.mcpb`)
+        - curl installer (`get-scaffold-pocket.sh`)
+        - MCP Bundle (`scaffold-pocket.mcpb`)
         - Source (`swift build`)
     validations:
       required: true
@@ -37,8 +35,8 @@ body:
     attributes:
       label: Output of doctor
       description: |
-        Run `npx -y mirroir-mcp doctor --json` (or `mirroir-mcp doctor --json`) and paste everything it prints.
-        It names the mirroir version, the macOS version and the result of each check, with the fix it suggests for any that fail.
+        Run `scaffold-pocket doctor --json` (or `scaffold-pocket doctor --json`) and paste everything it prints.
+        It names the Scaffold Pocket version, the macOS version and the result of each check, with the fix it suggests for any that fail.
       render: json
     validations:
       required: true
@@ -56,7 +54,7 @@ body:
     id: mcp-client
     attributes:
       label: MCP client
-      description: The app that runs mirroir, with its version if you know it.
+      description: The app that runs Scaffold Pocket, with its version if you know it.
       placeholder: "Claude Code 2.1 / Cursor / Codex / Claude Desktop / OpenClaw / other"
     validations:
       required: true
@@ -94,7 +92,7 @@ body:
     attributes:
       label: Debug log
       description: |
-        Start the server with `--debug` (or `MIRROIR_DEBUG=1`; in the Claude extension, turn on its "Debug logging" option and reopen Claude), reproduce, then paste the matching lines of `~/.mirroir-mcp/debug.log`. Several servers can share the file: each line names its process (`pid 1234]`), so paste the lines of the server that failed.
+        Start the server with `--debug` (or `SCAFFOLD_POCKET_DEBUG=1`; in the Claude extension, turn on its "Debug logging" option and reopen Claude), reproduce, then paste the matching lines of `~/.scaffold-pocket/debug.log`. Several servers can share the file: each line names its process (`pid 1234]`), so paste the lines of the server that failed.
       render: text
     validations:
       required: false

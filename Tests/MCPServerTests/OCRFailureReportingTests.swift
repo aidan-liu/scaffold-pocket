@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -21,7 +22,7 @@ import Foundation
 import HelperLib
 import ImageIO
 import Testing
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 @Suite("OCR failure is reported, not swallowed")
 struct OCRFailureReportingTests {
@@ -174,7 +175,7 @@ struct OCRFailureReportingTests {
     @Test("The startup warm-up reports how long the probe took")
     func warmUpReportsAPassingRead() {
         let lines = WarmUpLines()
-        MirroirMCP.warmUpTextRecognition(using: {
+        ScaffoldPocket.warmUpTextRecognition(using: {
             let recognizer = StubTextRecognizer()
             recognizer.elements = [RawTextElement(
                 text: TextRecognitionSelfTest.probeText, tapX: 10, textTopY: 10,
@@ -187,7 +188,7 @@ struct OCRFailureReportingTests {
     @Test("The startup warm-up reports a broken engine instead of hiding it")
     func warmUpReportsAFailure() {
         let lines = WarmUpLines()
-        MirroirMCP.warmUpTextRecognition(using: { StubTextRecognizer() }, report: lines.append,
+        ScaffoldPocket.warmUpTextRecognition(using: { StubTextRecognizer() }, report: lines.append,
                                          tracker: TextRecognitionWarmUp())
         #expect(lines.waitForOne()?.hasPrefix("OCR warm-up failed:") == true)
     }

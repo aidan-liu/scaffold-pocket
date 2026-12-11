@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: viewer routes on and off, and the exact-origin rule of the viewer's WebSocket.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class PublicListenerRouterTests: XCTestCase {
 
@@ -133,7 +134,7 @@ final class PublicListenerRouterTests: XCTestCase {
         let responder = PublicListenerRouter.responder(try routes(viewer: true))
         let socket: [String: String] = ["upgrade": "websocket", "connection": "Upgrade", "sec-websocket-version": "13",
                                         "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==",
-                                        "sec-websocket-protocol": "mirroir.rfb, mirroir.token.nope"]
+                                        "sec-websocket-protocol": "pocket.rfb, pocket.token.nope"]
         var headers = socket
         headers["origin"] = "https://phone.example.com.evil.example"
         XCTAssertEqual(refusedStatus(responder.upgrade(request("GET", "/rfb", headers: headers))), 403)

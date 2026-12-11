@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Maps Maestro element selectors to the OCR label mirroir taps, and refuses every selector OCR cannot honour.
+// ABOUTME: Maps Maestro element selectors to the OCR label Scaffold Pocket taps, and refuses every selector OCR cannot honour.
 // ABOUTME: Also holds `Fields`, the take-what-you-map view of a command's argument map that reports what is left over.
 
 use serde_norway::{Mapping, Value};
@@ -22,12 +23,12 @@ use crate::maestro::interpolate::{EnvScope, interpolate};
 
 /// Regex syntax with no literal reading: wildcards, classes, alternation,
 /// anchors, escapes and counted repeats. Maestro matches a text selector when
-/// it equals the element text or matches it as a regex; mirroir matches the
+/// it equals the element text or matches it as a regex; Scaffold Pocket matches the
 /// literal, so a value carrying any of these is refused rather than tapped as
 /// characters its author never meant literally.
 const PATTERN_MARKERS: [&str; 7] = [".*", ".+", "\\", "[", "|", "^", "{"];
 
-/// Maestro's "text contains" idiom, which mirroir's substring match tier
+/// Maestro's "text contains" idiom, which Scaffold Pocket's substring match tier
 /// expresses directly.
 const CONTAINS_WRAPPER: &str = ".*";
 
@@ -87,11 +88,11 @@ impl Fields {
 fn selector_key_reason(key: &str) -> Option<&'static str> {
     Some(match key {
         "id" => {
-            "id selectors match the accessibility tree, which iPhone Mirroring does not expose; mirroir finds elements by OCR text"
+            "id selectors match the accessibility tree, which iPhone Mirroring does not expose; Scaffold Pocket finds elements by OCR text"
         }
-        "index" => "mirroir taps the best OCR match and has no nth-match selection on iOS",
+        "index" => "Scaffold Pocket taps the best OCR match and has no nth-match selection on iOS",
         "point" => {
-            "coordinate taps have no step in the scenario grammar; mirroir targets OCR labels"
+            "coordinate taps have no step in the scenario grammar; Scaffold Pocket targets OCR labels"
         }
         "enabled" | "checked" | "focused" | "selected" => {
             "element state comes from the accessibility tree, which the mirror does not expose"
@@ -139,7 +140,7 @@ pub fn take_text_selector(fields: &mut Fields, scope: &EnvScope) -> Result<Strin
             reasons.push(reason);
             Err(reasons.join("; "))
         }
-        (None, true) => Err("the selector names no `text` for mirroir to find".to_owned()),
+        (None, true) => Err("the selector names no `text` for Scaffold Pocket to find".to_owned()),
         (Some(Ok(_)) | None, false) => Err(reasons.join("; ")),
     }
 }
@@ -185,7 +186,7 @@ pub fn scalar_text(value: &Value, scope: &EnvScope) -> Result<String, String> {
 /// The literal OCR label a Maestro text selector means.
 ///
 /// `.*literal.*` is Maestro's "contains" and becomes `literal`, which
-/// mirroir's matcher finds exactly first and then as a substring.
+/// Scaffold Pocket's matcher finds exactly first and then as a substring.
 fn literal_label(text: &str) -> Result<String, String> {
     let inner = text
         .strip_prefix(CONTAINS_WRAPPER)
@@ -193,12 +194,12 @@ fn literal_label(text: &str) -> Result<String, String> {
         .unwrap_or(text);
     if inner.trim().is_empty() {
         return Err(format!(
-            "`{text}` names no text for mirroir to find on screen"
+            "`{text}` names no text for Scaffold Pocket to find on screen"
         ));
     }
     if PATTERN_MARKERS.iter().any(|marker| inner.contains(marker)) {
         return Err(format!(
-            "`{text}` is a regular expression; mirroir matches OCR text literally, so only a literal or `.*literal.*` crosses"
+            "`{text}` is a regular expression; Scaffold Pocket matches OCR text literally, so only a literal or `.*literal.*` crosses"
         ));
     }
     Ok(inner.to_owned())

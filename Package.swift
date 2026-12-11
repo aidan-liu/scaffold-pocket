@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// ABOUTME: Swift package manifest for the Mirroir MCP server.
+// ABOUTME: Swift package manifest for the Scaffold Pocket server.
 // ABOUTME: Deployment target is macOS 14 for API availability; iPhone Mirroring requires macOS 15+ at runtime.
 
 import Foundation
@@ -24,11 +24,11 @@ let embacleLibraryDirectories = [
 /// what makes the no-op stub in `EmbacleFFI.swift` reachable, and a build
 /// without embacle installed link and fall back to Apple Vision OCR.
 ///
-/// Set `MIRROIR_DISABLE_EMBACLE=1` to build the OCR-only variant on a machine
+/// Set `SCAFFOLD_POCKET_DISABLE_EMBACLE=1` to build the OCR-only variant on a machine
 /// that does have the library — the configuration most users run, and the one
 /// to reproduce their reports in.
 let embacleAvailable: Bool = {
-    if ProcessInfo.processInfo.environment["MIRROIR_DISABLE_EMBACLE"] == "1" {
+    if ProcessInfo.processInfo.environment["SCAFFOLD_POCKET_DISABLE_EMBACLE"] == "1" {
         return false
     }
     return embacleLibraryDirectories.contains { directory in
@@ -54,7 +54,7 @@ let embacleLinkerSettings: [LinkerSetting] = embacleAvailable
 let embacleSwiftSettings: [SwiftSetting] = embacleAvailable ? [.define("EMBACLE")] : []
 
 let package = Package(
-    name: "mirroir-mcp",
+    name: "scaffold-pocket",
     platforms: [
         .macOS(.v14)
     ],
@@ -68,7 +68,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "mirroir-mcp",
+            name: "scaffold-pocket",
             dependencies: ["HelperLib"] + embacleDependencies,
             // Compiled into the executable, not a bundle beside it: an install
             // that copies the binary alone (Homebrew, npm) still carries it.
@@ -83,7 +83,7 @@ let package = Package(
                 .embedInCode("Resources/viewer/painter.js"),
                 .embedInCode("Resources/viewer/input.js"),
                 .embedInCode("Resources/viewer/oauth.js"),
-                .embedInCode("Resources/viewer/mirroir-logo.svg"),
+                .embedInCode("Resources/viewer/pocket-logo.svg"),
             ],
             swiftSettings: embacleSwiftSettings,
             linkerSettings: [
@@ -109,12 +109,12 @@ let package = Package(
         ),
         .testTarget(
             name: "MCPServerTests",
-            dependencies: ["mirroir-mcp", "HelperLib"],
+            dependencies: ["scaffold-pocket", "HelperLib"],
             swiftSettings: embacleSwiftSettings
         ),
         .testTarget(
             name: "IntegrationTests",
-            dependencies: ["mirroir-mcp", "HelperLib"],
+            dependencies: ["scaffold-pocket", "HelperLib"],
             swiftSettings: embacleSwiftSettings,
             linkerSettings: [
                 .linkedFramework("Vision"),
@@ -122,7 +122,7 @@ let package = Package(
         ),
         .testTarget(
             name: "TestRunnerTests",
-            dependencies: ["mirroir-mcp", "HelperLib"],
+            dependencies: ["scaffold-pocket", "HelperLib"],
             swiftSettings: embacleSwiftSettings
         ),
     ]

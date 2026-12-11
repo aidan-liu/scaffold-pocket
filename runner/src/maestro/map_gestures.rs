@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Maps Maestro's gesture, key, scroll and wait commands — swipe, scroll, eraseText, pressKey, waits.
-// ABOUTME: Only Maestro's documented defaults cross where mirroir-mcp applies its own budget; any other value is refused.
+// ABOUTME: Only Maestro's documented defaults cross where scaffold-pocket applies its own budget; any other value is refused.
 
 use serde_norway::Value;
 
@@ -27,18 +28,18 @@ const ERASE_TEXT_DEFAULT: u64 = 50;
 const ERASE_TEXT_MAX: u64 = 100;
 /// Milliseconds per second, for Maestro's millisecond timeouts.
 const MS_PER_SECOND: u64 = 1000;
-/// mirroir's key names for Maestro's `enter` and `backspace`.
+/// Scaffold Pocket's key names for Maestro's `enter` and `backspace`.
 const KEY_RETURN: &str = "return";
 const KEY_DELETE: &str = "delete";
 /// The swipe Maestro's `scroll` performs: content moves down, finger moves up.
 pub const SCROLL_SWIPE: &str = "up";
 /// `scrollUntilVisible` defaults, per Maestro's docs — the only values that
-/// cross, since `scroll_to` in an ios block uses mirroir-mcp's own budget.
+/// cross, since `scroll_to` in an ios block uses scaffold-pocket's own budget.
 const SCROLL_DIRECTION_DEFAULT: &str = "DOWN";
 const SCROLL_TIMEOUT_MS_DEFAULT: u64 = 20_000;
 const SCROLL_SPEED_DEFAULT: u64 = 40;
 const SCROLL_VISIBILITY_DEFAULT: u64 = 100;
-/// Swipe directions mirroir's `swipe:` names, matching Maestro's finger direction.
+/// Swipe directions Scaffold Pocket's `swipe:` names, matching Maestro's finger direction.
 const SWIPE_DIRECTIONS: [&str; 4] = ["up", "down", "left", "right"];
 
 /// Maestro's `eraseText` → that many `press_key: delete`.
@@ -126,7 +127,7 @@ pub fn swipe(args: &Value, ctx: LeafContext<'_>) -> Result<Vec<StepValue>, Strin
         reasons.check(fields.refuse_unless(
             key,
             &Value::Null,
-            "mirroir swipes at its own configured speed and settle time",
+            "Scaffold Pocket swipes at its own configured speed and settle time",
         ));
     }
     let direction = fields.take("direction").and_then(|value| {
@@ -168,12 +169,12 @@ pub fn scroll_until_visible(args: &Value, ctx: LeafContext<'_>) -> Result<Vec<St
             .is_some_and(|d| d.eq_ignore_ascii_case(SCROLL_DIRECTION_DEFAULT));
         if !downward {
             reasons.0.push(
-                "`direction`: mirroir-mcp's `scroll_to` scrolls content down only (Maestro's DOWN)"
+                "`direction`: scaffold-pocket's `scroll_to` scrolls content down only (Maestro's DOWN)"
                     .to_owned(),
             );
         }
     }
-    let budget = "`scroll_to` in an ios block uses mirroir-mcp's own scroll budget";
+    let budget = "`scroll_to` in an ios block uses scaffold-pocket's own scroll budget";
     reasons.check(fields.refuse_unless("timeout", &Value::from(SCROLL_TIMEOUT_MS_DEFAULT), budget));
     reasons.check(fields.refuse_unless("speed", &Value::from(SCROLL_SPEED_DEFAULT), budget));
     reasons.check(fields.refuse_unless(
@@ -206,7 +207,7 @@ pub fn extended_wait_until(args: &Value, ctx: LeafContext<'_>) -> Result<Vec<Ste
     reasons.check(fields.refuse_unless(
         "notVisible",
         &Value::Null,
-        "mirroir has no wait-until-gone step; `assert_not_visible` checks once",
+        "Scaffold Pocket has no wait-until-gone step; `assert_not_visible` checks once",
     ));
     let label = match fields.take("visible") {
         Some(visible) => reasons.check(selector_label(&visible, ctx.scope)),

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests `mirroir test` per-step screen capture: the --compiled-out flags, the report's screens and device,
+// ABOUTME: Tests `scaffold-pocket test` per-step screen capture: the --compiled-out flags, the report's screens and device,
 // ABOUTME: and the compiled skill a passing run records — written only for a pass, never for a failure.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class StepScreenCaptureTests: XCTestCase {
 

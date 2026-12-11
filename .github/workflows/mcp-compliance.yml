@@ -1,4 +1,4 @@
-# Triggered on changes to Sources/mirroir-mcp, Sources/HelperLib, MCPServerTests,
+# Triggered on changes to Sources/scaffold-pocket, Sources/HelperLib, MCPServerTests,
 # MCPProtocolTests, ensure-mcp-compliance.sh, or this file. Manual via workflow_dispatch.
 name: MCP Compliance
 
@@ -11,7 +11,7 @@ on:
     # 'feature/*' would not have matched a nested name even with that prefix.
     # This workflow names no `tags`, so omitting `branches` means every branch.
     paths:
-      - 'Sources/mirroir-mcp/**'
+      - 'Sources/scaffold-pocket/**'
       - 'Sources/HelperLib/**'
       - 'Tests/MCPServerTests/**'
       - 'Tests/HelperLibTests/MCPProtocolTests.swift'
@@ -26,7 +26,7 @@ on:
   pull_request:
     branches: [ main ]
     paths:
-      - 'Sources/mirroir-mcp/**'
+      - 'Sources/scaffold-pocket/**'
       - 'Sources/HelperLib/**'
       - 'Tests/MCPServerTests/**'
       - 'Tests/HelperLibTests/MCPProtocolTests.swift'
@@ -65,8 +65,8 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Setup Python
         uses: actions/setup-python@v7
@@ -82,8 +82,8 @@ jobs:
 
       - name: Verify binary exists
         run: |
-          test -x .build/release/mirroir-mcp || { echo "Binary not found"; exit 1; }
-          file .build/release/mirroir-mcp
+          test -x .build/release/scaffold-pocket || { echo "Binary not found"; exit 1; }
+          file .build/release/scaffold-pocket
 
       # Both eras: server/discover leads with the newest (stateless) revision,
       # and initialize negotiates the newest initialize-era one.
@@ -92,7 +92,7 @@ jobs:
           printf '%s\n' \
             '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{}}' \
             '{"jsonrpc":"2.0","id":2,"method":"initialize","params":{}}' \
-            | .build/release/mirroir-mcp 2>/dev/null \
+            | .build/release/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           discover = json.loads(sys.stdin.readline())
@@ -118,5 +118,5 @@ jobs:
       - uses: ./.github/actions/setup-fake-mirroring
       - name: Integration tests (FakeMirroring)
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
         run: swift test --filter IntegrationTests

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -30,7 +31,7 @@ use crate::parser::archetype::parse_archetype_manifest;
 use crate::parser::drift_thresholds::DriftMetric;
 use crate::parser::local_overrides::parse_local_overrides;
 use crate::parser::lockfile::parse_lockfile;
-use crate::parser::mirroir::parse_mirroir_config;
+use crate::parser::pocket::parse_pocket_config;
 use crate::parser::pack_index::parse_pack_index;
 use crate::parser::sample::SampleManifest;
 use crate::parser::scenario::Scenario;
@@ -118,13 +119,13 @@ fn the_gate_refuses_other_majors_and_relaxes_newer_minors() -> TestResult {
 fn the_unsupported_message_names_artifact_path_and_range() {
     let err = RunnerError::UnsupportedVersion {
         artifact: ArtifactKind::Lockfile,
-        path: ".mirroir/mirroir.lock".to_owned(),
+        path: ".pocket/pocket.lock".to_owned(),
         found: SchemaVersion::new(2, 1),
         supports: 1..=1,
     };
     assert_eq!(
         err.to_string(),
-        "unsupported mirroir.lock version 2.1 at .mirroir/mirroir.lock (supported majors: 1..=1)"
+        "unsupported pocket.lock version 2.1 at .pocket/pocket.lock (supported majors: 1..=1)"
     );
 }
 
@@ -173,12 +174,12 @@ fn loaders() -> Vec<Loader> {
             },
         },
         Loader {
-            kind: ArtifactKind::MirroirConfig,
+            kind: ArtifactKind::PocketConfig,
             body_with_unknown_key: "plan:\n  must_pass: []\nnew_key: x\n",
-            load: |raw| parse_mirroir_config("m", raw).map(drop),
+            load: |raw| parse_pocket_config("m", raw).map(drop),
         },
         Loader {
-            kind: ArtifactKind::MirroirLocal,
+            kind: ArtifactKind::PocketLocal,
             body_with_unknown_key: "plan: {}\nnew_key: x\n",
             load: |raw| parse_local_overrides("l", raw).map(drop),
         },

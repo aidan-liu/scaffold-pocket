@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,11 +19,11 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RemoteClientCredentialsTests: XCTestCase {
 
-    private static let clientID = "mirroir-machine-1"
+    private static let clientID = "pocket-machine-1"
     private static let secret = "s3cret/with+form:chars"
     private static let environment = ["XR_ID": clientID, "XR_SECRET": secret]
     private static let listReply = Data(#"{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"tap"}]}}"#.utf8)
@@ -139,7 +140,7 @@ final class RemoteClientCredentialsTests: XCTestCase {
             }
             XCTAssertTrue(error.message.contains(expected), error.message)
         }
-        let json = #"{"targets": {"xr": {"type": "mirroir-remote", "url": "\#(https)", "client_id_env": "A", "client_secret_env": "B"}}}"#
+        let json = #"{"targets": {"xr": {"type": "pocket-remote", "url": "\#(https)", "client_id_env": "A", "client_secret_env": "B"}}}"#
         let decoded = try JSONDecoder().decode(TargetsFile.self, from: Data(json.utf8)).targets["xr"]
         XCTAssertEqual(decoded?.clientIDEnv, "A")
         XCTAssertEqual(decoded?.clientSecretEnv, "B")

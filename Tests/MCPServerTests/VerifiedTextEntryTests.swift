@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class VerifiedTextEntryTests: XCTestCase {
 
@@ -127,15 +128,15 @@ final class VerifiedTextEntryTests: XCTestCase {
         XCTAssertTrue(notice.contains("autocorrect"), notice)
     }
 
-    /// Measured in Notes on an XR (A/B run, 2026-11-04): "mirroir test" landed as
-    /// "Mirroir test", and the agents spent 15-20 calls on it without being told.
+    /// Measured in Notes on an XR (A/B run, 2026-11-04): "scaffold-pocket test" landed as
+    /// "Scaffold Pocket test", and the agents spent 15-20 calls on it without being told.
     func testACapitalizedEntryIsReportedAsACaseChange() {
         let screen = ScriptedField()
         screen.autocorrect = { $0.prefix(1).uppercased() + $0.dropFirst() }
-        let result = screen.entry().enter(segments([("mirroir test", .keyEvent)]))
+        let result = screen.entry().enter(segments([("scaffold-pocket test", .keyEvent)]))
         XCTAssertTrue(result.success)
         let notice = result.notice ?? ""
-        XCTAssertTrue(notice.contains("changed the capitalization of \"mirroir test\""), notice)
+        XCTAssertTrue(notice.contains("changed the capitalization of \"scaffold-pocket test\""), notice)
         XCTAssertFalse(notice.contains("autocorrect"), "a case change is not a rewrite: \(notice)")
     }
 

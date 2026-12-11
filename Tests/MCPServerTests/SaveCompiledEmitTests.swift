@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests save_compiled emit=true: the skill's .compiled.json plus a .mirroir/ iOS scenario,
-// ABOUTME: never a .compiled.json inside .mirroir/, and an emit failure as an error carrying the save text.
+// ABOUTME: Tests save_compiled emit=true: the skill's .compiled.json plus a .pocket/ iOS scenario,
+// ABOUTME: never a .compiled.json inside .pocket/, and an emit failure as an error carrying the save text.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class SaveCompiledEmitTests: XCTestCase {
 
@@ -110,14 +111,14 @@ final class SaveCompiledEmitTests: XCTestCase {
         let compiledPath = CompiledSkillIO.compiledPath(for: skillPath)
         XCTAssertTrue(FileManager.default.fileExists(atPath: compiledPath), text(result))
         XCTAssertTrue(text(result).hasPrefix("Saved \(compiledPath)\n"), text(result))
-        XCTAssertTrue(text(result).contains("Emitted .mirroir/ iOS leg:"), text(result))
+        XCTAssertTrue(text(result).contains("Emitted .pocket/ iOS leg:"), text(result))
 
         let scenario = consumer.appendingPathComponent(
-            ".mirroir/apps/clock/scenarios/add-alarm.ios.yaml")
+            ".pocket/apps/clock/scenarios/add-alarm.ios.yaml")
         let yaml = try String(contentsOf: scenario, encoding: .utf8)
         XCTAssertTrue(yaml.contains(
             "  - reset_app: \"Clock\"\n  - launch: \"Clock\"\n  - tap: \"Add Alarm\"\n"), yaml)
-        XCTAssertTrue(compiledFiles(under: consumer.appendingPathComponent(".mirroir")).isEmpty,
+        XCTAssertTrue(compiledFiles(under: consumer.appendingPathComponent(".pocket")).isEmpty,
                       "the runner replays the scenario live; the tree holds no speed cache")
         XCTAssertEqual(compiling.stepCount, 0, "saving clears the session")
     }
@@ -134,7 +135,7 @@ final class SaveCompiledEmitTests: XCTestCase {
         XCTAssertFalse(result.isError, text(result))
         XCTAssertFalse(text(result).contains("Emitted"), text(result))
         XCTAssertFalse(FileManager.default.fileExists(
-            atPath: consumer.appendingPathComponent(".mirroir").path))
+            atPath: consumer.appendingPathComponent(".pocket").path))
     }
 
     func testAnEmitFailureIsAnErrorCarryingTheSavedTextAndWritesNoScenario() throws {
@@ -153,7 +154,7 @@ final class SaveCompiledEmitTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: compiledPath),
                       "the speed cache is written before the emit is tried")
         XCTAssertFalse(FileManager.default.fileExists(
-            atPath: consumer.appendingPathComponent(".mirroir").path))
+            atPath: consumer.appendingPathComponent(".pocket").path))
     }
 
     func testAFormatterRefusalNamesTheStep() throws {

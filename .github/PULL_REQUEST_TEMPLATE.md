@@ -13,4 +13,3 @@
 - [ ] `swift build` and `scripts/unit-tests.sh` pass (for `runner/` changes: `scripts/ci/pre-push-validate.sh`)
 - [ ] Tests cover the change
 - [ ] Docs are updated when behaviour changed (`README.md`, `docs/`)
-- [ ] I have read the [Contributor License Agreement](../CLA.md)

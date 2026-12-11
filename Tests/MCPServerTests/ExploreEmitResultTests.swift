@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// An explorer that pauses on its first step, standing in for a calibration
 /// or capture failure the real explorers report as `.paused`.
@@ -56,7 +57,7 @@ final class ExploreEmitResultTests: XCTestCase {
     }
 
     private func runPausing(emit: Bool) throws -> MCPToolResult {
-        let appName = "mirroir-paused-\(UUID().uuidString)"
+        let appName = "pocket-paused-\(UUID().uuidString)"
         defer { GraphPersistence.delete(bundleID: appName) }
         let ctx = try XCTUnwrap(makeTestRegistry(bridge: StubBridge(), input: StubInput()).resolve())
         return ExplorationLoopRunner.run(
@@ -71,7 +72,7 @@ final class ExploreEmitResultTests: XCTestCase {
         XCTAssertTrue(emitted.isError, resultText(emitted))
         XCTAssertTrue(resultText(emitted).contains("Exploration paused after"), resultText(emitted))
         XCTAssertTrue(resultText(emitted).contains(
-            "emit failed: emit requested but the exploration of mirroir-paused-"), resultText(emitted))
+            "emit failed: emit requested but the exploration of pocket-paused-"), resultText(emitted))
         XCTAssertTrue(resultText(emitted).contains(
             "did not finish (paused: calibration failed); nothing was emitted"), resultText(emitted))
 
@@ -93,9 +94,9 @@ final class ExploreEmitResultTests: XCTestCase {
             hints: [], actionType: "remember", arrivedVia: "note", screenshotBase64: "")
 
         let base = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-goals-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-goals-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: base) }
-        let result = MirroirMCP.handleFinish(session: session, emit: true, outputDir: base.path)
+        let result = ScaffoldPocket.handleFinish(session: session, emit: true, outputDir: base.path)
 
         XCTAssertTrue(result.isError, resultText(result))
         let text = resultText(result)

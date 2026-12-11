@@ -1,8 +1,8 @@
 {
   "servers": {
-    "mirroir": {
+    "scaffold-pocket": {
       "type": "stdio",
-      "command": "${workspaceFolder}/.build/release/mirroir-mcp",
+      "command": "${workspaceFolder}/.build/release/scaffold-pocket",
       "args": [
         "--yolo"
       ]

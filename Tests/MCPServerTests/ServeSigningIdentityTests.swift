@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: and the certificate the real /usr/bin/openssl makes. No keychain is read or written.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ServeSigningIdentityTests: XCTestCase {
 
@@ -39,7 +40,7 @@ final class ServeSigningIdentityTests: XCTestCase {
             Policy: Code Signing
               Matching identities
               1) 0123456789ABCDEF0123456789ABCDEF01234567 "Apple Development: someone (TEAM)"
-              2) 91FD01A720597F438EF2BF529764A3B6CCF1CFD8 "mirroir serve local signing" (CSSMERR_TP_NOT_TRUSTED)
+              2) 91FD01A720597F438EF2BF529764A3B6CCF1CFD8 "scaffold-pocket serve local signing" (CSSMERR_TP_NOT_TRUSTED)
                  2 identities found
 
               Valid identities only
@@ -52,16 +53,16 @@ final class ServeSigningIdentityTests: XCTestCase {
 
     func testAnotherIdentityOrNoneIsNotTaken() {
         XCTAssertNil(ServeSigningIdentity.fingerprint(inListing: """
-              1) 0123456789ABCDEF0123456789ABCDEF01234567 "mirroir serve local signing copy"
+              1) 0123456789ABCDEF0123456789ABCDEF01234567 "scaffold-pocket serve local signing copy"
                  1 identities found
             """))
         XCTAssertNil(ServeSigningIdentity.fingerprint(inListing: "     0 identities found\n"))
     }
 
     func testAdHocIsReadFromTheSignatureLine() {
-        XCTAssertTrue(ServeSigningIdentity.isAdHoc(codesignDetails: "Identifier=dev.mirroir.serve\nSignature=adhoc\n"))
+        XCTAssertTrue(ServeSigningIdentity.isAdHoc(codesignDetails: "Identifier=tech.scaffold-ai.pocket.serve\nSignature=adhoc\n"))
         XCTAssertFalse(ServeSigningIdentity.isAdHoc(
-            codesignDetails: "Identifier=dev.mirroir.serve\nAuthority=mirroir serve local signing\nSignature size=1234\n"))
+            codesignDetails: "Identifier=tech.scaffold-ai.pocket.serve\nAuthority=scaffold-pocket serve local signing\nSignature size=1234\n"))
     }
 
     func testAnAbsentOrUnsignedBundleIsNotAdHoc() throws {

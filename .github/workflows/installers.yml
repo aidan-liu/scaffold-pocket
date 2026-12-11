@@ -26,7 +26,7 @@ on:
       - 'Sources/**'
       - 'Tests/**'
       - 'Resources/**'
-      - 'mirroir.sh'
+      - 'scaffold-pocket.sh'
       - 'npm/**'
       - 'scripts/package-fake-app.sh'
       - '.github/actions/setup-embacle/**'
@@ -43,7 +43,7 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
-  # What the three installers exercise beyond the Swift sources: mirroir.sh
+  # What the three installers exercise beyond the Swift sources: scaffold-pocket.sh
   # and the agents/ profiles it copies, the npm wrapper, the manifest every
   # install builds from, and the embacle/FakeMirroring setup they share. The
   # Homebrew formula is written inline below, so this file covers it.
@@ -69,20 +69,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >-
           bash scripts/ci/changed-paths.sh
-          'mirroir.sh' 'agents/*' 'npm/*' 'Package.swift' 'Package.resolved'
+          'scaffold-pocket.sh' 'agents/*' 'npm/*' 'Package.swift' 'Package.resolved'
           'scripts/package-fake-app.sh' 'scripts/ci/changed-paths.sh' 'scripts/ci/changed-paths-test.sh'
           '.github/actions/setup-embacle/*' '.github/actions/setup-fake-mirroring/*'
           '.github/workflows/installers.yml'
 
   source-install:
-    name: Source install (mirroir.sh)
+    name: Source install (scaffold-pocket.sh)
     needs: changes
     if: needs.changes.outputs.run == 'true'
     runs-on: macos-15
     permissions:
       contents: read
     env:
-      MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+      SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
     steps:
       - uses: actions/checkout@v7
 
@@ -91,21 +91,21 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
-      - name: Run mirroir.sh
-        run: ./mirroir.sh
+      - name: Run scaffold-pocket.sh
+        run: ./scaffold-pocket.sh
 
       - name: Verify binaries built
         run: |
-          test -x .build/release/mirroir-mcp
-          # Verify mirroir CLI symlink was created (Homebrew bin dir)
-          test -L /opt/homebrew/bin/mirroir || test -L /usr/local/bin/mirroir
-          mirroir record --help 2>&1 | grep -q "Record a walk on iPhone Mirroring"
+          test -x .build/release/scaffold-pocket
+          # Verify Scaffold Pocket CLI symlink was created (Homebrew bin dir)
+          test -L /opt/homebrew/bin/pocket || test -L /usr/local/bin/pocket
+          scaffold-pocket record --help 2>&1 | grep -q "Record a walk on iPhone Mirroring"
 
       - name: Verify embacle FFI linked
-        run: nm .build/release/mirroir-mcp | grep -q embacle_init
+        run: nm .build/release/scaffold-pocket | grep -q embacle_init
 
       - uses: ./.github/actions/setup-fake-mirroring
       - name: Integration tests (FakeMirroring)
@@ -114,18 +114,18 @@ jobs:
       - name: MCP initialize (installed binary)
         run: |
           echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-            | .build/release/mirroir-mcp 2>/dev/null \
+            | .build/release/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           obj = json.loads(sys.stdin.readline())
-          assert obj['result']['serverInfo']['name'] == 'mirroir-mcp'
+          assert obj['result']['serverInfo']['name'] == 'scaffold-pocket'
           print('MCP initialize: OK')
           "
 
       - name: MCP tools/call screenshot (installed binary + FakeMirroring)
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"screenshot","arguments":{}}}\n' \
-            | .build/release/mirroir-mcp --dangerously-skip-permissions 2>/dev/null \
+            | .build/release/scaffold-pocket --dangerously-skip-permissions 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()
@@ -138,21 +138,21 @@ jobs:
 
       - name: Update knows this is a source install
         run: |
-          .build/release/mirroir-mcp update --dry-run 2>&1 | tee update.txt
+          .build/release/scaffold-pocket update --dry-run 2>&1 | tee update.txt
           grep -q "Installed from the source checkout" update.txt
 
       - name: CLI refuses what it does not know, and piped output is plain
         run: |
           set +e
-          .build/release/mirroir-mcp bogus </dev/null; [ $? -eq 2 ] || { echo "an unknown command must exit 2"; exit 1; }
-          .build/release/mirroir-mcp update --dryrun; [ $? -eq 2 ] || { echo "a mistyped option must exit 2"; exit 1; }
-          .build/release/mirroir-mcp --version | grep -q '^mirroir-mcp [0-9]' || { echo "no version line"; exit 1; }
-          .build/release/mirroir-mcp doctor 2>doctor-plain.txt
+          .build/release/scaffold-pocket bogus </dev/null; [ $? -eq 2 ] || { echo "an unknown command must exit 2"; exit 1; }
+          .build/release/scaffold-pocket update --dryrun; [ $? -eq 2 ] || { echo "a mistyped option must exit 2"; exit 1; }
+          .build/release/scaffold-pocket --version | grep -q '^scaffold-pocket [0-9]' || { echo "no version line"; exit 1; }
+          .build/release/scaffold-pocket doctor 2>doctor-plain.txt
           if grep -q "$(printf '\033')" doctor-plain.txt; then echo "piped doctor output carries an escape code"; exit 1; fi
 
       - name: Doctor reads the screen end to end (installed binary + FakeMirroring)
         run: |
-          .build/release/mirroir-mcp doctor --json 2>doctor.json || true
+          .build/release/scaffold-pocket doctor --json 2>doctor.json || true
           python3 -c "
           import json
           raw = open('doctor.json').read()
@@ -172,7 +172,7 @@ jobs:
     permissions:
       contents: read
     env:
-      MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+      SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
     steps:
       - uses: actions/checkout@v7
 
@@ -181,13 +181,13 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Create source tarball
         run: |
-          TAR_PATH="/tmp/mirroir-mcp-local.tar.gz"
-          git archive --format=tar.gz --prefix=mirroir-mcp-local/ HEAD > "$TAR_PATH"
+          TAR_PATH="/tmp/scaffold-pocket-local.tar.gz"
+          git archive --format=tar.gz --prefix=scaffold-pocket-local/ HEAD > "$TAR_PATH"
           SHA=$(shasum -a 256 "$TAR_PATH" | cut -d' ' -f1)
           echo "TARBALL_PATH=$TAR_PATH" >> $GITHUB_ENV
           echo "TARBALL_SHA=$SHA" >> $GITHUB_ENV
@@ -197,10 +197,10 @@ jobs:
           brew tap-new local/test
           TAP_DIR="$(brew --repository)/Library/Taps/local/homebrew-test/Formula"
           mkdir -p "$TAP_DIR"
-          cat > "$TAP_DIR/mirroir-mcp.rb" << RUBY
-          class MirroirMcp < Formula
+          cat > "$TAP_DIR/scaffold-pocket.rb" << RUBY
+          class ScaffoldPocket < Formula
             desc "MCP server for controlling iPhone through macOS iPhone Mirroring"
-            homepage "https://github.com/jfarcand/mirroir-mcp"
+            homepage "https://github.com/aidan-liu/scaffold-pocket"
             url "file://${TARBALL_PATH}"
             version "0.0.0-ci"
             sha256 "${TARBALL_SHA}"
@@ -214,33 +214,33 @@ jobs:
               embacle_lib = Formula["embacle-ffi"].opt_lib
               system "swift", "build", "-c", "release", "--disable-sandbox",
                 "-Xlinker", "-L#{embacle_lib}"
-              bin.install ".build/release/mirroir-mcp"
-              bin.install_symlink "mirroir-mcp" => "mirroir"
+              bin.install ".build/release/scaffold-pocket"
+              bin.install_symlink "scaffold-pocket" => "scaffold-pocket"
             end
 
             test do
-              assert_match "mirroir-mcp", shell_output("#{bin}/mirroir-mcp --help 2>&1", 1)
+              assert_match "scaffold-pocket", shell_output("#{bin}/scaffold-pocket --help 2>&1", 1)
             end
           end
           RUBY
 
       - name: Install from local tap
-        run: brew install local/test/mirroir-mcp
+        run: brew install local/test/scaffold-pocket
 
       - name: Verify Homebrew-installed binaries
         run: |
-          which mirroir-mcp
-          which mirroir
-          # Verify mirroir CLI works (symlink to mirroir-mcp)
-          mirroir test --help 2>&1 | grep -q "mirroir-mcp test"
+          which scaffold-pocket
+          which scaffold-pocket
+          # Verify Scaffold Pocket CLI works (symlink to scaffold-pocket)
+          scaffold-pocket test --help 2>&1 | grep -q "scaffold-pocket test"
 
       - name: Update knows this is a Homebrew install
         run: |
-          mirroir-mcp update --dry-run 2>&1 | tee update.txt
-          grep -q "Would run: brew upgrade mirroir-mcp" update.txt
+          scaffold-pocket update --dry-run 2>&1 | tee update.txt
+          grep -q "Would run: brew upgrade scaffold-pocket" update.txt
 
       - name: Verify embacle FFI linked
-        run: nm "$(brew --prefix)/bin/mirroir-mcp" | grep -q embacle_init
+        run: nm "$(brew --prefix)/bin/scaffold-pocket" | grep -q embacle_init
 
       - uses: ./.github/actions/setup-fake-mirroring
       - name: Integration tests (FakeMirroring)
@@ -249,18 +249,18 @@ jobs:
       - name: MCP initialize (brew-installed binary)
         run: |
           echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-            | mirroir-mcp 2>/dev/null \
+            | scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           obj = json.loads(sys.stdin.readline())
-          assert obj['result']['serverInfo']['name'] == 'mirroir-mcp'
+          assert obj['result']['serverInfo']['name'] == 'scaffold-pocket'
           print('MCP initialize (brew path): OK')
           "
 
       - name: MCP tools/call screenshot (brew-installed binary + FakeMirroring)
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"screenshot","arguments":{}}}\n' \
-            | mirroir-mcp --dangerously-skip-permissions 2>/dev/null \
+            | scaffold-pocket --dangerously-skip-permissions 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()
@@ -274,7 +274,7 @@ jobs:
       - name: Cleanup
         if: always()
         run: |
-          sudo brew uninstall mirroir-mcp || true
+          sudo brew uninstall scaffold-pocket || true
 
   npx-install:
     name: NPX install (npm package)
@@ -284,7 +284,7 @@ jobs:
     permissions:
       contents: read
     env:
-      MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+      SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
     steps:
       - uses: actions/checkout@v7
 
@@ -293,20 +293,20 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Build release binaries
         run: swift build -c release
 
       - name: Verify embacle FFI linked
-        run: nm .build/release/mirroir-mcp | grep -q embacle_init
+        run: nm .build/release/scaffold-pocket | grep -q embacle_init
 
       - name: Stage binaries into npm/bin/ (simulates install.js postinstall)
         run: |
           mkdir -p npm/bin
-          cp .build/release/mirroir-mcp npm/bin/mirroir-mcp-native
-          chmod +x npm/bin/mirroir-mcp-native
+          cp .build/release/scaffold-pocket npm/bin/scaffold-pocket-native
+          chmod +x npm/bin/scaffold-pocket-native
 
       - uses: ./.github/actions/setup-fake-mirroring
       - name: Integration tests (FakeMirroring)
@@ -315,11 +315,11 @@ jobs:
       - name: MCP initialize (npx wrapper)
         run: |
           echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-            | node npm/bin/mirroir-mcp 2>/dev/null \
+            | node npm/bin/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           obj = json.loads(sys.stdin.readline())
-          assert obj['result']['serverInfo']['name'] == 'mirroir-mcp'
+          assert obj['result']['serverInfo']['name'] == 'scaffold-pocket'
           assert 'describe_screen' in obj['result']['instructions'], 'initialize must carry the operating manual'
           print('MCP initialize (npx wrapper): OK')
           "
@@ -332,38 +332,38 @@ jobs:
         run: |
           PKG="$RUNNER_TEMP/npx-no-postinstall"
           mkdir -p "$PKG/bin"
-          cp npm/bin/mirroir-mcp "$PKG/bin/mirroir-mcp"
+          cp npm/bin/scaffold-pocket "$PKG/bin/scaffold-pocket"
           cat > "$PKG/install.js" <<EOF
           const fs = require("fs");
           console.log("stand-in installer ran");
-          fs.copyFileSync("$GITHUB_WORKSPACE/.build/release/mirroir-mcp", __dirname + "/bin/mirroir-mcp-native");
-          fs.chmodSync(__dirname + "/bin/mirroir-mcp-native", 0o755);
+          fs.copyFileSync("$GITHUB_WORKSPACE/.build/release/scaffold-pocket", __dirname + "/bin/scaffold-pocket-native");
+          fs.chmodSync(__dirname + "/bin/scaffold-pocket-native", 0o755);
           EOF
           echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-            | node "$PKG/bin/mirroir-mcp" 2> "$RUNNER_TEMP/first-run.err" > "$RUNNER_TEMP/first-run.out"
+            | node "$PKG/bin/scaffold-pocket" 2> "$RUNNER_TEMP/first-run.err" > "$RUNNER_TEMP/first-run.out"
           grep -q "stand-in installer ran" "$RUNNER_TEMP/first-run.err" \
             || { echo "the installer did not run, or wrote to stdout"; cat "$RUNNER_TEMP/first-run.out"; exit 1; }
           python3 -c "
           import json
           lines = open('$RUNNER_TEMP/first-run.out').read().splitlines()
           assert len(lines) == 1, f'stdout must hold only the MCP reply, got {lines}'
-          assert json.loads(lines[0])['result']['serverInfo']['name'] == 'mirroir-mcp'
+          assert json.loads(lines[0])['result']['serverInfo']['name'] == 'scaffold-pocket'
           print('First run without postinstall: OK')
           "
 
       - name: Agent skill installs for Claude Code and Codex (clean HOME)
         run: |
           CLEAN_HOME=$(mktemp -d)
-          HOME="$CLEAN_HOME" node npm/bin/mirroir-mcp skill --install
-          for f in "$CLEAN_HOME/.claude/skills/mirroir/SKILL.md" "$CLEAN_HOME/.codex/skills/mirroir/SKILL.md"; do
-            head -2 "$f" | grep -qx 'name: mirroir' || { echo "missing or malformed: $f"; exit 1; }
+          HOME="$CLEAN_HOME" node npm/bin/scaffold-pocket skill --install
+          for f in "$CLEAN_HOME/.claude/skills/scaffold-pocket/SKILL.md" "$CLEAN_HOME/.codex/skills/scaffold-pocket/SKILL.md"; do
+            head -2 "$f" | grep -qx 'name: scaffold-pocket' || { echo "missing or malformed: $f"; exit 1; }
           done
           echo "Agent skill installed: OK"
 
       - name: MCP tools/call screenshot (npx wrapper + FakeMirroring)
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"screenshot","arguments":{}}}\n' \
-            | node npm/bin/mirroir-mcp --dangerously-skip-permissions 2>/dev/null \
+            | node npm/bin/scaffold-pocket --dangerously-skip-permissions 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()

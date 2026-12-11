@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ExpectChangeTests: XCTestCase {
 
@@ -34,10 +35,10 @@ final class ExpectChangeTests: XCTestCase {
         describer = StubDescriber()
         let registry = makeTestRegistry(
             bridge: StubBridge(), input: input, describer: describer, ocrDescriber: describer)
-        MirroirMCP.registerInputTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerPressKeyTool(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerRunStepsTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerInputTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerPressKeyTool(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerRunStepsTools(server: server, registry: registry, policy: policy)
     }
 
     private func screen(_ texts: String...) -> ScreenDescriber.DescribeResult {
@@ -151,7 +152,7 @@ final class ExpectChangeTests: XCTestCase {
         let policy = PermissionPolicy(skipPermissions: true, config: nil)
         let server = MCPServer(policy: policy, transport: .stdio)
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: full, ocrDescriber: ocr)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
         self.server = server
         let reply = call("tap", ["x": .number(100), "y": .number(200),
                                  "expect_change": .bool(true), "expect_timeout": .number(1)])

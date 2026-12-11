@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Records the request and answers a fixed capture reply. Stands in for
 /// ScreenCaptureKit, whose real behavior ScreenCaptureKitAudioTests measures.
@@ -171,7 +172,7 @@ final class AudioListenerTests: XCTestCase {
 
     private func call(_ args: [String: JSONValue]) -> (text: String, isError: Bool) {
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: true, config: nil), transport: .stdio)
-        MirroirMCP.registerListenTools(server: server, registry: makeTestRegistry(bridge: StubBridge(), input: StubInput()),
+        ScaffoldPocket.registerListenTools(server: server, registry: makeTestRegistry(bridge: StubBridge(), input: StubInput()),
                                        capturer: capturer, transcriber: transcriber)
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",

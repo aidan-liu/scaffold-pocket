@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -83,7 +84,7 @@ pub struct Boot {
     /// Shell-words-tokenized command line (e.g. `"java -jar target/foo.jar"`).
     pub command: String,
     /// Working directory relative to the sample dir (`SAMPLE.md`'s parent).
-    /// `None` accepts the current directory of the `mirroir-run` invocation.
+    /// `None` accepts the current directory of the `pocket-run` invocation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cwd: Option<String>,
     /// Environment variable overrides for the boot process.

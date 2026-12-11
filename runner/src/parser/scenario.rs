@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Scenario top-level YAML structure — the document type emitted by mirroir's recorder.
+// ABOUTME: Scenario top-level YAML structure — the document type emitted by Scaffold Pocket's recorder.
 // ABOUTME: Wraps a version-gated list of SkillStep entries plus optional name/description/tags.
 
 use std::fs;
@@ -31,7 +32,7 @@ use crate::parser::version::{self, ArtifactKind, SchemaVersion};
 
 /// Top-level shape of a scenario YAML file.
 ///
-/// Mirrors the `name / app / description / tags / steps` keys mirroir emits, plus the
+/// Mirrors the `name / app / description / tags / steps` keys Scaffold Pocket emits, plus the
 /// runner-only `requires_clean_boot` (an older runner refuses it as unknown) and
 /// `version` the runner gates on. Unknown keys are refused at a known minor and
 /// ignored at a newer one — [`crate::parser::version`] decides which.
@@ -70,7 +71,7 @@ pub struct Scenario {
 /// its `version`.
 ///
 /// `extras` is layered on top of the process environment — `--sample` mode
-/// uses it to expose `${MIRROIR_SAMPLE_DIR}` without touching the global
+/// uses it to expose `${SCAFFOLD_POCKET_SAMPLE_DIR}` without touching the global
 /// process env (which would require `unsafe`). Substitution runs on the
 /// parsed document's string leaves, so a value carrying `:`, quotes or a
 /// newline never changes the YAML's structure. A name some `spawn:` step

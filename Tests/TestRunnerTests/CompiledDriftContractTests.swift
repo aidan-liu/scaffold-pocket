@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,28 +14,28 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Pins the compiled skill and per-step screens `mirroir test` writes to fixtures mirroir-run's drift check reads.
+// ABOUTME: Pins the compiled skill and per-step screens `scaffold-pocket test` writes to fixtures pocket-run's drift check reads.
 // ABOUTME: Regenerates them byte for byte from a stub Clock walk, so either side drifting fails a test.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
-/// mirroir-run compares the screens a `mirroir-mcp test --capture` run reports
+/// pocket-run compares the screens a `scaffold-pocket test --capture` run reports
 /// against the `.compiled.json` a passing `--compiled-out` run recorded next to
 /// the scenario. The scenario, the compiled skill a stub Clock walk records from
 /// it, and two reports — one whose screens match that skill, one whose step 2
 /// screen drifted — are committed under `runner/tests/fixtures/compiled/`; this
 /// suite regenerates them from the real writers and fails on any byte of drift.
 ///
-/// Set `MIRROIR_REGENERATE_COMPILED_GOLDEN=1` to rewrite the fixtures after an
+/// Set `SCAFFOLD_POCKET_REGENERATE_COMPILED_GOLDEN=1` to rewrite the fixtures after an
 /// intended format change, then commit them with the change.
 final class CompiledDriftContractTests: XCTestCase {
 
-    private static let regenerateVariable = "MIRROIR_REGENERATE_COMPILED_GOLDEN"
-    /// The `cross_surface` key mirroir-run always captures an iOS block under.
+    private static let regenerateVariable = "SCAFFOLD_POCKET_REGENERATE_COMPILED_GOLDEN"
+    /// The `cross_surface` key pocket-run always captures an iOS block under.
     private static let captureKey = "ios"
-    /// The block file mirroir-run hands `mirroir-mcp test`.
+    /// The block file pocket-run hands `scaffold-pocket test`.
     private static let blockFile = "ios-block.yaml"
     private static let compiledAt = Date(timeIntervalSince1970: 1_793_318_400)
     /// The World Clock list as a drifted build shows it after the tap: London
@@ -78,7 +79,7 @@ final class CompiledDriftContractTests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// The report `mirroir-mcp test --report-json --capture ios` writes for the
+    /// The report `scaffold-pocket test --report-json --capture ios` writes for the
     /// walk, its duration and block path fixed so the document is reproducible.
     private func report(_ result: ConsoleReporter.SkillResult, _ screens: StepScreens) throws -> String {
         let pinned = ConsoleReporter.SkillResult(

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 extension StepExecutorTests {
 
@@ -403,7 +404,7 @@ extension StepExecutorTests {
     }
 
     /// A measure: step with no max waits as long as the run's wait_for timeout,
-    /// which `mirroir test --timeout` sets.
+    /// which `scaffold-pocket test --timeout` sets.
     func testMeasureWithoutAMaxWaitsTheRunsTimeout() {
         describer.describeResults = [
             ScreenDescriber.DescribeResult(

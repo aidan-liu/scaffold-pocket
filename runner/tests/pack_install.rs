@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir-run pack install` end-to-end — the published mirroir-skills pack installs and a plan composes on it.
+// ABOUTME: `pocket-run pack install` end-to-end — the published mirroir-skills pack installs and a plan composes on it.
 // ABOUTME: Drives the built binary with a sandboxed $HOME; the lockfile it writes records the installed commit.
 
 //! Pack install suite.
@@ -78,7 +79,7 @@ fn the_published_pack_installs_and_a_plan_composes_against_it() -> Result<(), St
             install.output()
         ));
     }
-    let packs = Path::new(&home).join(".mirroir/skills/mirroir-skills");
+    let packs = Path::new(&home).join(".pocket/skills/mirroir-skills");
     let versions: Vec<String> = fs::read_dir(&packs)
         .map_err(|e| format!("read {}: {e}", packs.display()))?
         .filter_map(Result::ok)
@@ -108,7 +109,7 @@ fn the_published_pack_installs_and_a_plan_composes_against_it() -> Result<(), St
     }
 
     let config = sandbox.write(
-        ".mirroir/mirroir.yaml",
+        ".pocket/pocket.yaml",
         &format!(
             concat!(
                 "version: 1\n",
@@ -132,7 +133,7 @@ fn the_published_pack_installs_and_a_plan_composes_against_it() -> Result<(), St
             compose.output()
         ));
     }
-    let lock = fs::read_to_string(sandbox.path().join(".mirroir/mirroir.lock"))
+    let lock = fs::read_to_string(sandbox.path().join(".pocket/pocket.lock"))
         .map_err(|e| format!("no lockfile written: {e}"))?;
     if !lock.contains(&format!("commit: {commit}")) {
         return Err(format!(
@@ -142,7 +143,7 @@ fn the_published_pack_installs_and_a_plan_composes_against_it() -> Result<(), St
 
     // A fresh tree is reused by the default (incremental) mode and rebuilt by
     // `--recompose`: a file dropped into it survives the first, not the second.
-    let marker = sandbox.path().join(".mirroir/.build/console/marker");
+    let marker = sandbox.path().join(".pocket/.build/console/marker");
     fs::write(&marker, "kept").map_err(|e| format!("write marker: {e}"))?;
     let reuse = sandbox.run_with_env(&["--config", &config, "--compose-only"], &env)?;
     if reuse.code != Some(0) || !marker.is_file() {
@@ -232,7 +233,7 @@ fn a_repository_without_an_index_is_refused() -> Result<(), String> {
             run.output()
         ));
     }
-    let skills = Path::new(&home).join(".mirroir/skills");
+    let skills = Path::new(&home).join(".pocket/skills");
     let left: Vec<_> = fs::read_dir(&skills)
         .map_err(|e| format!("read {}: {e}", skills.display()))?
         .filter_map(Result::ok)

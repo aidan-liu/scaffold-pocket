@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -64,7 +65,7 @@ extension EnvConfig {
                 default: TimingConstants.servePublicMaxConnectionsPerAddress)
     }
 
-    /// `~/.mirroir-mcp/tls/<name>`.
+    /// `~/.scaffold-pocket/tls/<name>`.
     static func defaultTLSPath(_ name: String) -> String {
         PermissionPolicy.globalConfigDir + "/\(TimingConstants.serveTLSDirectoryName)/\(name)"
     }

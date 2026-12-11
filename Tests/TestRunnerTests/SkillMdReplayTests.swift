@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Also the loader's precedence: a fresh compiled file beats the block, which beats nothing.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// The steps of `content`'s `## Replay` block; nil when it is absent or malformed.
 private func blockSteps(_ content: String) -> [SkillStep]? {
@@ -104,12 +105,12 @@ final class SkillMdReplayTests: XCTestCase {
 extension SkillFileLoaderTests {
 
     private var replayBlock: String {
-        "\n\n## Replay\n\n```yaml\nsteps:\n  - launch: \"Example\"\n  - type: \"${MIRROIR_REPLAY_TEST_USER}\"\n```\n"
+        "\n\n## Replay\n\n```yaml\nsteps:\n  - launch: \"Example\"\n  - type: \"${SCAFFOLD_POCKET_REPLAY_TEST_USER}\"\n```\n"
     }
 
     func testASkillMdWithAReplayBlockLoadsItsSteps() throws {
-        setenv("MIRROIR_REPLAY_TEST_USER", "alice", 1)
-        defer { unsetenv("MIRROIR_REPLAY_TEST_USER") }
+        setenv("SCAFFOLD_POCKET_REPLAY_TEST_USER", "alice", 1)
+        defer { unsetenv("SCAFFOLD_POCKET_REPLAY_TEST_USER") }
         let path = try write("login.md", loginMd + replayBlock)
 
         XCTAssertTrue(SkillFileLoader.isReplayable(filePath: path))
@@ -117,7 +118,7 @@ extension SkillFileLoaderTests {
         XCTAssertEqual(replayLines(try SkillFileLoader.load(filePath: path).steps),
                        ["launch: \"Example\"", "type: \"alice\""])
         XCTAssertEqual(replayLines(try SkillFileLoader.load(filePath: path, substitutingEnv: false).steps),
-                       ["launch: \"Example\"", "type: \"${MIRROIR_REPLAY_TEST_USER}\""])
+                       ["launch: \"Example\"", "type: \"${SCAFFOLD_POCKET_REPLAY_TEST_USER}\""])
     }
 
     func testAFreshCompiledFileBeatsTheReplayBlock() throws {
@@ -135,7 +136,7 @@ extension SkillFileLoaderTests {
         _ = try write("login.md", loginMd + "\nEdited.\n" + replayBlock)
 
         XCTAssertEqual(replayLines(try SkillFileLoader.load(filePath: path, substitutingEnv: false).steps),
-                       ["launch: \"Example\"", "type: \"${MIRROIR_REPLAY_TEST_USER}\""])
+                       ["launch: \"Example\"", "type: \"${SCAFFOLD_POCKET_REPLAY_TEST_USER}\""])
     }
 
     /// A Markdown file that is no SKILL.md (no front matter naming `name` and `app`)

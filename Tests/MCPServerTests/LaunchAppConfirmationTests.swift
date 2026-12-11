@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Uses OCR shapes captured on device: an empty Spotlight shows only "Q <query>" in its field.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 @testable import HelperLib
 
 final class LaunchAppConfirmationTests: XCTestCase {

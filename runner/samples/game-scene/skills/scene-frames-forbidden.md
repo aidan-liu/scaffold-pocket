@@ -12,7 +12,7 @@ fail: { visible: "DEFAITE" }
 tags: ["scene", "fixture", "ci", "loop-mechanics"]
 ---
 
-A control no single touch can make (a pinch), so mirroir-mcp refuses the scene before any touch. A fixture for the `scene:` step's loop mechanics in CI (FakeMirroring's
+A control no single touch can make (a pinch), so scaffold-pocket refuses the scene before any touch. A fixture for the `scene:` step's loop mechanics in CI (FakeMirroring's
 `patterns/apps/test_fixtures/scene_frames` pack and a stub vision model), not
 a game: every touch advances one frame. A step's own `budget:` narrows the one
 above per case.

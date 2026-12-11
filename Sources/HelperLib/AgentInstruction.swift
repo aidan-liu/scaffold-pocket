@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: The sentences an error ends with when only the user can fix it, so an agent stops instead of looping.
-// ABOUTME: Shared by the permission policy (HelperLib) and the session and connection errors (mirroir-mcp).
+// ABOUTME: Shared by the permission policy (HelperLib) and the session and connection errors (scaffold-pocket).
 
 /// What an agent must do with an error only the user can clear.
 public enum AgentInstruction {
@@ -30,6 +31,6 @@ public enum AgentInstruction {
 
     /// Ends every refusal the owner's pause causes: lifting it is the owner's act alone.
     public static let ownerResumes =
-        "Tell the user mirroir is paused and wait. Never run `mirroir-mcp resume` or remove the "
+        "Tell the user Scaffold Pocket is paused and wait. Never run `scaffold-pocket resume` or remove the "
         + "pause file yourself, and do not retry until the user says they resumed."
 }

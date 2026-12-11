@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -27,7 +28,7 @@ use crate::parser::version::{self, ArtifactKind, SchemaVersion};
 /// Parsed frontmatter of an `archetype.md` file.
 ///
 /// `archetype.md` lives at `<pack-version>/archetypes/<name>/archetype.md` (or
-/// `<repo>/.mirroir/archetypes/<name>/archetype.md` for project-local). The
+/// `<repo>/.pocket/archetypes/<name>/archetype.md` for project-local). The
 /// markdown body is human documentation; the runner reads only the
 /// frontmatter.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

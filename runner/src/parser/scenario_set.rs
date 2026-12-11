@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,15 +14,15 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: The scenario tier a run drives — `--scenarios` on the command line, `default_set:` in mirroir.yaml —
+// ABOUTME: The scenario tier a run drives — `--scenarios` on the command line, `default_set:` in pocket.yaml —
 // ABOUTME: and the wording an error uses to name the tiers that do hold work.
 
 use clap::ValueEnum;
 use serde::Deserialize;
 
 /// Which tier of scenarios to drive: of a `SAMPLE.md`'s session block, and
-/// of a `.mirroir/` plan. `--scenarios` spells it in kebab case, a
-/// `mirroir.yaml` `default_set:` in snake case.
+/// of a `.pocket/` plan. `--scenarios` spells it in kebab case, a
+/// `pocket.yaml` `default_set:` in snake case.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ScenarioSet {
@@ -34,7 +35,7 @@ pub enum ScenarioSet {
 }
 
 impl ScenarioSet {
-    /// The `mirroir.yaml` / `SAMPLE.md` spelling of the set, for error and
+    /// The `pocket.yaml` / `SAMPLE.md` spelling of the set, for error and
     /// report messages.
     #[must_use]
     pub const fn label(self) -> &'static str {
@@ -46,7 +47,7 @@ impl ScenarioSet {
     }
 
     /// True when `self` covers the `nice_to_pass` tier as well — of a
-    /// `SAMPLE.md`'s scenarios, and of a `.mirroir/` plan's entries.
+    /// `SAMPLE.md`'s scenarios, and of a `.pocket/` plan's entries.
     ///
     /// `NiceToPass` covers both tiers of a plan on purpose: the set narrows
     /// which scenarios inside each sample run, and a `must_pass` plan entry

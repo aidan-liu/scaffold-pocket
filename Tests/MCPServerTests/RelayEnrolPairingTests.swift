@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RelayEnrolPairingTests: XCTestCase {
 
@@ -185,7 +186,7 @@ final class RelayEnrolPairingTests: XCTestCase {
         let failed = failure(harness)
         XCTAssertEqual(failed as? RelayCommand.Failure, .noTerminalToPair)
         XCTAssertEqual(failed?.localizedDescription, "No enrolment token was given, and pairing needs a terminal. "
-            + "Run the command in a terminal, or give --token <token>, --token-stdin or MIRROIR_RELAY_TOKEN.")
+            + "Run the command in a terminal, or give --token <token>, --token-stdin or SCAFFOLD_POCKET_RELAY_TOKEN.")
         XCTAssertTrue(harness.exchangesOpened.values.isEmpty)
         XCTAssertTrue(harness.dialersMade.values.isEmpty)
         XCTAssertTrue(harness.keyStore.events.isEmpty)
@@ -205,7 +206,7 @@ final class RelayEnrolPairingTests: XCTestCase {
             XCTAssertTrue(harness.exchangesOpened.values.isEmpty, "an empty token does not pair")
         }
         XCTAssertEqual(RelayCommand.Failure.noToken.localizedDescription,
-                       "No enrolment token: give --token <token>, pipe it with --token-stdin, or set MIRROIR_RELAY_TOKEN.")
+                       "No enrolment token: give --token <token>, pipe it with --token-stdin, or set SCAFFOLD_POCKET_RELAY_TOKEN.")
     }
 
     func testAPortOtherThan443RefusesBeforeAnyRequest() throws {
@@ -215,7 +216,7 @@ final class RelayEnrolPairingTests: XCTestCase {
                        .pairingNeedsPort443(url: "https://\(TestRelay.hostname):8443"))
         XCTAssertEqual(failed?.localizedDescription, "Pairing needs a relay on port 443, and "
             + "https://\(TestRelay.hostname):8443 names another. Enrol with a token: --token-stdin, --token <token> "
-            + "or MIRROIR_RELAY_TOKEN.")
+            + "or SCAFFOLD_POCKET_RELAY_TOKEN.")
         XCTAssertTrue(harness.exchangesOpened.values.isEmpty)
         XCTAssertTrue(harness.keyStore.events.isEmpty)
         let explicit = try approved()

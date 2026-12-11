@@ -15,7 +15,7 @@
   "nonce_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
   "enrolment_token_ascii": "mre1_dGVzdC1vbmx5LWVucm9sbWVudC10b2tlbi0wMDAwMDAwMQ",
   "enrolment_token_sha256_hex": "52ba1a0f2a8b786d0ed344a9e4c3342f29f4148d52deff345bf73d2691bcb5bf",
-  "context_ascii": "mirroir-relay/tunnel/auth",
+  "context_ascii": "pocket-relay/tunnel/auth",
   "context_hex": "6d6972726f69722d72656c61792f74756e6e656c2f6175746800",
   "signed_bytes_length": 145,
   "signed_bytes_sha256_hex": "8d0b978c684571875a742482199b896affa84eb4bf9d644175a2a11aa329036f",

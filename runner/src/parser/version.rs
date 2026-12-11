@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -123,7 +124,7 @@ impl<'de> Deserialize<'de> for SchemaVersion {
 
 /// Every artifact the runner loads and gates on its `version:`.
 ///
-/// The run summary the runner writes (`mirroir::run_io`) is not here: it is a
+/// The run summary the runner writes (`pocket::run_io`) is not here: it is a
 /// runner output, never loaded back, so it has no reader whose compatibility
 /// this seam could gate. The Playwright report JSON is not here either — its
 /// shape is Playwright's, which carries no version key.
@@ -133,11 +134,11 @@ pub enum ArtifactKind {
     Scenario,
     /// The fenced YAML block of a `SAMPLE.md`.
     Sample,
-    /// `.mirroir/mirroir.yaml`.
-    MirroirConfig,
-    /// `.mirroir/mirroir.local.yaml`.
-    MirroirLocal,
-    /// `.mirroir/mirroir.lock`.
+    /// `.pocket/pocket.yaml`.
+    PocketConfig,
+    /// `.pocket/pocket.local.yaml`.
+    PocketLocal,
+    /// `.pocket/pocket.lock`.
     Lockfile,
     /// An archetype pack's `archetype.md`.
     Archetype,
@@ -153,8 +154,8 @@ pub enum ArtifactKind {
     LastGreen,
     /// A composed sample's `.compose-manifest.json`.
     ComposeManifest,
-    /// The `<scenario>.compiled.json` mirroir-mcp records for an `ios` block.
-    /// Its versioning is mirroir-mcp's `CompiledSkill.currentVersion`, which
+    /// The `<scenario>.compiled.json` scaffold-pocket records for an `ios` block.
+    /// Its versioning is scaffold-pocket's `CompiledSkill.currentVersion`, which
     /// started its count before this seam existed — hence major 5.
     CompiledSkill,
 }
@@ -166,8 +167,8 @@ impl ArtifactKind {
         match self {
             Self::Scenario
             | Self::Sample
-            | Self::MirroirConfig
-            | Self::MirroirLocal
+            | Self::PocketConfig
+            | Self::PocketLocal
             | Self::Lockfile
             | Self::Archetype
             | Self::PackIndex
@@ -186,8 +187,8 @@ impl ArtifactKind {
         match self {
             Self::Scenario
             | Self::Sample
-            | Self::MirroirConfig
-            | Self::MirroirLocal
+            | Self::PocketConfig
+            | Self::PocketLocal
             | Self::Lockfile
             | Self::Archetype
             | Self::PackIndex
@@ -223,9 +224,9 @@ impl ArtifactKind {
         match self {
             Self::Scenario => "scenario.yaml",
             Self::Sample => "SAMPLE.md",
-            Self::MirroirConfig => "mirroir.yaml",
-            Self::MirroirLocal => "mirroir.local.yaml",
-            Self::Lockfile => "mirroir.lock",
+            Self::PocketConfig => "pocket.yaml",
+            Self::PocketLocal => "pocket.local.yaml",
+            Self::Lockfile => "pocket.lock",
             Self::Archetype => "archetype.md",
             Self::PackIndex => "INDEX.md",
             Self::DriftDefaults => "drift-defaults.yaml",

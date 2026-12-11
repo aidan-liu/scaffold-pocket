@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for the mirroir-mcp iOS block driver against a stub mirroir-mcp script.
+// ABOUTME: Tests for the scaffold-pocket iOS block driver against a stub scaffold-pocket script.
 // ABOUTME: Included by ios.rs as its `tests` module; covers reports, budgets, failing steps, resolution, skills.
 
 use std::env;
@@ -31,7 +32,7 @@ use nix::unistd::Pid;
 use tempfile::TempDir;
 use tokio::time::sleep;
 
-use super::{MIRROIR_SKILLS_ENV, MirroirMcpRunner};
+use super::{SCAFFOLD_POCKET_SKILLS_ENV, ScaffoldPocketRunner};
 use crate::compile::report_error::ReportError;
 use crate::error::RunnerError;
 use crate::ios_error::IosError;
@@ -39,15 +40,15 @@ use crate::target::ios::IOS_CAPTURE_KEY;
 
 type TestResult = StdResult<(), Box<dyn StdError>>;
 
-/// The report `mirroir-mcp test --report-json` writes for one passing skill
+/// The report `scaffold-pocket test --report-json` writes for one passing skill
 /// with a final-screen capture — the exact document `PlaywrightReportWriter`
 /// produces on the Swift side.
-const PASSING_REPORT: &str = include_str!("fixtures/mirroir-mcp-report.json");
+const PASSING_REPORT: &str = include_str!("fixtures/scaffold-pocket-report.json");
 
-/// A stand-in `mirroir-mcp` that records its arguments and writes `report`
+/// A stand-in `scaffold-pocket` that records its arguments and writes `report`
 /// (or nothing) to the `--report-json` path, then exits `status`.
 fn stub(dir: &Path, report: Option<&str>, status: i32) -> StdResult<OsString, Box<dyn StdError>> {
-    let bin = dir.join("mirroir-mcp");
+    let bin = dir.join("scaffold-pocket");
     let write = match report {
         Some(body) => {
             let fixture = dir.join("report.fixture.json");
@@ -70,7 +71,7 @@ fn stub(dir: &Path, report: Option<&str>, status: i32) -> StdResult<OsString, Bo
 #[tokio::test]
 async fn a_passing_block_returns_its_final_screen_capture() -> TestResult {
     let dir = TempDir::new()?;
-    let runner = MirroirMcpRunner::resolve(
+    let runner = ScaffoldPocketRunner::resolve(
         Some(stub(dir.path(), Some(PASSING_REPORT), 0)?),
         &OsString::new(),
     )?;
@@ -98,7 +99,7 @@ async fn a_passing_block_returns_its_final_screen_capture() -> TestResult {
 #[tokio::test]
 async fn exiting_without_a_report_is_an_error() -> TestResult {
     let dir = TempDir::new()?;
-    let runner = MirroirMcpRunner::resolve(Some(stub(dir.path(), None, 1)?), &OsString::new())?;
+    let runner = ScaffoldPocketRunner::resolve(Some(stub(dir.path(), None, 1)?), &OsString::new())?;
     match runner
         .run("version: 1\n", &[], &dir.path().join("ws"))
         .await
@@ -110,13 +111,13 @@ async fn exiting_without_a_report_is_an_error() -> TestResult {
     }
 }
 
-/// A `mirroir-mcp test` that never returns — the hang carnet#24's capture
+/// A `scaffold-pocket test` that never returns — the hang carnet#24's capture
 /// stall can turn into — is killed at its budget, the stderr it wrote so
 /// far reaches the error, and neither it nor what it spawned survives.
 #[tokio::test]
 async fn a_block_that_never_returns_is_killed_at_its_budget() -> TestResult {
     let dir = TempDir::new()?;
-    let bin = dir.path().join("mirroir-mcp");
+    let bin = dir.path().join("scaffold-pocket");
     let pid = dir.path().join("pid");
     let grandchild = dir.path().join("grandchild");
     std_fs::write(
@@ -131,7 +132,7 @@ async fn a_block_that_never_returns_is_killed_at_its_budget() -> TestResult {
     // Long enough for the stub to start on a loaded host, so the stderr it
     // writes first is there to read when the kill lands.
     let allowance = Duration::from_secs(3);
-    let runner = MirroirMcpRunner::resolve(Some(bin.into_os_string()), &OsString::new())?
+    let runner = ScaffoldPocketRunner::resolve(Some(bin.into_os_string()), &OsString::new())?
         .with_step_allowance(allowance);
     match runner
         .run("version: 1\n", &[], &dir.path().join("ws"))
@@ -178,21 +179,21 @@ async fn gone(pid: i32) -> bool {
 }
 
 /// A failing step reaches the error through the shared ingest, named as
-/// mirroir-mcp's failure.
+/// scaffold-pocket's failure.
 #[tokio::test]
 async fn a_failing_block_names_the_step() -> TestResult {
     let dir = TempDir::new()?;
     let failing = PASSING_REPORT
         .replace("\"status\" : \"passed\"", "\"status\" : \"failed\", \"error\" : { \"message\" : \"step 2 (tap: \\\"Alarmes\\\"): not found\" }");
     let runner =
-        MirroirMcpRunner::resolve(Some(stub(dir.path(), Some(&failing), 1)?), &OsString::new())?;
+        ScaffoldPocketRunner::resolve(Some(stub(dir.path(), Some(&failing), 1)?), &OsString::new())?;
     match runner
         .run("version: 1\n", &[], &dir.path().join("ws"))
         .await
     {
         Err(RunnerError::Report(error @ ReportError::TestFailures { .. })) => {
             let text = error.to_string();
-            assert!(text.starts_with("mirroir-mcp: 1 of 1"), "{text}");
+            assert!(text.starts_with("scaffold-pocket: 1 of 1"), "{text}");
             assert!(
                 text.contains("step 2 (tap: \"Alarmes\"): not found"),
                 "{text}"
@@ -209,8 +210,8 @@ async fn a_failing_block_names_the_step() -> TestResult {
 async fn a_relative_override_still_runs_from_the_block_workspace() -> TestResult {
     let dir = TempDir::new()?;
     stub(dir.path(), Some(PASSING_REPORT), 0)?;
-    let relative = pathdiff_from_cwd(&dir.path().join("mirroir-mcp"))?;
-    let runner = MirroirMcpRunner::resolve(Some(relative), &OsString::new())?;
+    let relative = pathdiff_from_cwd(&dir.path().join("scaffold-pocket"))?;
+    let runner = ScaffoldPocketRunner::resolve(Some(relative), &OsString::new())?;
     let outcome = runner
         .run("version: 1\n", &[], &dir.path().join("ws"))
         .await?;
@@ -231,9 +232,9 @@ fn pathdiff_from_cwd(target: &Path) -> StdResult<OsString, Box<dyn StdError>> {
     Ok(relative.into_os_string())
 }
 
-/// The block runs from its scratch workspace, where mirroir-mcp's
+/// The block runs from its scratch workspace, where scaffold-pocket's
 /// working-directory-relative pattern paths reach nothing: the invocation's
-/// skills checkout reaches the child as an absolute `MIRROIR_SKILLS`, even
+/// skills checkout reaches the child as an absolute `SCAFFOLD_POCKET_SKILLS`, even
 /// when it was named relative to the caller's directory.
 #[tokio::test]
 async fn the_skills_checkout_reaches_the_block_as_an_absolute_path() -> TestResult {
@@ -242,11 +243,11 @@ async fn the_skills_checkout_reaches_the_block_as_an_absolute_path() -> TestResu
     std_fs::create_dir_all(&skills)?;
     let fixture = dir.path().join("report.fixture.json");
     std_fs::write(&fixture, PASSING_REPORT)?;
-    let bin = dir.path().join("mirroir-mcp");
+    let bin = dir.path().join("scaffold-pocket");
     std_fs::write(
         &bin,
         format!(
-            "#!/bin/sh\nprintf '%s' \"${MIRROIR_SKILLS_ENV}\" > '{}'\ncp '{}' \"$3\"\n",
+            "#!/bin/sh\nprintf '%s' \"${SCAFFOLD_POCKET_SKILLS_ENV}\" > '{}'\ncp '{}' \"$3\"\n",
             dir.path().join("skills-env").display(),
             fixture.display()
         ),
@@ -254,7 +255,7 @@ async fn the_skills_checkout_reaches_the_block_as_an_absolute_path() -> TestResu
     std_fs::set_permissions(&bin, std_fs::Permissions::from_mode(0o755))?;
     let relative = PathBuf::from(pathdiff_from_cwd(&skills)?);
 
-    let runner = MirroirMcpRunner::resolve(Some(bin.into_os_string()), &OsString::new())?
+    let runner = ScaffoldPocketRunner::resolve(Some(bin.into_os_string()), &OsString::new())?
         .with_skills(Some(&relative))?;
     let outcome = runner
         .run("version: 1\n", &[], &dir.path().join("ws"))
@@ -273,8 +274,8 @@ async fn the_skills_checkout_reaches_the_block_as_an_absolute_path() -> TestResu
 
 #[test]
 fn an_override_naming_no_file_is_not_installed() -> TestResult {
-    match MirroirMcpRunner::resolve(
-        Some(OsString::from("/nonexistent/mirroir-mcp")),
+    match ScaffoldPocketRunner::resolve(
+        Some(OsString::from("/nonexistent/scaffold-pocket")),
         &OsString::new(),
     ) {
         Err(RunnerError::Ios(IosError::NotInstalled)) => Ok(()),

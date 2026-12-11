@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class FreshProcessTextReaderTests: XCTestCase {
 
@@ -126,7 +127,7 @@ final class FreshProcessTextReaderTests: XCTestCase {
     // MARK: - The child
 
     func testATestHostNeverLaunchesItself() throws {
-        XCTAssertNil(FreshProcessTextReader.executablePath, "only the mirroir entry point sets it")
+        XCTAssertNil(FreshProcessTextReader.executablePath, "only the Scaffold Pocket entry point sets it")
         XCTAssertThrowsError(try FreshProcessTextReader.read(try image(), level: .fast)) {
             XCTAssertEqual($0 as? FreshProcessReadError, .noExecutable)
         }
@@ -138,7 +139,7 @@ final class FreshProcessTextReaderTests: XCTestCase {
     }
 
     func testTheFrameIsWrittenAsAReadablePNG() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("mirroir-ocr-test-\(UUID()).png")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pocket-ocr-test-\(UUID()).png")
         defer { try? FileManager.default.removeItem(at: url) }
         XCTAssertTrue(FreshProcessTextReader.writePNG(try image(), to: url))
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))

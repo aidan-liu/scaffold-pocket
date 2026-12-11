@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Tests for the judge profile registry: trust boundary of overlays and pinned system prompts.
-// ABOUTME: Each overlay is written to a temp HOME or repo so no real ~/.mirroir config is read.
+// ABOUTME: Each overlay is written to a temp HOME or repo so no real ~/.pocket config is read.
 
 use std::error::Error as StdError;
 use std::fs;
@@ -87,7 +88,7 @@ fn repo_local_overlay_ignores_new_profiles() -> TestResult {
 #[test]
 fn home_overlay_may_define_endpoints_and_override_builtins() -> TestResult {
     let home = tempfile::tempdir()?;
-    let oracles = home.path().join(".mirroir").join("oracles");
+    let oracles = home.path().join(".pocket").join("oracles");
     fs::create_dir_all(&oracles)?;
     // The trusted home file adds a new endpoint and redirects a built-in.
     fs::write(

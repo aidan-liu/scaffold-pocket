@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,11 +19,11 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class GetSkillEnvironmentTests: XCTestCase {
 
-    private let variable = "MIRROIR_TEST_SKILL_SECRET"
+    private let variable = "SCAFFOLD_POCKET_TEST_SKILL_SECRET"
     private let skillName = "get-skill-environment-test"
     private var skillPath: String { PermissionPolicy.globalConfigDir + "/skills/" + skillName + ".md" }
 
@@ -48,7 +49,7 @@ final class GetSkillEnvironmentTests: XCTestCase {
     private func getSkill(over transport: MCPTransport) -> String {
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: false, config: nil), transport: transport)
         let registry = makeTestRegistry(bridge: StubBridge(), input: StubInput(), describer: StubDescriber())
-        MirroirMCP.registerSkillTools(server: server, registry: registry, session: CompilationSession())
+        ScaffoldPocket.registerSkillTools(server: server, registry: registry, session: CompilationSession())
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("get_skill"), "arguments": .object(["name": .string(skillName)])]))
@@ -78,7 +79,7 @@ final class CalibrateComponentPathTests: XCTestCase {
     private func calibrate(_ path: String, over transport: MCPTransport) -> String {
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: false, config: nil), transport: transport)
         let registry = makeTestRegistry(bridge: StubBridge(), input: StubInput(), describer: StubDescriber())
-        MirroirMCP.registerComponentTools(server: server, registry: registry)
+        ScaffoldPocket.registerComponentTools(server: server, registry: registry)
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("calibrate_component"),

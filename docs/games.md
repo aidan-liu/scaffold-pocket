@@ -1,14 +1,14 @@
 # Games
 
-How mirroir plays games: shell and scene, token costs, and the controls that reach a game through iPhone Mirroring.
+How Scaffold Pocket plays games: shell and scene, token costs, and the controls that reach a game through iPhone Mirroring.
 
 ## Vision: agents that test — and play
 
-mirroir is growing archetype-aware coverage for **games**. A game splits into two surfaces. The **shell** — menu, shop, loadout, settings, win/lose screens — is ordinary text-labelled UI that today's skills already drive. The **scene** — the playfield — is a vision-driven loop an agent follows one touch at a time. The honest targets are **game QA smoke tests, tutorial walkthroughs, and scripted demos**, not real-time play: iPhone Mirroring exposes a single pointer, so twin-stick and twitch games stay out of reach (see [Games](#games)).
+Scaffold Pocket is growing archetype-aware coverage for **games**. A game splits into two surfaces. The **shell** — menu, shop, loadout, settings, win/lose screens — is ordinary text-labelled UI that today's skills already drive. The **scene** — the playfield — is a vision-driven loop an agent follows one touch at a time. The honest targets are **game QA smoke tests, tutorial walkthroughs, and scripted demos**, not real-time play: iPhone Mirroring exposes a single pointer, so twin-stick and twitch games stay out of reach (see [Games](#games)).
 
 **Token reductions** make the scene loop affordable. Screenshots are ~90% of an agent's cost, so text-rich shell screens read through `describe_screen` with no image at all, and a region/scale capture knob trims the per-frame image cost where a screenshot is unavoidable. On the playfield, `describe_screen` in vision mode sends the frame to an LLM through embacle; measured on a live Brawl Stars match, one frame cost ~24k prompt tokens and 3–14 s.
 
-The scene loop ships as the [`scene:` step](skills-marketplace.md#scenes): a `kind: game` skill names its objective, its calibrated controls and its win/lose screens, and the vision model picks one control per frame until the game is won, lost, or the step's frame, token or time budget runs out. A run that exhausts its budget is inconclusive, never a silent pass: `mirroir-run` exits 66, and `mirroir test` reports a failure. A scene is never compiled: every frame is a fresh decision.
+The scene loop ships as the [`scene:` step](skills-marketplace.md#scenes): a `kind: game` skill names its objective, its calibrated controls and its win/lose screens, and the vision model picks one control per frame until the game is won, lost, or the step's frame, token or time budget runs out. A run that exhausts its budget is inconclusive, never a silent pass: `pocket-run` exits 66, and `scaffold-pocket test` reports a failure. A scene is never compiled: every frame is a fresh decision.
 
 ## Games
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,13 +15,13 @@
  * the License.
  */
 // ABOUTME: The acceptance test for the whole runner loop — boot, browser, capture, oracle, verdict, rerun, drift, accept, break, artifacts, lockfile.
-// ABOUTME: Drives a real chromium against a served copy of the web fixture from an adopter-shaped `.mirroir/` plan; no stub npx anywhere.
+// ABOUTME: Drives a real chromium against a served copy of the web fixture from an adopter-shaped `.pocket/` plan; no stub npx anywhere.
 
 //! Full-loop end-to-end suite.
 //!
 //! Every other integration suite in this directory stubs `npx` and asserts one
 //! feature. This one runs the loop an adopter runs, in order, against a real
-//! browser: a `.mirroir/` plan, a project-local archetype, one scenario whose
+//! browser: a `.pocket/` plan, a project-local archetype, one scenario whose
 //! web steps form a single contiguous block, and the process / HTTP / oracle
 //! hooks that sit around it.
 //!
@@ -36,13 +37,13 @@
 //! | 6 | VERDICT | PASS, exit 0 |
 //! | 7 | RERUN | an identical second run is PASS and the compose cache hits |
 //! | 8 | DRIFT | reworded prose, unchanged behavior → exit 65 and a drift-log row |
-//! | 9 | ACCEPT | `mirroir-run accept` regenerates the baselines |
+//! | 9 | ACCEPT | `pocket-run accept` regenerates the baselines |
 //! | 10 | GREEN | the next run is PASS again |
 //! | 11 | BREAK | broken behavior → exit 1, carrying Playwright's own message |
 //! | 12 | ARTIFACT | the persisted workspace still holds spec, reports and trace |
 //! | 13 | SUPPLY | one tampered byte inside a locked archetype fails `--frozen` |
 //!
-//! The browser leg is gated on `MIRROIR_PLAYWRIGHT_HOME`, the signal the
+//! The browser leg is gated on `SCAFFOLD_POCKET_PLAYWRIGHT_HOME`, the signal the
 //! repository's CI lanes already use for "Playwright is provisioned here". A
 //! host without it reports that it did not run the loop, loudly, on the real
 //! stderr; a host that claims a browser and cannot produce one fails.
@@ -123,19 +124,19 @@ fn the_whole_loop_runs_end_to_end() -> Result<(), String> {
         BrowserGate::NotProvisioned(reason) => {
             let guidance = "The thirteen-phase loop needs a browser. Provision one the way the\n\
                  runner-full-loop CI lane does:\n\
-                 \x20 export MIRROIR_PLAYWRIGHT_HOME=$HOME/.cache/mirroir-playwright\n\
-                 \x20 mkdir -p \"$MIRROIR_PLAYWRIGHT_HOME\" && cd \"$MIRROIR_PLAYWRIGHT_HOME\"\n\
+                 \x20 export SCAFFOLD_POCKET_PLAYWRIGHT_HOME=$HOME/.cache/pocket-playwright\n\
+                 \x20 mkdir -p \"$SCAFFOLD_POCKET_PLAYWRIGHT_HOME\" && cd \"$SCAFFOLD_POCKET_PLAYWRIGHT_HOME\"\n\
                  \x20 npm init -y && npm install @playwright/test && npx playwright install chromium";
             // Anywhere the loop is optional an unprovisioned browser is a skipped
             // leg, announced loudly. The one lane that owes the loop sets
-            // MIRROIR_E2E_REQUIRED, and there a missing browser is a false green —
+            // SCAFFOLD_POCKET_E2E_REQUIRED, and there a missing browser is a false green —
             // the acceptance test for a branch built to delete silent passes must
             // not become one — so that lane goes red instead of quietly green.
             // The signal is this variable and not `CI`, because every other lane
             // also runs `cargo test --all-targets` without provisioning a browser.
-            if env::var_os("MIRROIR_E2E_REQUIRED").is_some() {
+            if env::var_os("SCAFFOLD_POCKET_E2E_REQUIRED").is_some() {
                 return Err(format!(
-                    "FULL LOOP: {reason}, but MIRROIR_E2E_REQUIRED is set. This lane must \
+                    "FULL LOOP: {reason}, but SCAFFOLD_POCKET_E2E_REQUIRED is set. This lane must \
                      exercise the loop, not skip it.\n{guidance}"
                 ));
             }
@@ -254,11 +255,11 @@ fn first_run(fixture: &LoopFixture<'_>, baseline: &str, log: &mut PhaseLog) -> R
 /// digest being stable across processes, which is what the canonical
 /// `BTreeMap` encoding bought.
 fn rerun(fixture: &LoopFixture<'_>, log: &mut PhaseLog) -> Result<(), String> {
-    let sentinel = fixture.at(&format!(".mirroir/.build/{SAMPLE_NAME}/.cache-sentinel"));
+    let sentinel = fixture.at(&format!(".pocket/.build/{SAMPLE_NAME}/.cache-sentinel"));
     fs::write(&sentinel, "planted after the first compose\n")
         .map_err(|e| format!("7 RERUN: plant the cache sentinel: {e}"))?;
     let manifest_before = fs::read_to_string(fixture.at(&format!(
-        ".mirroir/.build/{SAMPLE_NAME}/.compose-manifest.json"
+        ".pocket/.build/{SAMPLE_NAME}/.compose-manifest.json"
     )))
     .map_err(|e| format!("7 RERUN: read the compose manifest: {e}"))?;
 
@@ -271,7 +272,7 @@ fn rerun(fixture: &LoopFixture<'_>, log: &mut PhaseLog) -> Result<(), String> {
         );
     }
     let manifest_after = fs::read_to_string(fixture.at(&format!(
-        ".mirroir/.build/{SAMPLE_NAME}/.compose-manifest.json"
+        ".pocket/.build/{SAMPLE_NAME}/.compose-manifest.json"
     )))
     .map_err(|e| format!("7 RERUN: read the compose manifest: {e}"))?;
     if manifest_before != manifest_after {
@@ -336,7 +337,7 @@ fn accept(
     if store.contains(baseline) {
         return Err("9 ACCEPT: the old wording is still the baseline".to_owned());
     }
-    let lock = fs::read_to_string(fixture.at(".mirroir/mirroir.lock"))
+    let lock = fs::read_to_string(fixture.at(".pocket/pocket.lock"))
         .map_err(|e| format!("9 ACCEPT: read the lockfile: {e}"))?;
     expect(&lock, "checksum: sha256-v2:", "9 ACCEPT")?;
     log.record(
@@ -410,7 +411,7 @@ fn supply_chain(fixture: &LoopFixture<'_>, log: &mut PhaseLog) -> Result<(), Str
     // Undo the break first, so the only thing wrong with this run is the
     // checksum — otherwise `--frozen` could exit non-zero for the wrong reason.
     restore_summary(&fixture.summary_page)?;
-    let tampered = plant_archetype_tamper(&fixture.at(".mirroir/archetypes/order-desk"))?;
+    let tampered = plant_archetype_tamper(&fixture.at(".pocket/archetypes/order-desk"))?;
 
     let run = fixture.run(&["--frozen"])?;
     if run.code == Some(0) {

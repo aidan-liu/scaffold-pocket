@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,24 +14,24 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Pins the emitter's output to a checked-in .mirroir/ tree mirroir-run's contract test loads.
+// ABOUTME: Pins the emitter's output to a checked-in .pocket/ tree pocket-run's contract test loads.
 // ABOUTME: Regenerates the golden byte for byte from a synthetic Clock walk, so either side drifting fails a test.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
-/// `generate_skill emit=true` writes a `.mirroir/` tree mirroir-run must load,
-/// plan and hand to mirroir-mcp unchanged. The tree for a synthetic Clock
+/// `generate_skill emit=true` writes a `.pocket/` tree pocket-run must load,
+/// plan and hand to scaffold-pocket unchanged. The tree for a synthetic Clock
 /// exploration is committed under `runner/tests/fixtures/emitted/`, where the
 /// runner's `emitted_scenario_contract` tests read it; this suite regenerates
 /// it from the emitter and fails on any byte of drift.
 ///
-/// Set `MIRROIR_REGENERATE_EMITTED_GOLDEN=1` to rewrite the fixtures from the
+/// Set `SCAFFOLD_POCKET_REGENERATE_EMITTED_GOLDEN=1` to rewrite the fixtures from the
 /// emitter after an intended format change, then commit them with the change.
 final class EmittedScenarioContractTests: XCTestCase {
 
-    private static let regenerateVariable = "MIRROIR_REGENERATE_EMITTED_GOLDEN"
+    private static let regenerateVariable = "SCAFFOLD_POCKET_REGENERATE_EMITTED_GOLDEN"
 
     // MARK: - Synthetic Clock screens (the FakeMirroring Clock pack's labels)
 
@@ -71,7 +72,7 @@ final class EmittedScenarioContractTests: XCTestCase {
     /// yield them — not slug order — to pin the emitter's own ordering. The
     /// Gym alarm row was reached by scrolling, so its tap crosses the
     /// contract preceded by a `scroll_to:`.
-    private func clockFlows() -> [MirroirAppTreeEmitter.Flow] {
+    private func clockFlows() -> [PocketAppTreeEmitter.Flow] {
         var scrolledAlarms = screen(0, nil, nil, Self.alarmsViewport + Self.alarmsScrolledRows)
         scrolledAlarms.scrolledElementCount = Self.alarmsScrolledRows.count
         return [
@@ -114,15 +115,15 @@ final class EmittedScenarioContractTests: XCTestCase {
     /// The emitted Clock tree is the committed fixture, file for file.
     func testEmittedClockTreeMatchesTheRunnerGolden() throws {
         let scratch = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-golden-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-golden-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: scratch) }
-        let root = scratch.appendingPathComponent(".mirroir")
+        let root = scratch.appendingPathComponent(".pocket")
 
-        let result = try MirroirAppTreeEmitter.emit(appName: "Clock", flows: clockFlows(), root: root)
+        let result = try PocketAppTreeEmitter.emit(appName: "Clock", flows: clockFlows(), root: root)
         XCTAssertEqual(result.scenarioPaths.map(\.lastPathComponent),
                        ["add-alarm.ios.yaml", "gym-alarm.ios.yaml", "world-clock.ios.yaml"])
 
-        let golden = goldenDir().appendingPathComponent(".mirroir")
+        let golden = goldenDir().appendingPathComponent(".pocket")
         try assertTree(emitted: root, golden: golden)
     }
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Parses `.mirroir/mirroir.local.yaml` and merges it into the base config.
+// ABOUTME: Parses `.pocket/pocket.local.yaml` and merges it into the base config.
 // ABOUTME: Maps merge per-key (instance wins); arrays replace (don't append); `skip: true` excludes.
 
 use std::collections::HashMap;
@@ -22,20 +23,20 @@ use std::path::PathBuf;
 use serde::Deserialize;
 
 use crate::error::{Result, RunnerError};
-use crate::mirroir::error::MirroirError;
-use crate::parser::mirroir::{MirroirConfig, PlanEntry, PlanEntrySource};
+use crate::pocket::error::PocketError;
+use crate::parser::pocket::{PocketConfig, PlanEntry, PlanEntrySource};
 use crate::parser::version::{self, ArtifactKind};
 
-/// Partial schema for `mirroir.local.yaml`. Same top-level shape as
-/// `mirroir.yaml` but every entry field is optional except `name`. Its root
-/// `version:` is read and gated by [`ArtifactKind::MirroirLocal`] before this
+/// Partial schema for `pocket.local.yaml`. Same top-level shape as
+/// `pocket.yaml` but every entry field is optional except `name`. Its root
+/// `version:` is read and gated by [`ArtifactKind::PocketLocal`] before this
 /// shape is parsed, so the shape itself does not carry it.
 #[derive(Debug, Clone, Deserialize)]
-pub struct MirroirLocalOverrides {
+pub struct PocketLocalOverrides {
     /// Plan tier overrides.
     #[serde(default)]
     pub plan: PlanOverrides,
-    /// Suite-level env additions (merged per-key into `MirroirConfig.env`).
+    /// Suite-level env additions (merged per-key into `PocketConfig.env`).
     #[serde(default)]
     pub env: Option<HashMap<String, String>>,
 }
@@ -93,15 +94,15 @@ pub struct PlanEntryBootOverride {
     pub boot_ready_timeout_s: Option<u32>,
 }
 
-/// Parse the YAML body of a `mirroir.local.yaml` file.
+/// Parse the YAML body of a `pocket.local.yaml` file.
 ///
 /// # Errors
 ///
 /// * [`RunnerError::YamlParse`] on serde failure.
 /// * [`RunnerError::UnsupportedVersion`] when the `version:` major is unsupported.
 /// * [`RunnerError::UnknownFields`] for keys the override schema does not define.
-pub fn parse_local_overrides(source_label: &str, yaml: &str) -> Result<MirroirLocalOverrides> {
-    version::from_yaml_str(ArtifactKind::MirroirLocal, source_label, yaml, |source| {
+pub fn parse_local_overrides(source_label: &str, yaml: &str) -> Result<PocketLocalOverrides> {
+    version::from_yaml_str(ArtifactKind::PocketLocal, source_label, yaml, |source| {
         RunnerError::YamlParse {
             file: source_label.to_owned(),
             source,
@@ -119,17 +120,17 @@ pub fn parse_local_overrides(source_label: &str, yaml: &str) -> Result<MirroirLo
 ///   when `Some`.
 /// - `skip: true` flips the entry's skip flag for this run.
 /// - Override entries whose `name` doesn't match any base entry are ignored
-///   with a warning: an override changes an entry `mirroir.yaml` declares,
+///   with a warning: an override changes an entry `pocket.yaml` declares,
 ///   it never adds one.
 ///
 /// # Errors
 ///
-/// * [`MirroirError::InvalidArchetypeRef`] for an unparseable archetype reference.
-/// * [`MirroirError::PlanEntryAmbiguous`] / [`MirroirError::CompositionUnsupported`]
+/// * [`PocketError::InvalidArchetypeRef`] for an unparseable archetype reference.
+/// * [`PocketError::PlanEntryAmbiguous`] / [`PocketError::CompositionUnsupported`]
 ///   for an `archetypes:` list that is empty, names several, or comes with `local:`.
-/// * [`MirroirError::UnsafePlanEntryPath`] for a replaced flow that is not one
+/// * [`PocketError::UnsafePlanEntryPath`] for a replaced flow that is not one
 ///   path component.
-pub fn apply_overrides(base: &mut MirroirConfig, overrides: MirroirLocalOverrides) -> Result<()> {
+pub fn apply_overrides(base: &mut PocketConfig, overrides: PocketLocalOverrides) -> Result<()> {
     if let Some(env_overrides) = overrides.env {
         for (k, v) in env_overrides {
             base.env.insert(k, v);
@@ -153,10 +154,10 @@ fn apply_tier_overrides(
             // would need a complete shape. We accept the override but it
             // cannot become a `PlanEntry` without a base to merge into;
             // this is rare enough that v1 simply ignores it with a tracing
-            // warning. The runner can re-author the entry in mirroir.yaml.
+            // warning. The runner can re-author the entry in pocket.yaml.
             tracing::warn!(
                 entry_name = %ov.name,
-                "mirroir.local.yaml entry has no matching base — ignored",
+                "pocket.local.yaml entry has no matching base — ignored",
             );
         }
     }
@@ -188,7 +189,7 @@ fn apply_entry_override(entry: &mut PlanEntry, ov: PlanEntryOverride) -> Result<
             entry.source = PlanEntrySource::Local { path };
         }
         (Some(_), Some(_)) => {
-            return Err(MirroirError::PlanEntryAmbiguous {
+            return Err(PocketError::PlanEntryAmbiguous {
                 entry_name: entry.name.clone(),
                 reason: "override sets both `archetypes:` and `local:`".to_owned(),
             }
@@ -229,11 +230,11 @@ mod tests {
     use std::result::Result as StdResult;
 
     use super::*;
-    use crate::parser::mirroir::parse_mirroir_config;
+    use crate::parser::pocket::parse_pocket_config;
 
     type TestResult = StdResult<(), Box<dyn StdError>>;
 
-    fn base_config() -> StdResult<MirroirConfig, Box<dyn StdError>> {
+    fn base_config() -> StdResult<PocketConfig, Box<dyn StdError>> {
         let yaml = r#"
 version: 1
 env:
@@ -252,11 +253,11 @@ plan:
       boot:
         command: "boot-beta"
 "#;
-        Ok(parse_mirroir_config("base", yaml)?)
+        Ok(parse_pocket_config("base", yaml)?)
     }
 
     fn find_entry<'a>(
-        config: &'a MirroirConfig,
+        config: &'a PocketConfig,
         name: &str,
     ) -> StdResult<&'a PlanEntry, Box<dyn StdError>> {
         config

@@ -23,7 +23,7 @@ it is not exercised by CI to keep runs free of remote-LLM dependencies.
 
 A profile's `api_target` picks the client (`runner/src/oracle/llm_client.rs`,
 one `LlmClient` trait) and the endpoint's path. `base_url` is the provider's
-host without a path, as in mirroir-mcp's agent profiles; the request goes to
+host without a path, as in scaffold-pocket's agent profiles; the request goes to
 `base_url` followed by the path below:
 
 | `api_target` | Endpoint | Auth | Request |
@@ -141,7 +141,7 @@ but kept for consistency).
 The built-in registry covers the common cases. The canonical way to add your
 own is an `oracles/profiles.yaml` overlay:
 
-1. Create `~/.mirroir/oracles/profiles.yaml` with a required `version: 1`
+1. Create `~/.pocket/oracles/profiles.yaml` with a required `version: 1`
    and a `profiles:` list (versioning rules:
    [scenario-grammar.md](scenario-grammar.md#versioning)).
 2. Add an entry with `name`, `base_url` (the host, without a path), `model`, `api_key_env`
@@ -168,19 +168,19 @@ Overlay files are loaded by trust level (`JudgeRegistry::load` in
 `runner/src/oracle/judge_profiles.rs`), so a checked-out repository cannot
 redirect judge prompts and API keys to an attacker-controlled host:
 
-- **Trusted** — built-in profiles and `~/.mirroir/oracles/profiles.yaml` (the
+- **Trusted** — built-in profiles and `~/.pocket/oracles/profiles.yaml` (the
   user's own machine config). May set every field — `base_url`, `api_key_env`,
   `model`, `timeout_s` — override a built-in's endpoint, and define brand-new
   profiles.
 - **Untrusted** — `<repo>/oracles/profiles.yaml` and
-  `<repo>/.mirroir/oracles/profiles.yaml` (repo-local config). May only tune
+  `<repo>/.pocket/oracles/profiles.yaml` (repo-local config). May only tune
   `model` / `timeout_s` of an **existing** profile. A repo-local `base_url` /
   `api_key_env` change or a brand-new profile name is ignored with a warning,
   keeping the trusted endpoint and credential binding intact.
 
-The repo-local `.mirroir/oracles/profiles.yaml` here is the runner's consumer
-dotfile (`.mirroir/`), distinct from the Swift MCP's home directory
-(`.mirroir-mcp/`).
+The repo-local `.pocket/oracles/profiles.yaml` here is the runner's consumer
+dotfile (`.pocket/`), distinct from the Swift MCP's home directory
+(`.scaffold-pocket/`).
 
 ## Local development setup (matches CI)
 

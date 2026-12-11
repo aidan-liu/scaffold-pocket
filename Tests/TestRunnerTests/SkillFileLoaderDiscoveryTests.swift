@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 extension SkillFileLoaderTests {
 
@@ -98,15 +99,15 @@ extension SkillFileLoaderTests {
     }
 
     func testStoredLabelKeepsSecretsOutForEveryKindOfStep() {
-        setenv("MIRROIR_LOADER_TEST_PASS", "hunter2", 1)
-        defer { unsetenv("MIRROIR_LOADER_TEST_PASS") }
-        let source = "Type ${MIRROIR_LOADER_TEST_PASS}"
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_PASS", "hunter2", 1)
+        defer { unsetenv("SCAFFOLD_POCKET_LOADER_TEST_PASS") }
+        let source = "Type ${SCAFFOLD_POCKET_LOADER_TEST_PASS}"
 
         XCTAssertEqual(RecordedStepRules.storedLabel("\"hunter2\"", type: "type", source: source),
-                       "${MIRROIR_LOADER_TEST_PASS}")
+                       "${SCAFFOLD_POCKET_LOADER_TEST_PASS}")
         // A tool with no skill step type keeps its label, secret swapped all the same.
         XCTAssertEqual(RecordedStepRules.storedLabel("hunter2", type: "type_text", source: source),
-                       "${MIRROIR_LOADER_TEST_PASS}")
+                       "${SCAFFOLD_POCKET_LOADER_TEST_PASS}")
         // An incomplete label is kept as recorded rather than rewritten into something else.
         XCTAssertEqual(RecordedStepRules.storedLabel("login_time", type: "measure", source: source),
                        "login_time")

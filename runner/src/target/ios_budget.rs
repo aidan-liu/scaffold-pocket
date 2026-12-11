@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: The wall-clock budget one `ios` block gets before its `mirroir-mcp test` child is killed.
+// ABOUTME: The wall-clock budget one `ios` block gets before its `scaffold-pocket test` child is killed.
 // ABOUTME: The per-step allowance `step_budget::block_budget` multiplies, overridable by environment.
 
 use std::ffi::OsString;
@@ -26,13 +27,13 @@ use crate::step_budget::DEFAULT_STEP_TIMEOUT_MS;
 /// Environment variable overriding the per-step allowance, in whole seconds.
 /// A slow device or a CI host that shares its CPU raises it; nothing else
 /// about the budget changes.
-pub const IOS_STEP_ALLOWANCE_ENV: &str = "MIRROIR_IOS_STEP_ALLOWANCE_S";
+pub const IOS_STEP_ALLOWANCE_ENV: &str = "SCAFFOLD_POCKET_IOS_STEP_ALLOWANCE_S";
 
 /// What one step of an `ios` block earns when no override is set: the same
 /// ceiling a web step gets for one locator action or assertion
-/// ([`DEFAULT_STEP_TIMEOUT_MS`]). It covers a step's input, mirroir-mcp's
+/// ([`DEFAULT_STEP_TIMEOUT_MS`]). It covers a step's input, scaffold-pocket's
 /// settle delay, and the OCR pass that reads the screen back — twice
-/// mirroir-mcp's own `wait_for` default of 15 s.
+/// scaffold-pocket's own `wait_for` default of 15 s.
 pub const DEFAULT_IOS_STEP_ALLOWANCE: Duration = Duration::from_millis(DEFAULT_STEP_TIMEOUT_MS);
 
 /// The per-step allowance: `value` (from [`IOS_STEP_ALLOWANCE_ENV`]) when set,

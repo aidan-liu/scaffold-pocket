@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -26,7 +27,7 @@ pub enum CrossSurfaceError {
     /// A capture was declared but the block that runs its surface carried no
     /// text for it — its `to` file would be compared stale, or not at all.
     #[error(
-        "cross_surface step {index} declared a {surface} capture into `{to}` but the {surface} block's `mirroir-captures` attachment carried no text for it"
+        "cross_surface step {index} declared a {surface} capture into `{to}` but the {surface} block's `pocket-captures` attachment carried no text for it"
     )]
     NotCaptured {
         /// Index of the `cross_surface` step, as the file reads.

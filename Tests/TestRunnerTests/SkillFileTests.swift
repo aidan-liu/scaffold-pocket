@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class SkillFileTests: XCTestCase {
 
@@ -31,7 +32,7 @@ final class SkillFileTests: XCTestCase {
     }
 
     private static var skillsDir: String {
-        projectRoot + "/.mirroir-mcp/skills"
+        projectRoot + "/.scaffold-pocket/skills"
     }
 
     // MARK: - Global validation
@@ -244,7 +245,7 @@ final class SkillFileTests: XCTestCase {
 
     /// Return unique skill stems from the skills directory, filtering out
     /// dotfile directories (.claude/, .github/), and root-level files — the repo's
-    /// docs (README.md, CLA.md) and config (drift-defaults.yaml), never skills.
+    /// docs (README.md) and config (drift-defaults.yaml), never skills.
     /// When both .yaml and .md exist for the same stem, only one entry is returned.
     private func skillStems() -> [String] {
         let allFiles = SkillLibrary.findSkillFiles(in: Self.skillsDir)
@@ -257,7 +258,7 @@ final class SkillFileTests: XCTestCase {
             // Skip patterns/ (element patterns, recipes, APP.md files — not skills)
             if relPath.hasPrefix("patterns/") { continue }
             // Skip archetypes/ (framework archetype metadata — archetype.md,
-            // SKILL.md, and web scenarios consumed by the runner's .mirroir/
+            // SKILL.md, and web scenarios consumed by the runner's .pocket/
             // pipeline, not standalone iPhone skills).
             if relPath.hasPrefix("archetypes/") { continue }
             // Skip APP.md files (they're app patterns, not skills)
@@ -265,7 +266,7 @@ final class SkillFileTests: XCTestCase {
             // Skip dotfile directories (.claude/, .github/)
             let pathComponents = relPath.components(separatedBy: "/")
             if pathComponents.contains(where: { $0.hasPrefix(".") }) { continue }
-            // Skip root-level files (README.md, CLA.md, drift-defaults.yaml, etc.)
+            // Skip root-level files (README.md, drift-defaults.yaml, etc.)
             if pathComponents.count == 1 { continue }
 
             let stem = SkillLibrary.skillStem(relPath)

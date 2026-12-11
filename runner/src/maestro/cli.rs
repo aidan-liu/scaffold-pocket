@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir-run import maestro <flow.yaml>... [-o <dir>]` — converts Maestro flows into mirroir-run scenarios.
+// ABOUTME: `pocket-run import maestro <flow.yaml>... [-o <dir>]` — converts Maestro flows into pocket-run scenarios.
 // ABOUTME: Imports every flow first and writes nothing while any command is unsupported, unless --skip-unsupported.
 
 use std::collections::HashMap;
@@ -31,7 +32,7 @@ use crate::maestro::import::{ImportedFlow, import_flow};
 use crate::maestro::map::AppNames;
 use crate::verdict::RunVerdict;
 
-/// `mirroir-run import …` — convert another tool's tests into scenarios.
+/// `pocket-run import …` — convert another tool's tests into scenarios.
 #[derive(Args, Debug)]
 pub struct ImportArgs {
     /// The format to import.
@@ -42,12 +43,12 @@ pub struct ImportArgs {
 /// Formats `import` reads.
 #[derive(Subcommand, Debug)]
 pub enum ImportCommand {
-    /// Convert Maestro flow files into mirroir-run iOS scenarios, one
+    /// Convert Maestro flow files into pocket-run iOS scenarios, one
     /// `<stem>.ios.yaml` per flow, with `runFlow` includes inlined.
     Maestro(MaestroImportArgs),
 }
 
-/// Arguments of `mirroir-run import maestro`.
+/// Arguments of `pocket-run import maestro`.
 #[derive(Args, Debug)]
 pub struct MaestroImportArgs {
     /// Maestro flow files to import.
@@ -59,12 +60,12 @@ pub struct MaestroImportArgs {
     pub out_dir: PathBuf,
 
     /// The home-screen name Spotlight finds for a bundle id, e.g.
-    /// `--app com.apple.mobilenotes=Notes`. mirroir launches apps by name,
+    /// `--app com.apple.mobilenotes=Notes`. Scaffold Pocket launches apps by name,
     /// so every `appId` a flow launches or stops needs one. Repeatable.
     #[arg(long = "app", value_name = "APP_ID=NAME")]
     pub apps: Vec<String>,
 
-    /// Import without the commands that have no mirroir equivalent: each is
+    /// Import without the commands that have no Scaffold Pocket equivalent: each is
     /// printed as a warning and recorded as a comment where it stood.
     /// Without this flag the import fails, listing every one.
     #[arg(long)]
@@ -122,7 +123,7 @@ pub fn import_maestro(args: &MaestroImportArgs) -> Result<Vec<PathBuf>> {
         return Err(MaestroError::Unsupported { items: unsupported }.into());
     }
     for item in &unsupported {
-        warn!(item = %item, "skipped a Maestro command with no mirroir equivalent");
+        warn!(item = %item, "skipped a Maestro command with no Scaffold Pocket equivalent");
     }
     let rendered = imported
         .iter()

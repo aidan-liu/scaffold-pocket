@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class NavigationToolHandlerTests: XCTestCase {
 
@@ -38,7 +39,7 @@ final class NavigationToolHandlerTests: XCTestCase {
         let registry = makeTestRegistry(
             bridge: bridge, input: input, describer: describer
         )
-        MirroirMCP.registerNavigationTools(
+        ScaffoldPocket.registerNavigationTools(
             server: server, registry: registry, policy: policy
         )
     }
@@ -83,7 +84,7 @@ final class NavigationToolHandlerTests: XCTestCase {
         let policy = PermissionPolicy(skipPermissions: true, config: config)
         let policyServer = MCPServer(policy: policy, transport: .stdio)
         let policyRegistry = makeTestRegistry(bridge: bridge, input: input)
-        MirroirMCP.registerNavigationTools(
+        ScaffoldPocket.registerNavigationTools(
             server: policyServer, registry: policyRegistry, policy: policy
         )
 
@@ -108,8 +109,8 @@ final class NavigationToolHandlerTests: XCTestCase {
                                       config: PermissionConfig(allow: ["*"], blockedApps: apps))
         let policyServer = MCPServer(policy: policy, transport: .stdio)
         let policyRegistry = makeTestRegistry(bridge: bridge, input: input)
-        MirroirMCP.registerNavigationTools(server: policyServer, registry: policyRegistry, policy: policy)
-        MirroirMCP.registerNetworkTools(server: policyServer, registry: policyRegistry, policy: policy)
+        ScaffoldPocket.registerNavigationTools(server: policyServer, registry: policyRegistry, policy: policy)
+        ScaffoldPocket.registerNetworkTools(server: policyServer, registry: policyRegistry, policy: policy)
         return policyServer
     }
 
@@ -184,7 +185,7 @@ final class NavigationToolHandlerTests: XCTestCase {
             recorder: StubRecorder()
         )
         let gwRegistry = TargetRegistry(targets: ["browser": gwCtx], defaultName: "browser")
-        MirroirMCP.registerNavigationTools(
+        ScaffoldPocket.registerNavigationTools(
             server: gwServer, registry: gwRegistry, policy: policy
         )
 

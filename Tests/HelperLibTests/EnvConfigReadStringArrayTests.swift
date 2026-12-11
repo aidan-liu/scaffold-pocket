@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -30,7 +31,7 @@ final class EnvConfigReadStringArrayTests: XCTestCase {
     func testReturnsNilWhenKeyAbsent() {
         // Use a key that won't exist in settings.json or env
         let result = EnvConfig.readOptionalStringArray(
-            "zzzNonExistentTestKey", envVar: "MIRROIR_ZZZ_NONEXISTENT")
+            "zzzNonExistentTestKey", envVar: "SCAFFOLD_POCKET_ZZZ_NONEXISTENT")
         XCTAssertNil(result)
     }
 

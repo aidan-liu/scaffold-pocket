@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import os
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Counts assertions instead of keeping the test Mac's display awake.
 private final class CountingAsserter: DisplayAwakeAsserting, @unchecked Sendable {
@@ -44,14 +45,14 @@ final class DisplayAwakeTests: XCTestCase {
     func testOverlappingRunsShareOneAssertionReleasedByTheLast() {
         let asserter = CountingAsserter()
         let hold = DisplayAwake(asserter: asserter, enabled: { true })
-        hold.enter(reason: "mirroir-mcp test")
-        hold.enter(reason: "mirroir-mcp start_recording")
+        hold.enter(reason: "scaffold-pocket test")
+        hold.enter(reason: "scaffold-pocket start_recording")
         XCTAssertTrue(hold.isHeld)
         hold.leave()
         XCTAssertTrue(hold.isHeld, "the recording still runs")
         hold.leave()
         XCTAssertFalse(hold.isHeld)
-        XCTAssertEqual(asserter.state.withLock { $0.taken }, ["mirroir-mcp test"])
+        XCTAssertEqual(asserter.state.withLock { $0.taken }, ["scaffold-pocket test"])
         XCTAssertEqual(asserter.state.withLock { $0.released }, [1])
         hold.leave()
         XCTAssertEqual(asserter.state.withLock { $0.released }, [1], "an extra leave releases nothing")
@@ -61,9 +62,9 @@ final class DisplayAwakeTests: XCTestCase {
         struct Failure: Error {}
         let asserter = CountingAsserter()
         let hold = DisplayAwake(asserter: asserter, enabled: { true })
-        let held = hold.during("mirroir-mcp run_steps") { hold.isHeld }
+        let held = hold.during("scaffold-pocket run_steps") { hold.isHeld }
         XCTAssertTrue(held)
-        XCTAssertThrowsError(try hold.during("mirroir-mcp tap") { throw Failure() })
+        XCTAssertThrowsError(try hold.during("scaffold-pocket tap") { throw Failure() })
         XCTAssertFalse(hold.isHeld)
         XCTAssertEqual(asserter.state.withLock { $0.released }, [1, 2])
     }
@@ -71,7 +72,7 @@ final class DisplayAwakeTests: XCTestCase {
     func testTurnedOffItAssertsNothing() {
         let asserter = CountingAsserter()
         let hold = DisplayAwake(asserter: asserter, enabled: { false })
-        hold.during("mirroir-mcp test") {}
+        hold.during("scaffold-pocket test") {}
         XCTAssertEqual(asserter.state.withLock { $0.taken }, [])
     }
 
@@ -87,7 +88,7 @@ final class DisplayAwakeTests: XCTestCase {
     /// The real IOKit assertion is taken and released.
     func testTheIOKitAssertionRoundTrips() throws {
         let live = IOPMDisplayAwake()
-        let id = try XCTUnwrap(live.assertAwake(reason: "mirroir-mcp unit test"))
+        let id = try XCTUnwrap(live.assertAwake(reason: "scaffold-pocket unit test"))
         live.release(id)
     }
 }

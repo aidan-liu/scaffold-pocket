@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Integration tests that require the FakeMirroring app to be running.
 /// Auto-detects FakeMirroring and configures the bridge — no env vars needed locally.
@@ -106,7 +107,7 @@ final class FakeMirroringIntegrationTests: XCTestCase {
     }
 
     /// The real ScreenCaptureKit path answers a blocked synchronous caller —
-    /// the shape of the `mirroir test` CLI — without timing out or falling back
+    /// the shape of the `scaffold-pocket test` CLI — without timing out or falling back
     /// to the `screencapture` CLI.
     func testCaptureUsesScreenCaptureKitWithoutFallback() {
         let stats = CaptureStats()

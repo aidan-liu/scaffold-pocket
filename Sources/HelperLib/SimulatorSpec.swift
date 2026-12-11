@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -34,7 +35,7 @@ public enum SimulatorTabBarStyle: String, Sendable, Equatable {
 public struct SimulatorSpec: Sendable, Equatable {
     /// The user-visible app name (matches `frontmatter.app`).
     public let appName: String
-    /// What `mirroir__launch_app` types into Spotlight to reach this app.
+    /// What `pocket__launch_app` types into Spotlight to reach this app.
     /// Defaults to `appName` when omitted.
     public let spotlightName: String
     /// Single-glyph icon rendered on the home screen and App Switcher card.

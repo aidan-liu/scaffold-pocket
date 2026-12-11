@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -22,7 +23,7 @@ extension EnvConfig {
 
     // MARK: - Relay
 
-    /// Whether `mirroir-mcp serve` holds a tunnel to the relay this Mac is
+    /// Whether `scaffold-pocket serve` holds a tunnel to the relay this Mac is
     /// enrolled with (same as `--relay`).
     public static var serveRelay: Bool {
         readBool("serveRelay", default: false)

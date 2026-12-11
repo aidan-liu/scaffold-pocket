@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Driven through the codec by the in-test relay of RelayTestSupport; no socket is opened.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RelayTunnelStreamTests: XCTestCase {
 

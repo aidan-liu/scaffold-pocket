@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Feature-specific EnvConfig properties (execution, icons, OCR, AI, exploration, app identity).
-// ABOUTME: Each reads settings.json, then its MIRROIR_* variable, then the TimingConstants default.
+// ABOUTME: Each reads settings.json, then its SCAFFOLD_POCKET_* variable, then the TimingConstants default.
 
 import Foundation
 
@@ -254,7 +255,7 @@ extension EnvConfig {
 
     /// OCR recognition level: "accurate" or "fast".
     public static var ocrRecognitionLevel: String {
-        readString("ocrRecognitionLevel", envVar: "MIRROIR_OCR_RECOGNITION_LEVEL",
+        readString("ocrRecognitionLevel", envVar: "SCAFFOLD_POCKET_OCR_RECOGNITION_LEVEL",
                    default: TimingConstants.ocrRecognitionLevel)
     }
 
@@ -266,7 +267,7 @@ extension EnvConfig {
 
     /// Whether to enable language correction during OCR text recognition.
     public static var ocrLanguageCorrection: Bool {
-        readBool("ocrLanguageCorrection", envVar: "MIRROIR_OCR_LANGUAGE_CORRECTION",
+        readBool("ocrLanguageCorrection", envVar: "SCAFFOLD_POCKET_OCR_LANGUAGE_CORRECTION",
                  default: TimingConstants.ocrLanguageCorrection)
     }
 
@@ -289,12 +290,12 @@ extension EnvConfig {
     /// ```json
     /// { "ocrLanguages": ["ja-JP", "en-US"] }
     /// ```
-    /// Or via the `MIRROIR_OCR_LANGUAGES` environment variable (comma-separated):
+    /// Or via the `SCAFFOLD_POCKET_OCR_LANGUAGES` environment variable (comma-separated):
     /// ```
-    /// MIRROIR_OCR_LANGUAGES=ja-JP,en-US
+    /// SCAFFOLD_POCKET_OCR_LANGUAGES=ja-JP,en-US
     /// ```
     public static var ocrLanguages: [String]? {
-        readOptionalStringArray("ocrLanguages", envVar: "MIRROIR_OCR_LANGUAGES")
+        readOptionalStringArray("ocrLanguages", envVar: "SCAFFOLD_POCKET_OCR_LANGUAGES")
     }
 
     // MARK: - Screen Response
@@ -302,11 +303,11 @@ extension EnvConfig {
     /// When true, describe_screen omits the screenshot image from its response.
     /// Use this to prevent context overflow in long automation sessions.
     public static var describeScreenOmitScreenshot: Bool {
-        readBool("describeScreenOmitScreenshot", envVar: "MIRROIR_OMIT_SCREENSHOT", default: false)
+        readBool("describeScreenOmitScreenshot", envVar: "SCAFFOLD_POCKET_OMIT_SCREENSHOT", default: false)
     }
 
-    /// When true, status, check_health and doctor ask the npm registry, at most
-    /// once a day, whether a newer mirroir-mcp is published, and say so.
+    /// When true, status, check_health and doctor ask GitHub for the newest release, at most
+    /// once a day, whether a newer scaffold-pocket is published, and say so.
     public static var updateCheck: Bool {
         readBool("updateCheck", default: true)
     }
@@ -315,25 +316,25 @@ extension EnvConfig {
 
     /// OCR backend selection: "auto", "vision", "yolo", or "both".
     public static var ocrBackend: String {
-        readString("ocrBackend", envVar: "MIRROIR_OCR_BACKEND",
+        readString("ocrBackend", envVar: "SCAFFOLD_POCKET_OCR_BACKEND",
                    default: TimingConstants.ocrBackend)
     }
 
     /// URL to download a YOLO .mlmodel or .mlmodelc from on first use.
     public static var yoloModelURL: String {
-        readString("yoloModelURL", envVar: "MIRROIR_YOLO_MODEL_URL",
+        readString("yoloModelURL", envVar: "SCAFFOLD_POCKET_YOLO_MODEL_URL",
                    default: TimingConstants.yoloModelURL)
     }
 
     /// Expected SHA-256 of the file `yoloModelURL` names; a download needs it.
     public static var yoloModelSHA256: String {
-        readString("yoloModelSHA256", envVar: "MIRROIR_YOLO_MODEL_SHA256",
+        readString("yoloModelSHA256", envVar: "SCAFFOLD_POCKET_YOLO_MODEL_SHA256",
                    default: TimingConstants.yoloModelSHA256)
     }
 
     /// Local filesystem path to a pre-compiled .mlmodelc directory.
     public static var yoloModelPath: String {
-        readString("yoloModelPath", envVar: "MIRROIR_YOLO_MODEL_PATH",
+        readString("yoloModelPath", envVar: "SCAFFOLD_POCKET_YOLO_MODEL_PATH",
                    default: TimingConstants.yoloModelPath)
     }
 
@@ -347,7 +348,7 @@ extension EnvConfig {
     /// Dedup strategy for scroll-collected OCR elements.
     /// Options: "exact" (default), "levenshtein", "proximity".
     public static var scrollDedupStrategy: String {
-        readString("scrollDedupStrategy", envVar: "MIRROIR_SCROLL_DEDUP_STRATEGY",
+        readString("scrollDedupStrategy", envVar: "SCAFFOLD_POCKET_SCROLL_DEDUP_STRATEGY",
                    default: TimingConstants.scrollDedupStrategy)
     }
 
@@ -429,7 +430,7 @@ extension EnvConfig {
 
     /// When true, exploration fails if too many elements are unclassified after calibration.
     public static var calibrationStrict: Bool {
-        readBool("calibrationStrict", envVar: "MIRROIR_CALIBRATION_STRICT", default: TimingConstants.calibrationStrict)
+        readBool("calibrationStrict", envVar: "SCAFFOLD_POCKET_CALIBRATION_STRICT", default: TimingConstants.calibrationStrict)
     }
 
     /// Maximum fraction of content-zone elements that can be unclassified (0.0–1.0).
@@ -440,7 +441,7 @@ extension EnvConfig {
     // MARK: - App Identity
 
     public static var mirroringBundleID: String {
-        readString("mirroringBundleID", envVar: "MIRROIR_BUNDLE_ID",
+        readString("mirroringBundleID", envVar: "SCAFFOLD_POCKET_BUNDLE_ID",
                    default: "com.apple.ScreenContinuity")
     }
 
@@ -449,13 +450,13 @@ extension EnvConfig {
     /// click waits for it to clear instead of landing on the banner; its
     /// Accessibility tree holds the banners the notification tools read.
     public static var notificationCenterBundleID: String {
-        readString("notificationCenterBundleID", envVar: "MIRROIR_NOTIFICATION_CENTER_BUNDLE_ID",
+        readString("notificationCenterBundleID", envVar: "SCAFFOLD_POCKET_NOTIFICATION_CENTER_BUNDLE_ID",
                    default: "com.apple.notificationcenterui")
     }
 
     /// The folder where macOS keeps the notifications the iPhone delivered.
     public static var iphoneNotificationStore: String {
-        readString("iphoneNotificationStore", envVar: "MIRROIR_IPHONE_NOTIFICATION_STORE",
+        readString("iphoneNotificationStore", envVar: "SCAFFOLD_POCKET_IPHONE_NOTIFICATION_STORE",
                    default: IPhoneNotificationStore.defaultRoot)
     }
 
@@ -465,6 +466,6 @@ extension EnvConfig {
     /// it shows Spotlight and clicks on the Mac, and adds seconds to every
     /// launch of an app without that row.
     public static var macSpotlightLaunch: Bool {
-        readBool("macSpotlightLaunch", envVar: "MIRROIR_MAC_SPOTLIGHT_LAUNCH", default: false)
+        readBool("macSpotlightLaunch", envVar: "SCAFFOLD_POCKET_MAC_SPOTLIGHT_LAUNCH", default: false)
     }
 }

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 extension MCPServerRoutingTests {
 
@@ -70,7 +71,7 @@ extension MCPServerRoutingTests {
               case .object(let info)? = meta["io.modelcontextprotocol/serverInfo"] else {
             return XCTFail("Expected _meta serverInfo")
         }
-        XCTAssertEqual(info["name"], .string("mirroir-mcp"))
+        XCTAssertEqual(info["name"], .string("scaffold-pocket"))
         XCTAssertNotNil(info["version"], "Implementation requires name and version")
         XCTAssertNil(result["serverInfo"], "identity belongs in _meta, not top level")
         // Cacheable per the spec: both directives are required, not optional.
@@ -101,7 +102,7 @@ extension MCPServerRoutingTests {
                   case .object(let info)? = meta["io.modelcontextprotocol/serverInfo"] else {
                 return XCTFail("\(method): expected _meta serverInfo")
             }
-            XCTAssertEqual(info["name"], .string("mirroir-mcp"), "\(method): server name")
+            XCTAssertEqual(info["name"], .string("scaffold-pocket"), "\(method): server name")
             XCTAssertNotNil(info["version"], "\(method): server version")
         }
     }

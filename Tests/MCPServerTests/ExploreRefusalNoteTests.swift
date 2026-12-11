@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ExploreRefusalNoteTests: XCTestCase {
 
@@ -28,7 +29,7 @@ final class ExploreRefusalNoteTests: XCTestCase {
     /// A fresh directory holding `apps/<dir>/APP.md` files, removed after the test.
     private func appMdDir(_ files: [String: String]) throws -> URL {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-explore-note-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-explore-note-\(UUID().uuidString)")
         for (sub, content) in files {
             let folder = dir.appendingPathComponent(sub)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -53,7 +54,7 @@ final class ExploreRefusalNoteTests: XCTestCase {
         let registry = makeTestRegistry(
             bridge: StubBridge(), input: StubInput(), describer: StubDescriber(),
             ocrDescriber: StubDescriber())
-        return MirroirMCP.handleExplore(
+        return ScaffoldPocket.handleExplore(
             args: ["app_name": .string(app)], session: ExplorationSession(),
             registry: registry, server: MCPServer(policy: policy, transport: .stdio), policy: policy,
             appMdSearchPaths: searchPaths)

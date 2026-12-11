@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Also reads the installed agent's plist to find the public mode it runs.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DoctorServeCheckTests: XCTestCase {
 
@@ -64,7 +65,7 @@ final class DoctorServeCheckTests: XCTestCase {
         let approval = try check(checks, " approval")
         XCTAssertEqual(approval.status, .warned, "no serve runs here")
         XCTAssertEqual(approval.detail, "no serve answers at \(directory)/approval.sock")
-        XCTAssertEqual(approval.fixHint, "Start serve in public mode; `mirroir-mcp auth approve` needs it.")
+        XCTAssertEqual(approval.fixHint, "Start serve in public mode; `scaffold-pocket auth approve` needs it.")
         let certificate = try check(checks, " certificate")
         XCTAssertEqual(certificate.status, .warned, "a private CA is not trusted by this Mac: \(certificate.detail)")
         XCTAssertTrue(certificate.detail.contains("covers localhost"), certificate.detail)
@@ -133,7 +134,7 @@ final class DoctorServeCheckTests: XCTestCase {
     func testTheInstalledAgentsPublicModeIsRead() throws {
         let plist = directory + "/agent.plist"
         let publicMode = try options("https://phone.example.com")
-        let job = InstallAgentCommand.plist(executable: "/x/mirroir-mcp", port: 8765, logPath: "/x/log",
+        let job = InstallAgentCommand.plist(executable: "/x/scaffold-pocket", port: 8765, logPath: "/x/log",
                                             publicMode: publicMode)
         try PropertyListSerialization.data(fromPropertyList: job, format: .xml, options: 0)
             .write(to: URL(fileURLWithPath: plist))

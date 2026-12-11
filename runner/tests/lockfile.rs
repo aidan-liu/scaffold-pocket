@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir.lock` verification end-to-end — an edited archetype tree fails --locked and --frozen.
+// ABOUTME: `pocket.lock` verification end-to-end — an edited archetype tree fails --locked and --frozen.
 // ABOUTME: The lockfile recorded a checksum from the start; until now nothing recomputed it.
 
 //! Lockfile verification suite.
 //!
-//! `mirroir.lock` records `checksum: sha256-v2:…` for every resolved archetype.
+//! `pocket.lock` records `checksum: sha256-v2:…` for every resolved archetype.
 //! Comparing ref strings and version pins accepts a tree whose *contents*
 //! moved under a pin that did not — a locally edited archetype, a pack
 //! rewritten in place, a tampered install. These tests pin the recompute.
@@ -30,11 +31,11 @@ use std::path::Path;
 
 use common::Sandbox;
 
-/// Plant a `.mirroir/` plan with one project-local archetype and return the
-/// path of its `mirroir.yaml`.
+/// Plant a `.pocket/` plan with one project-local archetype and return the
+/// path of its `pocket.yaml`.
 fn plant_plan(sandbox: &Sandbox) -> Result<String, String> {
     sandbox.write(
-        ".mirroir/archetypes/demo/archetype.md",
+        ".pocket/archetypes/demo/archetype.md",
         concat!(
             "```yaml\n",
             "version: 1\n",
@@ -47,7 +48,7 @@ fn plant_plan(sandbox: &Sandbox) -> Result<String, String> {
         ),
     )?;
     sandbox.write(
-        ".mirroir/archetypes/demo/APP.md",
+        ".pocket/archetypes/demo/APP.md",
         concat!(
             "# Demo\n\n",
             "```yaml\n",
@@ -59,7 +60,7 @@ fn plant_plan(sandbox: &Sandbox) -> Result<String, String> {
         ),
     )?;
     sandbox.write(
-        ".mirroir/archetypes/demo/scenarios/smoke.yaml",
+        ".pocket/archetypes/demo/scenarios/smoke.yaml",
         concat!(
             "version: 1\n",
             "name: demo smoke\n",
@@ -71,7 +72,7 @@ fn plant_plan(sandbox: &Sandbox) -> Result<String, String> {
         ),
     )?;
     sandbox.write(
-        ".mirroir/mirroir.yaml",
+        ".pocket/pocket.yaml",
         concat!(
             "version: 1\n",
             "plan:\n",
@@ -114,7 +115,7 @@ fn an_edited_archetype_byte_fails_locked_and_frozen() -> Result<(), String> {
     if code != Some(0) {
         return Err(format!("the first compose exited {code:?}\n{output}"));
     }
-    let lock = sandbox.path().join(".mirroir").join("mirroir.lock");
+    let lock = sandbox.path().join(".pocket").join("pocket.lock");
     let recorded = fs::read_to_string(&lock).map_err(|e| format!("no lockfile written: {e}"))?;
     if !recorded.contains("checksum: sha256-v2:") {
         return Err(format!("the lockfile records no checksum:\n{recorded}"));
@@ -131,7 +132,7 @@ fn an_edited_archetype_byte_fails_locked_and_frozen() -> Result<(), String> {
     }
 
     // One byte, inside a file the lockfile hashed.
-    let manifest = sandbox.path().join(".mirroir/archetypes/demo/archetype.md");
+    let manifest = sandbox.path().join(".pocket/archetypes/demo/archetype.md");
     let before = fs::read_to_string(&manifest).map_err(|e| format!("read manifest: {e}"))?;
     fs::write(&manifest, before.replace("demo/local", "demo/locaL"))
         .map_err(|e| format!("edit manifest: {e}"))?;
@@ -152,7 +153,7 @@ fn an_edited_archetype_byte_fails_locked_and_frozen() -> Result<(), String> {
     Ok(())
 }
 
-/// `mirroir-run accept` is the way back: it re-resolves and re-checksums the
+/// `pocket-run accept` is the way back: it re-resolves and re-checksums the
 /// lockfile, so the deliberate edit is blessed and the gates go green again.
 #[test]
 fn accept_re_records_the_lockfile_after_a_deliberate_edit() -> Result<(), String> {
@@ -161,7 +162,7 @@ fn accept_re_records_the_lockfile_after_a_deliberate_edit() -> Result<(), String
     let home = sandbox.path().display().to_string();
 
     compose(&sandbox, &config, None)?;
-    let manifest = sandbox.path().join(".mirroir/archetypes/demo/archetype.md");
+    let manifest = sandbox.path().join(".pocket/archetypes/demo/archetype.md");
     let before = fs::read_to_string(&manifest).map_err(|e| format!("read manifest: {e}"))?;
     fs::write(&manifest, before.replace("demo/local", "demo/locaL"))
         .map_err(|e| format!("edit manifest: {e}"))?;
@@ -177,7 +178,7 @@ fn accept_re_records_the_lockfile_after_a_deliberate_edit() -> Result<(), String
         &["accept", "--config", &config, "--scenarios", "must-pass"],
         &[("HOME", &home)],
     )?;
-    let lock = sandbox.path().join(".mirroir").join("mirroir.lock");
+    let lock = sandbox.path().join(".pocket").join("pocket.lock");
     if !Path::new(&lock).is_file() {
         return Err(format!("accept left no lockfile\n{}", accepted.output()));
     }

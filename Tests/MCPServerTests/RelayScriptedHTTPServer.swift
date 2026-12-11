@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import Network
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// The in-test HTTP endpoint of a relay. Connections are kept open between requests,
 /// as a relay keeps them, until the test closes the idle ones.

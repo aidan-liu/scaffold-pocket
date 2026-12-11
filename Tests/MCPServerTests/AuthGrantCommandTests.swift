@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir-mcp auth list` and `auth revoke <grant-id>|--all` over real grants: what is shown, what is withdrawn,
+// ABOUTME: `scaffold-pocket auth list` and `auth revoke <grant-id>|--all` over real grants: what is shown, what is withdrawn,
 // ABOUTME: and that a running server stops accepting the withdrawn grants' tokens.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class AuthGrantCommandTests: XCTestCase {
 
@@ -47,7 +48,7 @@ final class AuthGrantCommandTests: XCTestCase {
         XCTAssertTrue(listing.contains(OAuthTestServer.publicClientID), listing)
         XCTAssertTrue(listing.contains(OAuthTestServer.issuer + "/mcp"), listing)
         XCTAssertTrue(listing.contains("created ") && listing.contains("used ") && listing.contains("ends "), listing)
-        XCTAssertFalse(listing.contains("mirroir_rt_"), "no token or hash of one is printed")
+        XCTAssertFalse(listing.contains("pocket_rt_"), "no token or hash of one is printed")
     }
 
     func testRevokingOneGrantLeavesTheOthers() throws {

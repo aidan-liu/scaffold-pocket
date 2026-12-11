@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class InfoToolHandlerTests: XCTestCase {
 
@@ -39,7 +40,7 @@ final class InfoToolHandlerTests: XCTestCase {
         let grants = GrantStub()
         self.grants = grants
         let registry = makeTestRegistry(bridge: bridge, input: input, capture: capture)
-        MirroirMCP.registerInfoTools(server: server, registry: registry, updateNotice: { nil },
+        ScaffoldPocket.registerInfoTools(server: server, registry: registry, updateNotice: { nil },
                                      inputGrants: { grants.checks },
                                      makeTextRecognizer: StubTextRecognizer.readingTheProbe)
     }

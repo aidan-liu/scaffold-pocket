@@ -1,8 +1,8 @@
 # Playwright setup
 
-`mirroir-run` compiles scenario web steps to a Playwright `.spec.ts` and
+`pocket-run` compiles scenario web steps to a Playwright `.spec.ts` and
 runs them via `npx playwright test`. This document covers the one-time
-installation and how `MIRROIR_PLAYWRIGHT_HOME` connects the two.
+installation and how `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` connects the two.
 
 Source of truth: `runner/src/compile/invoke.rs`.
 
@@ -11,9 +11,9 @@ Source of truth: `runner/src/compile/invoke.rs`.
 ```bash
 # 1. Pick a stable location for Playwright + node_modules. Anywhere works;
 #    using /opt is conventional on Linux, $HOME elsewhere.
-export MIRROIR_PLAYWRIGHT_HOME=$HOME/.cache/mirroir-playwright
-mkdir -p "$MIRROIR_PLAYWRIGHT_HOME"
-cd "$MIRROIR_PLAYWRIGHT_HOME"
+export SCAFFOLD_POCKET_PLAYWRIGHT_HOME=$HOME/.cache/pocket-playwright
+mkdir -p "$SCAFFOLD_POCKET_PLAYWRIGHT_HOME"
+cd "$SCAFFOLD_POCKET_PLAYWRIGHT_HOME"
 
 # 2. Initialize a minimal Node package + install @playwright/test.
 npm init -y > /dev/null
@@ -24,17 +24,17 @@ npm install --no-save @playwright/test
 npx playwright install chromium                          # ~120 MB
 npx playwright install firefox webkit                    # +~500 MB
 
-# 4. Optional: persist MIRROIR_PLAYWRIGHT_HOME in your shell rc.
-echo 'export MIRROIR_PLAYWRIGHT_HOME=$HOME/.cache/mirroir-playwright' >> ~/.zshrc
+# 4. Optional: persist SCAFFOLD_POCKET_PLAYWRIGHT_HOME in your shell rc.
+echo 'export SCAFFOLD_POCKET_PLAYWRIGHT_HOME=$HOME/.cache/pocket-playwright' >> ~/.zshrc
 ```
 
-## How `MIRROIR_PLAYWRIGHT_HOME` is consumed
+## How `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` is consumed
 
 When the runner is about to invoke `npx playwright test`, it:
 
 1. Recreates the scenario's workspace, `target/playwright/<sample>/<scenario>/`.
 2. Writes the emitted `playwright.config.ts` + `<scenario>.spec.ts` into it.
-3. If `MIRROIR_PLAYWRIGHT_HOME` is set and points at a directory containing
+3. If `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` is set and points at a directory containing
    `node_modules/`, **symlinks** that `node_modules/` into the workspace.
 4. Spawns `npx playwright test --config … <scenario>.spec.ts` with `cwd` set
    to the workspace.
@@ -42,10 +42,10 @@ When the runner is about to invoke `npx playwright test`, it:
 Result: Node's module resolution from the workspace's `playwright.config.ts`
 finds `@playwright/test` via the symlink. No copying, no per-run `npm install`.
 
-If `MIRROIR_PLAYWRIGHT_HOME` is unset, the runner still attempts `npx`, but
+If `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` is unset, the runner still attempts `npx`, but
 relies on `@playwright/test` being globally resolvable. That works only when
 the user has installed it globally — most setups should set
-`MIRROIR_PLAYWRIGHT_HOME`.
+`SCAFFOLD_POCKET_PLAYWRIGHT_HOME`.
 
 ## CI setup
 
@@ -53,13 +53,13 @@ Every lane that drives a browser — `runner-smoke`, `runner-full-loop`,
 `runner-e2e`, `runner-e2e-allbrowsers` — provisions Playwright through one
 composite action, `.github/actions/setup-playwright`, so the provisioning
 cannot drift between them. The calling job supplies
-`MIRROIR_PLAYWRIGHT_HOME`; the action installs Node, restores the browser
+`SCAFFOLD_POCKET_PLAYWRIGHT_HOME`; the action installs Node, restores the browser
 cache, and runs `npm install @playwright/test` + `npx playwright install`
 into it.
 
 ```yaml
 env:
-  MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
+  SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
 
 - name: Setup Playwright + chromium
   uses: ./.github/actions/setup-playwright
@@ -130,7 +130,7 @@ test("smoke", async ({ page }) => {
   await _by(page, "Connected").waitFor({ state: 'visible', timeout: 30000 });
   await _by(page, "Send").click({ timeout: 30000 });
   await expect(_by(page, "delivered")).toBeVisible({ timeout: 30000 });
-  await test.info().attach('mirroir-captures', { body: JSON.stringify(_captures), contentType: 'application/json' });
+  await test.info().attach('pocket-captures', { body: JSON.stringify(_captures), contentType: 'application/json' });
   expect(_captures.page_errors, 'uncaught page errors').toEqual([]);
   expect(_captures.failed_requests, 'failed requests').toEqual([]);
 });
@@ -145,8 +145,8 @@ every locator resolved.
 You can compile any scenario to disk without running it:
 
 ```bash
-mirroir-run --emit playwright path/to/scenario.yaml
-mirroir-run --emit playwright samples/web-fixture --scenarios all
+pocket-run --emit playwright path/to/scenario.yaml
+pocket-run --emit playwright samples/web-fixture --scenarios all
 ```
 
 Both write `target/playwright/<sample>/<scenario>/` — the `.spec.ts`, the
@@ -157,7 +157,7 @@ reads is the spec Playwright executes.
 
 ## Reporter ingest
 
-`mirroir-run` reads `playwright-report.json` after the invocation and returns
+`pocket-run` reads `playwright-report.json` after the invocation and returns
 both an aggregate verdict and the values the spec attached:
 
 ```rust
@@ -179,7 +179,7 @@ carries that message forward.
 Every compiled spec closes with:
 
 ```typescript
-await test.info().attach('mirroir-captures', {
+await test.info().attach('pocket-captures', {
   body: JSON.stringify(_captures), contentType: 'application/json',
 });
 ```
@@ -205,7 +205,7 @@ judge / cross-surface only) needs neither.
 
 ## Selector strategy
 
-The `_by(page, label)` helper in every emitted spec resolves a mirroir
+The `_by(page, label)` helper in every emitted spec resolves a Scaffold Pocket
 label by trying, in order:
 
 1. Raw CSS / `page.locator(label)` pass-through when the label starts with a
@@ -219,4 +219,4 @@ label by trying, in order:
 Raw CSS and the `role=` / `text=` (and other engine-prefixed) forms therefore
 already work — pass them as the label directly. Authors who want a different
 strategy write the engine-prefixed form, or compile with
-`mirroir-run --emit playwright` and read the resulting `.spec.ts`.
+`pocket-run --emit playwright` and read the resulting `.spec.ts`.

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -134,7 +135,7 @@ pub struct CrossSurfaceCapture {
     #[serde(default)]
     pub selector: Option<String>,
     /// File path the captured text is written to. Must be one of
-    /// `response_files`. `${MIRROIR_SAMPLE_DIR}` is resolved at load time.
+    /// `response_files`. `${SCAFFOLD_POCKET_SAMPLE_DIR}` is resolved at load time.
     pub to: String,
 }
 
@@ -145,7 +146,7 @@ pub struct CrossSurfaceCapture {
 pub enum CaptureSurface {
     /// Scraped from the page by the scenario's Playwright invocation.
     Web,
-    /// The final screen of the scenario's iOS block, read by mirroir-mcp's OCR.
+    /// The final screen of the scenario's iOS block, read by scaffold-pocket's OCR.
     Ios,
 }
 

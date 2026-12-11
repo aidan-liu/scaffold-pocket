@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@ import Foundation
 import Testing
 
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 extension AIAgentProviderTests {
 
@@ -136,7 +137,7 @@ extension AIAgentProviderTests {
     @Test("Default agent model is a concrete model id, not an embacle provider alias")
     func defaultAgentModelIsNotProviderAlias() {
         // embacle maps these aliases to its own catalog default (an Opus model)
-        // instead of the model mirroir means to run.
+        // instead of the model Scaffold Pocket means to run.
         #expect(!["copilot", "copilot_headless", "claude"].contains(defaultAgentModel))
         #expect(defaultAgentModel == "claude-sonnet-5.5")
     }
@@ -236,16 +237,16 @@ extension AIAgentProviderTests {
     func agentDirsReturnsDirectories() {
         let dirs = PermissionPolicy.agentDirs
         #expect(dirs.count == 2)
-        #expect(dirs[0].contains(".mirroir-mcp/agents"))
-        #expect(dirs[1].contains(".mirroir-mcp/agents"))
+        #expect(dirs[0].contains(".scaffold-pocket/agents"))
+        #expect(dirs[1].contains(".scaffold-pocket/agents"))
     }
 
     @Test("promptDirs returns local and global directories")
     func promptDirsReturnsDirectories() {
         let dirs = PermissionPolicy.promptDirs
         #expect(dirs.count == 2)
-        #expect(dirs[0].contains(".mirroir-mcp/prompts"))
-        #expect(dirs[1].contains(".mirroir-mcp/prompts"))
+        #expect(dirs[0].contains(".scaffold-pocket/prompts"))
+        #expect(dirs[1].contains(".scaffold-pocket/prompts"))
     }
 
     // MARK: - Prompt Loading

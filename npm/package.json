@@ -1,14 +1,14 @@
 {
-  "name": "mirroir-mcp",
-  "version": "0.55.0",
+  "name": "scaffold-pocket",
+  "version": "0.1.0",
   "description": "MCP server that drives a real, stock iPhone (and macOS apps) through macOS iPhone Mirroring, with nothing installed on the phone. AI-authored skills with LLM-free replay, from any MCP client.",
-  "mcpName": "io.github.jfarcand/mirroir-mcp",
+  "mcpName": "io.github.aidan-liu/scaffold-pocket",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jfarcand/mirroir-mcp"
+    "url": "https://github.com/aidan-liu/scaffold-pocket"
   },
-  "homepage": "https://mirroir.dev/?utm_source=npm&utm_medium=package&utm_campaign=homepage",
+  "homepage": "https://github.com/aidan-liu/scaffold-pocket",
   "keywords": [
     "mcp",
     "mcp-server",
@@ -17,16 +17,17 @@
     "ios",
     "ios-automation",
     "iphone-mirroring",
-    "mirroir",
+    "scaffold-pocket",
     "macos",
     "mobile-testing",
     "e2e-testing",
     "claude-code"
   ],
-  "os": ["darwin"],
+  "os": [
+    "darwin"
+  ],
   "bin": {
-    "mirroir-mcp": "bin/mirroir-mcp",
-    "mirroir": "bin/mirroir-mcp"
+    "scaffold-pocket": "bin/scaffold-pocket"
   },
   "scripts": {
     "postinstall": "node install.js"
@@ -37,5 +38,6 @@
     "install-cmd.js",
     "agents/",
     "README.md"
-  ]
+  ],
+  "author": "Scaffold LLC (https://scaffold-ai.tech)"
 }

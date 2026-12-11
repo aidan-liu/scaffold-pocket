@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Runs a scenario's `ios` block through `mirroir-mcp test` and ingests the report it writes.
+// ABOUTME: Runs a scenario's `ios` block through `scaffold-pocket test` and ingests the report it writes.
 // ABOUTME: The report is Playwright's JSON-reporter shape, so it lands in the same ingest as a web block.
 
 use std::env;
@@ -39,33 +40,33 @@ use crate::target::ios_budget::{
     DEFAULT_IOS_STEP_ALLOWANCE, IOS_STEP_ALLOWANCE_ENV, step_allowance,
 };
 
-/// Environment variable naming the `mirroir-mcp` binary, ahead of `PATH`.
-pub const MIRROIR_MCP_BIN_ENV: &str = "MIRROIR_MCP_BIN";
+/// Environment variable naming the `scaffold-pocket` binary, ahead of `PATH`.
+pub const SCAFFOLD_POCKET_BIN_ENV: &str = "SCAFFOLD_POCKET_BIN";
 
-/// Environment variable the spawned `mirroir-mcp test` reads its
+/// Environment variable the spawned `scaffold-pocket test` reads its
 /// mirroir-skills checkout from: the block runs in its scratch workspace,
 /// where no working-directory-relative path reaches the checkout.
-pub const MIRROIR_SKILLS_ENV: &str = "MIRROIR_SKILLS";
+pub const SCAFFOLD_POCKET_SKILLS_ENV: &str = "SCAFFOLD_POCKET_SKILLS";
 
 /// Key an iOS block files its final-screen capture under in the
-/// `mirroir-captures` attachment. A web capture is keyed by its step index,
+/// `pocket-captures` attachment. A web capture is keyed by its step index,
 /// because a web block scrapes at each capture's position; an iOS block records
 /// one final screen that every `surface: ios` capture reads.
 pub const IOS_CAPTURE_KEY: &str = "ios";
 
 /// Name of the binary looked up on `PATH`.
-const MIRROIR_MCP: &str = "mirroir-mcp";
+const SCAFFOLD_POCKET: &str = "scaffold-pocket";
 
-/// The `mirroir-mcp` subcommand that runs a block.
+/// The `scaffold-pocket` subcommand that runs a block.
 pub(super) const TEST_SUBCOMMAND: &str = "test";
 
 /// File the block is written to inside the scenario's workspace.
 pub(super) const BLOCK_FILE: &str = "ios-block.yaml";
 
-/// File `mirroir-mcp test` writes its report to inside the workspace.
+/// File `scaffold-pocket test` writes its report to inside the workspace.
 pub(super) const REPORT_FILE: &str = "ios-report.json";
 
-/// Where `mirroir-mcp test --compiled-out` writes the compiled skill a
+/// Where `scaffold-pocket test --compiled-out` writes the compiled skill a
 /// passing block records, and the file whose digest it stamps on it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CompiledRecording {
@@ -75,12 +76,12 @@ pub struct CompiledRecording {
     pub source: PathBuf,
 }
 
-/// The arguments `mirroir-mcp` runs one block with: the subcommand, the report
+/// The arguments `scaffold-pocket` runs one block with: the subcommand, the report
 /// it must write, the capture key, the block file and, when the passing run is
 /// recorded, where the compiled skill goes and what it was rendered from.
 ///
 /// This is the only place the command line is built.
-/// `fixtures/mirroir-mcp-test-invocation.json` pins it, for this crate and for
+/// `fixtures/scaffold-pocket-test-invocation.json` pins it, for this crate and for
 /// the Swift parser that has to accept it.
 pub(super) fn test_arguments(
     report: &Path,
@@ -107,20 +108,20 @@ pub(super) fn test_arguments(
     arguments
 }
 
-/// Driver for one `mirroir-mcp test` invocation per `ios` block.
-pub struct MirroirMcpRunner {
+/// Driver for one `scaffold-pocket test` invocation per `ios` block.
+pub struct ScaffoldPocketRunner {
     binary: PathBuf,
     /// What each step of a block earns toward its run budget.
     step_allowance: Duration,
     /// Set when the block's passing run records the scenario's screen reference.
     recording: Option<CompiledRecording>,
     /// The mirroir-skills checkout handed to the child as
-    /// [`MIRROIR_SKILLS_ENV`], absolute so the block workspace resolves it.
+    /// [`SCAFFOLD_POCKET_SKILLS_ENV`], absolute so the block workspace resolves it.
     skills: Option<PathBuf>,
 }
 
-impl MirroirMcpRunner {
-    /// Resolve `mirroir-mcp`: [`MIRROIR_MCP_BIN_ENV`] when set, else `PATH`;
+impl ScaffoldPocketRunner {
+    /// Resolve `scaffold-pocket`: [`SCAFFOLD_POCKET_BIN_ENV`] when set, else `PATH`;
     /// the per-step allowance from [`IOS_STEP_ALLOWANCE_ENV`] when set.
     ///
     /// # Errors
@@ -131,7 +132,7 @@ impl MirroirMcpRunner {
     pub fn from_env() -> Result<Self> {
         let allowance = step_allowance(env::var_os(IOS_STEP_ALLOWANCE_ENV))?;
         Ok(Self::resolve(
-            env::var_os(MIRROIR_MCP_BIN_ENV),
+            env::var_os(SCAFFOLD_POCKET_BIN_ENV),
             &env::var_os("PATH").unwrap_or_default(),
         )?
         .with_step_allowance(allowance))
@@ -145,7 +146,7 @@ impl MirroirMcpRunner {
     }
 
     /// Hand `skills`, the invocation's mirroir-skills checkout, to every
-    /// block as [`MIRROIR_SKILLS_ENV`], so its pattern loaders read the same
+    /// block as [`SCAFFOLD_POCKET_SKILLS_ENV`], so its pattern loaders read the same
     /// checkout as the runner's threshold layers.
     ///
     /// # Errors
@@ -194,7 +195,7 @@ impl MirroirMcpRunner {
                 skills: None,
             });
         }
-        which_in(path, MIRROIR_MCP)
+        which_in(path, SCAFFOLD_POCKET)
             .map(|binary| Self {
                 binary,
                 step_allowance: DEFAULT_IOS_STEP_ALLOWANCE,
@@ -219,8 +220,8 @@ impl MirroirMcpRunner {
     ///
     /// * [`IosError::Workspace`] when the block can't be written or the report
     ///   can't be read.
-    /// * [`IosError::BlockTimeout`] when `mirroir-mcp test` outlives the budget.
-    /// * [`IosError::NoReport`] when `mirroir-mcp test` exits without writing
+    /// * [`IosError::BlockTimeout`] when `scaffold-pocket test` outlives the budget.
+    /// * [`IosError::NoReport`] when `scaffold-pocket test` exits without writing
     ///   the report — it refused the block, or could not reach the device.
     /// * Anything [`parse_report_body`] returns — including per-test failures,
     ///   which name the failing step.
@@ -257,18 +258,18 @@ impl MirroirMcpRunner {
         let mut cmd = Command::new(&self.binary);
         cmd.args(test_arguments(&report, &block, self.recording.as_ref()));
         if let Some(skills) = &self.skills {
-            cmd.env(MIRROIR_SKILLS_ENV, skills);
+            cmd.env(SCAFFOLD_POCKET_SKILLS_ENV, skills);
         }
         cmd.current_dir(workspace)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         let budget = block_budget(steps, self.step_allowance);
-        debug!(binary = %self.binary.display(), block = %block.display(), ?budget, "spawning mirroir-mcp test");
+        debug!(binary = %self.binary.display(), block = %block.display(), ?budget, "spawning scaffold-pocket test");
         // The child leads its own process group, so a kill reaches whatever it
         // spawned too — and with them every holder of the stderr pipe.
         let mut child =
-            GroupChild::spawn(MIRROIR_MCP, &mut cmd).map_err(|source| IosError::Workspace {
+            GroupChild::spawn(SCAFFOLD_POCKET, &mut cmd).map_err(|source| IosError::Workspace {
                 context: format!("spawn {} test", self.binary.display()),
                 source,
             })?;
@@ -278,11 +279,11 @@ impl MirroirMcpRunner {
         let waited = timeout(budget, child.wait()).await;
         let Ok(waited) = waited else {
             if let Err(error) = child.kill().await {
-                warn!(%error, "mirroir-mcp test did not die on SIGKILL");
+                warn!(%error, "scaffold-pocket test did not die on SIGKILL");
             }
             let elapsed = started.elapsed();
             let stderr_tail = tail(&joined(stderr).await);
-            warn!(?elapsed, ?budget, stderr = %stderr_tail, "mirroir-mcp test outlived its budget; killed");
+            warn!(?elapsed, ?budget, stderr = %stderr_tail, "scaffold-pocket test outlived its budget; killed");
             return Err(IosError::BlockTimeout {
                 elapsed,
                 budget,
@@ -296,13 +297,13 @@ impl MirroirMcpRunner {
             source,
         })?;
         joined(stdout).await;
-        // mirroir-mcp narrates every step on stderr; keep it for the reader.
+        // scaffold-pocket narrates every step on stderr; keep it for the reader.
         let stderr_tail = tail(&joined(stderr).await);
         if status.success() {
-            info!(status = ?status.code(), "mirroir-mcp test finished");
-            debug!(stderr = %stderr_tail, "mirroir-mcp output");
+            info!(status = ?status.code(), "scaffold-pocket test finished");
+            debug!(stderr = %stderr_tail, "scaffold-pocket output");
         } else {
-            warn!(status = ?status.code(), stderr = %stderr_tail, "mirroir-mcp test exited non-zero");
+            warn!(status = ?status.code(), stderr = %stderr_tail, "scaffold-pocket test exited non-zero");
         }
         if !report.exists() {
             return Err(IosError::NoReport {
@@ -319,7 +320,7 @@ impl MirroirMcpRunner {
                 source,
             })?;
         parse_report_body(
-            ReportEngine::MirroirMcp,
+            ReportEngine::ScaffoldPocket,
             &report.display().to_string(),
             &body,
         )

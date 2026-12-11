@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: The `mirroir-captures` attachment body — what a block's run attached for the runner-side checks.
+// ABOUTME: The `pocket-captures` attachment body — what a block's run attached for the runner-side checks.
 // ABOUTME: Web blocks attach metrics, judge and parity text; ios blocks add screens, the device, and scene reports.
 
 use std::collections::BTreeMap;
@@ -56,7 +57,7 @@ pub struct RunCaptures {
     #[serde(default)]
     pub failed_requests: Vec<String>,
     /// The screens an `ios` block left, keyed `start` (before step 0) and by
-    /// the block step index each followed. Only `mirroir-mcp test` writes it.
+    /// the block step index each followed. Only `scaffold-pocket test` writes it.
     #[serde(default)]
     pub screens: BTreeMap<String, ScreenFingerprint>,
     /// The mirroring window an `ios` block drove.
@@ -64,7 +65,7 @@ pub struct RunCaptures {
     pub device: Option<DeviceInfo>,
     /// What each `scene:` step of an `ios` block concluded and spent, keyed
     /// by the step's index in the block (its `target:` is `0`), the way
-    /// `screens` is. Only `mirroir-mcp test` writes it, and only for a block
+    /// `screens` is. Only `scaffold-pocket test` writes it, and only for a block
     /// that ran a scene.
     #[serde(default)]
     pub scenes: BTreeMap<String, SceneCapture>,
@@ -86,7 +87,7 @@ impl RunCaptures {
     }
 }
 
-/// One `scene:` step's report, as `mirroir-mcp test` writes it.
+/// One `scene:` step's report, as `scaffold-pocket test` writes it.
 ///
 /// Written for every verdict: a scene that failed or ran out of budget still
 /// says how far it got and what it spent, and where its evidence is.

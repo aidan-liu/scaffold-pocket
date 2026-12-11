@@ -12,7 +12,7 @@ on:
     branches-ignore: ['dependabot/**']
     # Path filters ARE evaluated for tag pushes, against the tagged commit's own
     # diff. release.yml tags its "chore: bump version" commit, which writes
-    # Sources/mirroir-mcp/Version.swift — so `Sources/**` keeps this lane firing
+    # Sources/scaffold-pocket/Version.swift — so `Sources/**` keeps this lane firing
     # on releases.
     tags: ['v*']
     paths:
@@ -72,8 +72,8 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Unit tests (XCTest)
         timeout-minutes: 15
@@ -84,7 +84,7 @@ jobs:
         run: scripts/unit-tests.sh swift-testing
 
 
-  # The mirroir-run lanes, the emitter contract, the live viewer and the MCP
+  # The pocket-run lanes, the emitter contract, the live viewer and the MCP
   # protocol smoke checks, against the release binary. Every lane launches its
   # own pack, so none depends on what ran before it.
   lanes:
@@ -107,8 +107,8 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Build (release)
         run: swift build -c release
@@ -144,34 +144,34 @@ jobs:
       - name: Install Rust toolchain (runner)
         uses: dtolnay/rust-toolchain@1.100.0
 
-      - name: Build mirroir-run (runner)
+      - name: Build pocket-run (runner)
         timeout-minutes: 15
         working-directory: runner
         run: cargo build --locked
 
-      # mirroir-run kills a hung block at the budget its steps earn, and the
+      # pocket-run kills a hung block at the budget its steps earn, and the
       # step bound backs it, so CI can never hang here.
-      - name: mirroir-run → mirroir-mcp ios block (FakeMirroring)
+      - name: pocket-run → scaffold-pocket ios block (FakeMirroring)
         if: matrix.lanes == 'ios-and-games'
         timeout-minutes: 15
         working-directory: runner
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_MCP_BIN: ${{ github.workspace }}/.build/release/mirroir-mcp
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BIN: ${{ github.workspace }}/.build/release/scaffold-pocket
           # The global drift-defaults.yaml layer the runner requires, from the
           # skills clone made at the top of this job.
-          MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-          # mirroir-mcp's stderr reaches the log only at debug on a passing
+          SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+          # scaffold-pocket's stderr reaches the log only at debug on a passing
           # block; the capture summary below is read from it.
-          RUST_LOG: info,mirroir_run::target::ios=debug
+          RUST_LOG: info,pocket_run::target::ios=debug
         run: |
           set -euo pipefail
-          ./target/debug/mirroir-run --sample samples/ios-fixture 2>&1 | tee ios-fixture.log
+          ./target/debug/pocket-run --sample samples/ios-fixture 2>&1 | tee ios-fixture.log
           # A skipped block must not pass as green: the run has to show the
           # hand-off, the live capture, and the comparison it fed.
           plain=$(cat ios-fixture.log)
           for marker in \
-              "dispatching the scenario's ios block to mirroir-mcp" \
+              "dispatching the scenario's ios block to scaffold-pocket" \
               "cross_surface capture written" \
               "cross_surface pairwise check" \
               "verdict=pass"; do
@@ -191,23 +191,23 @@ jobs:
       # VICTOIRE and DÉFAITE) run as ordinary iOS scenarios against the
       # synthetic, text-only Brawl Stars packs in mirroir-skills' default
       # branch. Every step has to pass: a skipped or unevaluated one fails.
-      - name: mirroir-run → game shell and result screen (FakeMirroring)
+      - name: pocket-run → game shell and result screen (FakeMirroring)
         if: matrix.lanes == 'ios-and-games'
         timeout-minutes: 15
         working-directory: runner
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_MCP_BIN: ${{ github.workspace }}/.build/release/mirroir-mcp
-          MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-          RUST_LOG: info,mirroir_run::target::ios=debug
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BIN: ${{ github.workspace }}/.build/release/scaffold-pocket
+          SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+          RUST_LOG: info,pocket_run::target::ios=debug
         run: |
           set -euo pipefail
           for sample in game-shell game-result; do
             echo "=== $sample ==="
-            ./target/debug/mirroir-run --sample "samples/$sample" 2>&1 | tee "$sample.log"
+            ./target/debug/pocket-run --sample "samples/$sample" 2>&1 | tee "$sample.log"
             plain=$(cat "$sample.log")
-            grep -qF "dispatching the scenario's ios block to mirroir-mcp" <<<"$plain" \
-              || { echo "$sample: no ios block was handed to mirroir-mcp"; exit 1; }
+            grep -qF "dispatching the scenario's ios block to scaffold-pocket" <<<"$plain" \
+              || { echo "$sample: no ios block was handed to scaffold-pocket"; exit 1; }
             # Negative checks are `if` blocks: a bare `grep … && exit` that
             # finds nothing returns 1, which would fail the step as the
             # loop's last command.
@@ -229,25 +229,25 @@ jobs:
       # never green), an unplayable control is refused before any touch (1),
       # and a budget key typo is refused at parse. Play quality is never
       # judged here; only the real device does that.
-      - name: mirroir-run → scene step loop mechanics (FakeMirroring)
+      - name: pocket-run → scene step loop mechanics (FakeMirroring)
         if: matrix.lanes == 'ios-and-games'
         timeout-minutes: 20
         working-directory: runner
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_MCP_BIN: ${{ github.workspace }}/.build/release/mirroir-mcp
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BIN: ${{ github.workspace }}/.build/release/scaffold-pocket
           # The built-in ollama:<model> agent posts to localhost:11434, where
           # the stub listens; no agent profile is needed.
-          MIRROIR_SCENE_AGENT: ollama:scene-stub
-          RUST_LOG: info,mirroir_run::target::ios=debug
+          SCAFFOLD_POCKET_SCENE_AGENT: ollama:scene-stub
+          RUST_LOG: info,pocket_run::target::ios=debug
         run: |
           set -euo pipefail
           # The scene skills live with the sample; the runner also needs the
           # global drift-defaults layer from the skills clone.
-          export MIRROIR_SKILLS="$RUNNER_TEMP/scene-skills"
-          mkdir -p "$MIRROIR_SKILLS"
-          cp samples/game-scene/skills/*.md "$MIRROIR_SKILLS/"
-          cp "${{ github.workspace }}/../mirroir-skills/drift-defaults.yaml" "$MIRROIR_SKILLS/"
+          export SCAFFOLD_POCKET_SKILLS="$RUNNER_TEMP/scene-skills"
+          mkdir -p "$SCAFFOLD_POCKET_SKILLS"
+          cp samples/game-scene/skills/*.md "$SCAFFOLD_POCKET_SKILLS/"
+          cp "${{ github.workspace }}/../mirroir-skills/drift-defaults.yaml" "$SCAFFOLD_POCKET_SKILLS/"
           python3 -I samples/game-scene/fixtures/stub_vision.py 11434 move &
           # The integration tests run after this lane: free 11434 for them
           # however the step ends, so nothing they start meets the stub.
@@ -264,20 +264,20 @@ jobs:
 
           run_case() {
             local scenario=$1 expected=$2
-            rm -rf target/mirroir-ios
+            rm -rf target/pocket-ios
             set +e
-            ./target/debug/mirroir-run --run-scenario "samples/game-scene/scenarios/$scenario.yaml" \
+            ./target/debug/pocket-run --run-scenario "samples/game-scene/scenarios/$scenario.yaml" \
               > "scene-$scenario.log" 2>&1
             local code=$?
             set -e
             cat "scene-$scenario.log"
             [ "$code" -eq "$expected" ] || { echo "$scenario exited $code, expected $expected"; exit 1; }
           }
-          # The scene's captures in the report mirroir-mcp wrote for the block.
+          # The scene's captures in the report scaffold-pocket wrote for the block.
           scene_field() {
             python3 -I - "$1" <<'EOF'
           import base64, glob, json, sys
-          report = json.load(open(sorted(glob.glob("target/mirroir-ios/**/ios-report.json", recursive=True))[-1]))
+          report = json.load(open(sorted(glob.glob("target/pocket-ios/**/ios-report.json", recursive=True))[-1]))
           body = report["suites"][0]["specs"][0]["tests"][0]["results"][0]["attachments"][0]["body"]
           scene = next(iter(json.loads(base64.b64decode(body))["scenes"].values()))
           print(scene[sys.argv[1]])
@@ -300,7 +300,7 @@ jobs:
           grep -qF "Refusing to run: 1 scene step(s) cannot play." scene-forbidden.log \
             || { echo "forbidden: no scene refusal"; exit 1; }
 
-          if ./target/debug/mirroir-run --validate samples/game-scene/scenarios/budget-typo.yaml; then
+          if ./target/debug/pocket-run --validate samples/game-scene/scenarios/budget-typo.yaml; then
             echo "budget-typo: a max_touches budget key validated"; exit 1
           fi
 
@@ -314,23 +314,23 @@ jobs:
       # passes (0), a wrong move fails (1), waiting every frame spends the
       # budget (66), a failing picker stops with decider_failed (1), and a
       # step that names no picker is refused before any touch (1).
-      - name: mirroir-run → board scene (FakeMirroring)
+      - name: pocket-run → board scene (FakeMirroring)
         if: matrix.lanes == 'board-emit-viewer'
         timeout-minutes: 20
         working-directory: runner
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_MCP_BIN: ${{ github.workspace }}/.build/release/mirroir-mcp
-          MIRROIR_SCENE_AGENT: ollama:scene-stub
-          RUST_LOG: info,mirroir_run::target::ios=debug
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BIN: ${{ github.workspace }}/.build/release/scaffold-pocket
+          SCAFFOLD_POCKET_SCENE_AGENT: ollama:scene-stub
+          RUST_LOG: info,pocket_run::target::ios=debug
         run: |
           set -euo pipefail
           # The no-decider case must find no picker in the environment either.
-          unset MIRROIR_SCENE_DECIDER
-          export MIRROIR_SKILLS="$RUNNER_TEMP/board-skills"
-          mkdir -p "$MIRROIR_SKILLS"
-          cp samples/board-scene/skills/*.md "$MIRROIR_SKILLS/"
-          cp "${{ github.workspace }}/../mirroir-skills/drift-defaults.yaml" "$MIRROIR_SKILLS/"
+          unset SCAFFOLD_POCKET_SCENE_DECIDER
+          export SCAFFOLD_POCKET_SKILLS="$RUNNER_TEMP/board-skills"
+          mkdir -p "$SCAFFOLD_POCKET_SKILLS"
+          cp samples/board-scene/skills/*.md "$SCAFFOLD_POCKET_SKILLS/"
+          cp "${{ github.workspace }}/../mirroir-skills/drift-defaults.yaml" "$SCAFFOLD_POCKET_SKILLS/"
           # The decider runs with no shell, so the script itself must be executable.
           [ -x samples/board-scene/fixtures/stub_decider.py ] \
             || { echo "stub_decider.py is not executable (git mode 100755)"; exit 1; }
@@ -360,9 +360,9 @@ jobs:
 
           run_case() {
             local scenario=$1 expected=$2
-            rm -rf target/mirroir-ios
+            rm -rf target/pocket-ios
             set +e
-            ./target/debug/mirroir-run --run-scenario "samples/board-scene/scenarios/$scenario.yaml" \
+            ./target/debug/pocket-run --run-scenario "samples/board-scene/scenarios/$scenario.yaml" \
               > "board-$scenario.log" 2>&1
             local code=$?
             set -e
@@ -371,11 +371,11 @@ jobs:
               echo "$scenario exited $code, expected $expected"; exit 1
             fi
           }
-          # The scene's captures in the report mirroir-mcp wrote for the block.
+          # The scene's captures in the report scaffold-pocket wrote for the block.
           scene_field() {
             python3 -I - "$1" <<'EOF'
           import base64, glob, json, sys
-          report = json.load(open(sorted(glob.glob("target/mirroir-ios/**/ios-report.json", recursive=True))[-1]))
+          report = json.load(open(sorted(glob.glob("target/pocket-ios/**/ios-report.json", recursive=True))[-1]))
           body = report["suites"][0]["specs"][0]["tests"][0]["results"][0]["attachments"][0]["body"]
           scene = next(iter(json.loads(base64.b64decode(body))["scenes"].values()))
           print(scene[sys.argv[1]])
@@ -419,25 +419,25 @@ jobs:
           fi
 
       # The recorder's emit, off-device: a checked-in recording renders a
-      # .mirroir/ scenario that mirroir-run's own validator accepts, and a
+      # .pocket/ scenario that pocket-run's own validator accepts, and a
       # recording whose tap carries no label is refused with nothing written.
-      - name: record renders a scenario mirroir-run validates
+      - name: record renders a scenario pocket-run validates
         if: matrix.lanes == 'board-emit-viewer'
         timeout-minutes: 5
         env:
           # The global drift-defaults.yaml layer the emit seeds and the
           # runner requires, from the skills clone made at the top of this job.
-          MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
+          SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
         run: |
           set -euo pipefail
-          BIN="$PWD/.build/release/mirroir-mcp"
+          BIN="$PWD/.build/release/scaffold-pocket"
           CONSUMER="$RUNNER_TEMP/record-consumer"
           "$BIN" record --from-recording Tests/Fixtures/recordings/calculator-add.recording.json \
             --output-dir "$CONSUMER"
-          SCENARIO="$CONSUMER/.mirroir/apps/calculator/scenarios/calculator-add.ios.yaml"
+          SCENARIO="$CONSUMER/.pocket/apps/calculator/scenarios/calculator-add.ios.yaml"
           test -f "$SCENARIO" || { echo "record wrote no scenario at $SCENARIO"; exit 1; }
           cat "$SCENARIO"
-          runner/target/debug/mirroir-run --validate "$SCENARIO"
+          runner/target/debug/pocket-run --validate "$SCENARIO"
           REFUSED="$RUNNER_TEMP/record-fixme-consumer"
           status=0
           output=$("$BIN" record --from-recording Tests/Fixtures/recordings/calculator-fixme.recording.json \
@@ -452,7 +452,7 @@ jobs:
 
       # The emitter → runner contract, end to end: explore the Clock pack on
       # FakeMirroring with emit=true into a scratch consumer repo, then replay
-      # what was written through mirroir-run → mirroir-mcp. ios-fixture above is
+      # what was written through pocket-run → scaffold-pocket. ios-fixture above is
       # hand-written; this is the one lane where an EMITTED scenario — tap and
       # wait_for included — crosses both binaries. The Clock pack is read from
       # mirroir-skills' default branch, so a pack edit there can turn this red.
@@ -464,16 +464,16 @@ jobs:
         if: matrix.lanes == 'board-emit-viewer'
         timeout-minutes: 10
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_COMPONENT_DETECTION: heuristic
-          MIRROIR_AGENT_TRANSPORT: http
-          MIRROIR_SCREEN_DESCRIBER_MODE: ocr
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_COMPONENT_DETECTION: heuristic
+          SCAFFOLD_POCKET_AGENT_TRANSPORT: http
+          SCAFFOLD_POCKET_SCREEN_DESCRIBER_MODE: ocr
           CONTRACT_DIR: ${{ runner.temp }}/clock-contract
         run: |
           set -euo pipefail
           CONSUMER="$CONTRACT_DIR/consumer"
-          mkdir -p "$CONSUMER/.mirroir"
-          BIN="$PWD/.build/release/mirroir-mcp"
+          mkdir -p "$CONSUMER/.pocket"
+          BIN="$PWD/.build/release/scaffold-pocket"
           call() {  # call <id> <tool> <arguments-json>
             python3 -c 'import json,sys; print(json.dumps({"jsonrpc":"2.0","id":int(sys.argv[1]),"method":"tools/call","params":{"name":sys.argv[2],"arguments":json.loads(sys.argv[3])}}))' "$@"
           }
@@ -495,9 +495,9 @@ jobs:
               text = "\n".join(c.get("text", "") for c in reply["result"]["content"])
               print(f"--- {tool} ---\n{text}")
               assert not reply["result"].get("isError"), f"{tool} returned isError"
-          assert "Emitted .mirroir/ iOS leg" in text, "explore finished without emitting the .mirroir/ leg"
+          assert "Emitted .pocket/ iOS leg" in text, "explore finished without emitting the .pocket/ leg"
           EOF
-          APP_DIR="$CONSUMER/.mirroir/apps/clock"
+          APP_DIR="$CONSUMER/.pocket/apps/clock"
           test -f "$APP_DIR/SAMPLE.md" || { echo "no SAMPLE.md under $APP_DIR"; exit 1; }
           scenarios=$(find "$APP_DIR/scenarios" -name '*.ios.yaml' 2>/dev/null | sort)
           [ -n "$scenarios" ] || { echo "no scenario written under $APP_DIR/scenarios"; exit 1; }
@@ -507,7 +507,7 @@ jobs:
           # replayd keys ScreenCaptureKit clients by executable path: a server
           # of this binary still alive would knock the replay's captures off
           # (carnet#24). The pipeline above waited for it; prove it.
-          if pgrep -fl "$BIN"; then echo "mirroir-mcp server still running"; exit 1; fi
+          if pgrep -fl "$BIN"; then echo "scaffold-pocket server still running"; exit 1; fi
           # A launch of a running app resumes where it was left, so every
           # emitted flow opens `reset_app: Clock` then `launch: Clock` and
           # replays from the root screen it was recorded from — the explore
@@ -524,19 +524,19 @@ jobs:
         if: matrix.lanes == 'board-emit-viewer'
         timeout-minutes: 10
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_COMPONENT_DETECTION: heuristic
-          MIRROIR_AGENT_TRANSPORT: http
-          MIRROIR_SCREEN_DESCRIBER_MODE: ocr
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_COMPONENT_DETECTION: heuristic
+          SCAFFOLD_POCKET_AGENT_TRANSPORT: http
+          SCAFFOLD_POCKET_SCREEN_DESCRIBER_MODE: ocr
           CONTRACT_DIR: ${{ runner.temp }}/clock-contract
         run: |
           set -euo pipefail
           CONSUMER="$CONTRACT_DIR/manual-consumer"
-          mkdir -p "$CONSUMER/.mirroir"
-          BIN="$PWD/.build/release/mirroir-mcp"
+          mkdir -p "$CONSUMER/.pocket"
+          BIN="$PWD/.build/release/scaffold-pocket"
           python3 scripts/ci/generate-skill-manual-capture.py \
             "$BIN" "$CONSUMER" "$CONTRACT_DIR/manual-server.log"
-          APP_DIR="$CONSUMER/.mirroir/apps/clock"
+          APP_DIR="$CONSUMER/.pocket/apps/clock"
           test -f "$APP_DIR/SAMPLE.md" || { echo "no SAMPLE.md under $APP_DIR"; exit 1; }
           scenarios=$(find "$APP_DIR/scenarios" -name '*.ios.yaml' 2>/dev/null | sort)
           [ -n "$scenarios" ] || { echo "no scenario written under $APP_DIR/scenarios"; exit 1; }
@@ -545,25 +545,25 @@ jobs:
           grep -qE '^  - tap: ' $scenarios || { echo "no emitted scenario carries a tap: step"; exit 1; }
           # The driver waited for the server to exit; prove no server of this
           # binary is left to share replayd's capture slot with the replay.
-          if pgrep -fl "$BIN"; then echo "mirroir-mcp server still running"; exit 1; fi
+          if pgrep -fl "$BIN"; then echo "scaffold-pocket server still running"; exit 1; fi
           for scenario in $scenarios; do
             grep -qzE '\n  - reset_app: "Clock"\n  - launch: "Clock"\n' "$scenario" \
               || { echo "$scenario does not open with reset_app then launch of Clock"; exit 1; }
           done
 
-      - name: mirroir-run replays the emitted Clock scenario (FakeMirroring)
+      - name: pocket-run replays the emitted Clock scenario (FakeMirroring)
         if: matrix.lanes == 'board-emit-viewer'
         timeout-minutes: 10
         working-directory: runner
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
-          MIRROIR_MCP_BIN: ${{ github.workspace }}/.build/release/mirroir-mcp
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BIN: ${{ github.workspace }}/.build/release/scaffold-pocket
           # The global drift-defaults.yaml layer the runner requires, from the
           # skills clone made at the top of this job.
-          MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-          # mirroir-mcp's stderr — the step counts and the capture summary —
+          SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+          # scaffold-pocket's stderr — the step counts and the capture summary —
           # reaches the log only at debug on a passing block.
-          RUST_LOG: info,mirroir_run::target::ios=debug
+          RUST_LOG: info,pocket_run::target::ios=debug
           CONTRACT_DIR: ${{ runner.temp }}/clock-contract
         run: |
           set -euo pipefail
@@ -573,16 +573,16 @@ jobs:
           # heredoc's EOF lands in column zero.
           for consumer in consumer manual-consumer; do
           echo "=== replaying $consumer ==="
-          APP_DIR="$CONTRACT_DIR/$consumer/.mirroir/apps/clock"
-          # The ios blocks land under target/mirroir-ios/<sample>/<scenario>/,
+          APP_DIR="$CONTRACT_DIR/$consumer/.pocket/apps/clock"
+          # The ios blocks land under target/pocket-ios/<sample>/<scenario>/,
           # the same sample dir for both consumers: each run's blocks move to
           # their own dir once checked, so the next run starts from none.
-          BLOCKS=target/mirroir-ios/clock
+          BLOCKS=target/pocket-ios/clock
           rm -rf "$BLOCKS"
-          ./target/debug/mirroir-run --sample "$APP_DIR" 2>&1 | tee "$CONTRACT_DIR/$consumer-replay.log"
+          ./target/debug/pocket-run --sample "$APP_DIR" 2>&1 | tee "$CONTRACT_DIR/$consumer-replay.log"
           plain=$(cat "$CONTRACT_DIR/$consumer-replay.log")
           for marker in \
-              "dispatching the scenario's ios block to mirroir-mcp" \
+              "dispatching the scenario's ios block to scaffold-pocket" \
               "verdict=pass"; do
             grep -qF "$marker" <<<"$plain" || { echo "missing: $marker"; exit 1; }
           done
@@ -591,9 +591,9 @@ jobs:
           grep -E "capture: sck=[0-9]+ fallback=[1-9]" <<<"$plain" \
             && { echo "a block fell back to the screencapture CLI"; exit 1; }
           # Every emitted step ran and passed: the Playwright report carries
-          # no per-step results, so the proof is mirroir-mcp's own summary —
+          # no per-step results, so the proof is scaffold-pocket's own summary —
           # one per scenario, every step PASSED (the opening target: and the
-          # own-app reset_app: included, both steps mirroir-mcp executes; the
+          # own-app reset_app: included, both steps scaffold-pocket executes; the
           # reset needs no --confirm-destructive), none failed, skipped or left
           # unevaluated — and an ios block that kept the reset, tap and wait_for.
           python3 - "$CONTRACT_DIR/$consumer-replay.log" "$APP_DIR/scenarios" "$BLOCKS" <<'EOF'
@@ -607,7 +607,7 @@ jobs:
               r"Steps — PASSED: (\d+), FAILED: (\d+), NOT EVALUATED: (\d+), SKIPPED: (\d+)", text)
           print(f"{len(scenarios)} emitted scenario(s), {emitted} step(s); summaries: {summaries}")
           assert len(summaries) == len(scenarios), \
-              f"expected one mirroir-mcp summary per scenario, found {len(summaries)}"
+              f"expected one scaffold-pocket summary per scenario, found {len(summaries)}"
           for passed, failed, not_evaluated, skipped in summaries:
               assert (failed, not_evaluated, skipped) == ("0", "0", "0"), \
                   f"a step did not pass: FAILED {failed}, NOT EVALUATED {not_evaluated}, SKIPPED {skipped}"
@@ -630,13 +630,13 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         if: matrix.lanes == 'board-emit-viewer'
         env:
-          MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
+          SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
       - name: Live viewer in a browser (FakeMirroring)
         if: matrix.lanes == 'board-emit-viewer'
         timeout-minutes: 10
         env:
-          MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
-          MIRROIR_BINARY: .build/release/mirroir-mcp
+          SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
+          SCAFFOLD_POCKET_BINARY: .build/release/scaffold-pocket
         run: scripts/viewer-e2e.sh
 
       - name: Upload emitted Clock contract
@@ -644,29 +644,29 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: clock-emit-contract
-          # The emitted tree lives under .mirroir/, which upload-artifact
+          # The emitted tree lives under .pocket/, which upload-artifact
           # leaves out unless hidden files are asked for.
           include-hidden-files: true
           if-no-files-found: ignore
           path: |
             ${{ runner.temp }}/clock-contract/
-            runner/target/mirroir-ios/clock/
+            runner/target/pocket-ios/clock/
 
       - name: Binary info
         if: matrix.lanes == 'ios-and-games'
         run: |
-          ls -lh .build/release/mirroir-mcp
-          file .build/release/mirroir-mcp
+          ls -lh .build/release/scaffold-pocket
+          file .build/release/scaffold-pocket
 
       - name: Test MCP initialize
         if: matrix.lanes == 'ios-and-games'
         run: |
           echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-            | .build/release/mirroir-mcp 2>/dev/null \
+            | .build/release/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           obj = json.loads(sys.stdin.readline())
-          assert obj['result']['serverInfo']['name'] == 'mirroir-mcp'
+          assert obj['result']['serverInfo']['name'] == 'scaffold-pocket'
           assert obj['result']['protocolVersion'] == '2025-11-25', f'Expected protocol version 2025-11-25, got: {obj[\"result\"][\"protocolVersion\"]}'
           print('MCP initialize: OK (protocol version 2025-11-25)')
           "
@@ -675,7 +675,7 @@ jobs:
         if: matrix.lanes == 'ios-and-games'
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
-            | .build/release/mirroir-mcp --dangerously-skip-permissions 2>/dev/null \
+            | .build/release/scaffold-pocket --dangerously-skip-permissions 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()
@@ -690,7 +690,7 @@ jobs:
         if: matrix.lanes == 'ios-and-games'
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
-            | .build/release/mirroir-mcp --dangerously-skip-permissions 2>/dev/null \
+            | .build/release/scaffold-pocket --dangerously-skip-permissions 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()
@@ -727,9 +727,9 @@ jobs:
           # "granted nothing, what is exposed?" whether or not the machine
           # running this has a permissions file of its own.
           FAILCLOSED=$(mktemp -d)
-          mkdir -p "$FAILCLOSED/.mirroir-mcp"
-          echo '{}' > "$FAILCLOSED/.mirroir-mcp/permissions.json"
-          BIN="$PWD/.build/release/mirroir-mcp"
+          mkdir -p "$FAILCLOSED/.scaffold-pocket"
+          echo '{}' > "$FAILCLOSED/.scaffold-pocket/permissions.json"
+          BIN="$PWD/.build/release/scaffold-pocket"
           (cd "$FAILCLOSED" && printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
             | "$BIN" 2>/dev/null) \
             | python3 -c "
@@ -750,8 +750,8 @@ jobs:
           # would need updating on every tool added, in a file no local check
           # reads.
           REQUESTS='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n'
-          printf "$REQUESTS" | .build/release/mirroir-mcp --yolo 2>/dev/null | tail -1 > /tmp/yolo.json
-          printf "$REQUESTS" | .build/release/mirroir-mcp --dangerously-skip-permissions 2>/dev/null | tail -1 > /tmp/skip.json
+          printf "$REQUESTS" | .build/release/scaffold-pocket --yolo 2>/dev/null | tail -1 > /tmp/yolo.json
+          printf "$REQUESTS" | .build/release/scaffold-pocket --dangerously-skip-permissions 2>/dev/null | tail -1 > /tmp/skip.json
           python3 -c "
           import json
           yolo = {t['name'] for t in json.load(open('/tmp/yolo.json'))['result']['tools']}
@@ -765,7 +765,7 @@ jobs:
         if: matrix.lanes == 'ios-and-games'
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"nonexistent/method","params":{}}\n' \
-            | .build/release/mirroir-mcp 2>/dev/null \
+            | .build/release/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()
@@ -779,7 +779,7 @@ jobs:
         if: matrix.lanes == 'ios-and-games'
         run: |
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\nthis is not json\n' \
-            | .build/release/mirroir-mcp 2>/dev/null \
+            | .build/release/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = sys.stdin.readlines()
@@ -822,8 +822,8 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Build (release)
         if: matrix.shard == 'core'
@@ -855,7 +855,7 @@ jobs:
 
       - name: Integration tests (FakeMirroring)
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
           SHARD_FILTER: ${{ matrix.filter }}
           SHARD_SKIP: ${{ matrix.skip }}
         run: swift test --filter "$SHARD_FILTER" ${SHARD_SKIP:+--skip "$SHARD_SKIP"}
@@ -881,10 +881,10 @@ jobs:
       - name: Test runner (FakeMirroring)
         if: matrix.shard == 'core'
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
         run: |
           set -euo pipefail
-          .build/release/mirroir-mcp test --junit test-results.xml --verbose Tests/Fixtures/skills/fake-mirroring-check.yaml 2>&1 | tee test-runner.log
+          .build/release/scaffold-pocket test --junit test-results.xml --verbose Tests/Fixtures/skills/fake-mirroring-check.yaml 2>&1 | tee test-runner.log
           # Every capture must come from ScreenCaptureKit: a fallback to the
           # screencapture CLI is a degraded capture path, even when steps pass.
           grep -qE "capture: sck=[1-9][0-9]* fallback=0$" test-runner.log \
@@ -893,16 +893,16 @@ jobs:
       - name: Compile skill (FakeMirroring)
         if: matrix.shard == 'core'
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
         run: |
-          .build/release/mirroir-mcp compile Tests/Fixtures/skills/fake-mirroring-compiled.yaml
+          .build/release/scaffold-pocket compile Tests/Fixtures/skills/fake-mirroring-compiled.yaml
 
       - name: Test compiled skill (FakeMirroring)
         if: matrix.shard == 'core'
         env:
-          MIRROIR_BUNDLE_ID: com.jfarcand.FakeMirroring
+          SCAFFOLD_POCKET_BUNDLE_ID: com.jfarcand.FakeMirroring
         run: |
-          .build/release/mirroir-mcp test --verbose Tests/Fixtures/skills/fake-mirroring-compiled.yaml
+          .build/release/scaffold-pocket test --verbose Tests/Fixtures/skills/fake-mirroring-compiled.yaml
 
       - name: Upload test results
         if: always() && matrix.shard == 'core'
@@ -911,7 +911,7 @@ jobs:
           name: test-runner-results
           path: |
             test-results.xml
-            mirroir-test-results/
+            pocket-test-results/
 
   # Vision, ScreenCaptureKit and the Accessibility APIs change between macOS
   # versions, and the primary job only proves macos-15. This one runs the unit
@@ -930,8 +930,8 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Unit tests (XCTest)
         timeout-minutes: 25
@@ -958,8 +958,8 @@ jobs:
       - name: Clone skills repo
         run: |
           git clone https://github.com/jfarcand/mirroir-skills.git ../mirroir-skills
-          mkdir -p .mirroir-mcp
-          ln -s "$(cd ../mirroir-skills && pwd)" .mirroir-mcp/skills
+          mkdir -p .scaffold-pocket
+          ln -s "$(cd ../mirroir-skills && pwd)" .scaffold-pocket/skills
 
       - name: Confirm the runner really has no embacle-ffi
         run: |
@@ -982,12 +982,12 @@ jobs:
         run: |
           set -euo pipefail
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"check_health","arguments":{}}}\n' \
-            | .build/release/mirroir-mcp 2>/dev/null \
+            | .build/release/scaffold-pocket 2>/dev/null \
             | python3 -c "
           import sys, json
           lines = [json.loads(l) for l in sys.stdin if l.strip()]
           init = next(m for m in lines if m['id'] == 1)
-          assert init['result']['serverInfo']['name'] == 'mirroir-mcp', init
+          assert init['result']['serverInfo']['name'] == 'scaffold-pocket', init
           health = next(m for m in lines if m['id'] == 2)
           text = health['result']['content'][0]['text']
           # OCR is the documented fallback when embacle is absent, so it must work.

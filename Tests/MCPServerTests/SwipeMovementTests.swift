@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -21,7 +22,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A list of horizontal stripes, `offset` rows scrolled, as a PNG.
 func stripedListPNG(offset: Int, width: Int = 100, height: Int = 200, mark: (x: Int, y: Int)? = nil) -> Data {
@@ -128,7 +129,7 @@ final class SwipeMovementToolTests: XCTestCase {
         bridge.windowInfo = WindowInfo(windowID: 1, position: .zero, size: CGSize(width: 100, height: 200), pid: 1)
         let registry = makeTestRegistry(bridge: bridge, input: input, describer: describer,
                                         ocrDescriber: describer, ocrOverride: screen)
-        MirroirMCP.registerInputTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerInputTools(server: server, registry: registry, policy: policy)
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("swipe"), "arguments": .object(args)]))

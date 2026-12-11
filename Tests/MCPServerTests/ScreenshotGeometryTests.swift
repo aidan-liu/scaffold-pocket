@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@ import CoreGraphics
 import ImageIO
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A valid PNG of the given pixel size.
 private func makePNG(width: Int, height: Int) -> Data? {
@@ -161,8 +162,8 @@ final class ScreenshotPointToolTests: XCTestCase {
         input = StubInput()
         capture = StubCapture()
         let registry = makeTestRegistry(bridge: bridge, input: input, capture: capture)
-        MirroirMCP.registerScreenTools(server: server, registry: registry)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: PermissionPolicy(skipPermissions: true, config: nil))
+        ScaffoldPocket.registerScreenTools(server: server, registry: registry)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: PermissionPolicy(skipPermissions: true, config: nil))
     }
 
     private func call(_ name: String, _ args: [String: JSONValue]) -> (content: [[String: JSONValue]], isError: Bool) {

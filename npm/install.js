@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Downloads the pre-built mirroir-mcp binary from GitHub releases.
+// Downloads the pre-built scaffold-pocket binary from GitHub releases.
 // Only supports macOS (darwin) since iPhone Mirroring is a macOS feature.
 
 const https = require("https");
@@ -8,22 +8,22 @@ const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 
-const VERSION = "0.55.0";
-const REPO = "jfarcand/mirroir-mcp";
-const BINARY = "mirroir-mcp";
+const VERSION = "0.1.0";
+const REPO = "aidan-liu/scaffold-pocket";
+const BINARY = "scaffold-pocket";
 
 function main() {
   if (process.platform !== "darwin") {
     console.error(
-      "mirroir-mcp only supports macOS (requires iPhone Mirroring)"
+      "scaffold-pocket only supports macOS (requires iPhone Mirroring)"
     );
     process.exit(1);
   }
 
   if (process.arch !== "arm64") {
     console.error(
-      "mirroir-mcp ships a pre-built binary for Apple Silicon only. " +
-        "On an Intel Mac, build from source: https://github.com/jfarcand/mirroir-mcp/blob/main/docs/install.md"
+      "scaffold-pocket ships a pre-built binary for Apple Silicon only. " +
+        "On an Intel Mac, build from source: https://github.com/aidan-liu/scaffold-pocket/blob/main/docs/install.md"
     );
     process.exit(1);
   }
@@ -32,7 +32,7 @@ function main() {
   const tarball = `${BINARY}-darwin-${arch}.tar.gz`;
   const url = `https://github.com/${REPO}/releases/download/v${VERSION}/${tarball}`;
   const binDir = path.join(__dirname, "bin");
-  const nativeBin = path.join(binDir, "mirroir-mcp-native");
+  const nativeBin = path.join(binDir, "scaffold-pocket-native");
 
   // Skip if already downloaded
   if (fs.existsSync(nativeBin)) {
@@ -47,19 +47,19 @@ function main() {
 
   // Save the JS wrapper before tar extraction (the tarball contains a native
   // binary with the same name that would overwrite it)
-  const jsWrapper = path.join(binDir, "mirroir-mcp");
-  const jsWrapperBackup = path.join(binDir, "mirroir-mcp.js.bak");
+  const jsWrapper = path.join(binDir, "scaffold-pocket");
+  const jsWrapperBackup = path.join(binDir, "scaffold-pocket.js.bak");
   if (fs.existsSync(jsWrapper)) {
     fs.copyFileSync(jsWrapper, jsWrapperBackup);
   }
 
   download(url, tmpFile, () => {
     verifyChecksum(tarball, tmpFile, () => {
-    // Extract mirroir-mcp binary
+    // Extract scaffold-pocket binary
     execSync(`tar xzf "${tmpFile}" -C "${binDir}"`, { stdio: "inherit" });
 
     // Rename native binary to -native to avoid conflicting with the JS wrapper
-    fs.renameSync(path.join(binDir, "mirroir-mcp"), nativeBin);
+    fs.renameSync(path.join(binDir, "scaffold-pocket"), nativeBin);
     fs.chmodSync(nativeBin, 0o755);
 
     // Restore the JS wrapper that tar extraction overwrote

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,19 +19,19 @@
 
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RecognizeTextLevelIntegrationTests: XCTestCase {
 
-    /// The `mirroir-mcp` binary SwiftPM built next to this test bundle.
+    /// The `scaffold-pocket` binary SwiftPM built next to this test bundle.
     private var binary: URL {
-        Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("mirroir-mcp")
+        Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("scaffold-pocket")
     }
 
     func testAFastChildReadsTheProbe() throws {
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: binary.path), "build mirroir-mcp first: \(binary.path)")
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: binary.path), "build scaffold-pocket first: \(binary.path)")
         let probe = try XCTUnwrap(TextRecognitionSelfTest.renderProbeImage())
-        let png = FileManager.default.temporaryDirectory.appendingPathComponent("mirroir-level-\(UUID()).png")
+        let png = FileManager.default.temporaryDirectory.appendingPathComponent("pocket-level-\(UUID()).png")
         defer { try? FileManager.default.removeItem(at: png) }
         XCTAssertTrue(FreshProcessTextReader.writePNG(probe, to: png))
 

@@ -1,4 +1,4 @@
-# How mirroir sees the screen
+# How Scaffold Pocket sees the screen
 
 The observe, reason, act loop, and the OCR, icon detection and AI vision backends behind `describe_screen`.
 
@@ -18,7 +18,7 @@ The default backend uses Apple's Vision framework to detect every text element o
 
 ### Icon Detection (YOLO CoreML)
 
-Text-only OCR misses non-text UI elements — buttons, toggles, tab bar icons, activity rings. Drop a YOLO CoreML model (`.mlmodelc`) in `~/.mirroir-mcp/models/` and the server auto-detects it at startup, merging icon detection results with OCR text. The AI gets tap targets for elements that text-only OCR cannot see.
+Text-only OCR misses non-text UI elements — buttons, toggles, tab bar icons, activity rings. Drop a YOLO CoreML model (`.mlmodelc`) in `~/.scaffold-pocket/models/` and the server auto-detects it at startup, merging icon detection results with OCR text. The AI gets tap targets for elements that text-only OCR cannot see.
 
 | Mode | `ocrBackend` setting | Behavior |
 |------|---------------------|----------|
@@ -30,7 +30,7 @@ Text-only OCR misses non-text UI elements — buttons, toggles, tab bar icons, a
 
 Instead of local OCR, `describe_screen` can send the screenshot to an AI vision model that identifies UI elements semantically — cards, tabs, buttons, icons, navigation structure — not just raw text. This produces richer context for the agent, especially on screens with complex layouts.
 
-The [embacle](https://github.com/dravr-ai/dravr-embacle) runtime is embedded directly into the mirroir-mcp binary via Rust FFI. `describe_screen` calls the embedded runtime in-process — no separate server, no network round-trip, no additional setup. The FFI layer (`EmbacleFFI.swift` → `libembacle.a`) handles initialization, chat completion requests, and memory management across the Swift/Rust boundary.
+The [embacle](https://github.com/dravr-ai/dravr-embacle) runtime is embedded directly into the scaffold-pocket binary via Rust FFI. `describe_screen` calls the embedded runtime in-process — no separate server, no network round-trip, no additional setup. The FFI layer (`EmbacleFFI.swift` → `libembacle.a`) handles initialization, chat completion requests, and memory management across the Swift/Rust boundary.
 
 embacle routes vision requests through already-authenticated CLI tools (GitHub Copilot, Claude Code) so there is no separate API key to manage. If you have a Copilot or Claude Code subscription, you already have access.
 
@@ -46,14 +46,14 @@ brew install embacle-ffi      # Rust FFI static library (libembacle.a)
 Both are optional. Without `embacle-ffi` the build links against Apple Vision
 and `describe_screen` uses local OCR.
 
-Then rebuild mirroir-mcp from source (or reinstall via Homebrew) so the binary links against `libembacle.a`:
+Then rebuild scaffold-pocket from source (or reinstall via Homebrew) so the binary links against `libembacle.a`:
 
 ```bash
 # From source
 swift build -c release
 
 # Or via Homebrew (rebuilds automatically)
-brew reinstall mirroir-mcp
+brew reinstall scaffold-pocket
 ```
 
 #### Activation
@@ -61,7 +61,7 @@ brew reinstall mirroir-mcp
 Vision mode is opt-in. `screenDescriberMode` defaults to `"ocr"`, which uses local OCR even when the embacle FFI is linked. Set `"vision"` to use AI vision:
 
 ```json
-// .mirroir-mcp/settings.json
+// .scaffold-pocket/settings.json
 {
   "screenDescriberMode": "vision"
 }

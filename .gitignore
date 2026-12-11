@@ -12,21 +12,21 @@ DerivedData/
 claude_docs
 claude_code/*
 update-helper.sh
-npm/bin/mirroir-mcp-native
-npm/bin/mirroir-helper
-npm/bin/com.jfarcand.mirroir-helper.plist
+npm/bin/scaffold-pocket-native
+npm/bin/pocket-helper
+npm/bin/com.jfarcand.pocket-helper.plist
 # Local skills symlink (machine-specific path) — no trailing slash so it also
 # matches the symlink itself, not just a real directory. targets.json stays tracked.
-.mirroir-mcp/skills
-.mirroir-mcp/settings.json
+.scaffold-pocket/skills
+.scaffold-pocket/settings.json
 # Scratch space for session artifacts (workflow scripts, drafts) — never shipped.
 scratch/
 # Claude Code local session + memory data (machine-specific).
 .claude/projects/
 # Private agent knowledge: a clone of Async-IO/savoir, synced by .asyncio/ci/savoir.sh.
-# .claude/skills and .claude/agents are symlinks into .savoir/mirroir-mcp/.
+# .claude/skills and .claude/agents are symlinks into .savoir/scaffold-pocket/.
 .savoir/
-mirroir-test-results/
+pocket-test-results/
 scripts/test-vd*
 scripts/*.o
 opencode.json

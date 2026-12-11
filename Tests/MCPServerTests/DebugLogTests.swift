@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,11 +15,11 @@
  * the License.
  */
 // ABOUTME: Tests for the shared debug log: pid-tagged lines, appends that never truncate, rotation past the size limit,
-// ABOUTME: and how --debug or the Claude extension's MIRROIR_DEBUG option turn verbose logging on. Files live in a temp dir.
+// ABOUTME: and how --debug or the Claude extension's SCAFFOLD_POCKET_DEBUG option turn verbose logging on. Files live in a temp dir.
 
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DebugLogTests: XCTestCase {
 
@@ -71,9 +72,9 @@ final class DebugLogTests: XCTestCase {
     }
 
     func testDebugIsRequestedByTheFlagOrTheSetting() {
-        XCTAssertTrue(DebugLog.isRequested(arguments: ["mirroir-mcp", "--debug"], setting: false))
-        XCTAssertTrue(DebugLog.isRequested(arguments: ["mirroir-mcp"], setting: true))
-        XCTAssertFalse(DebugLog.isRequested(arguments: ["mirroir-mcp"], setting: false))
+        XCTAssertTrue(DebugLog.isRequested(arguments: ["scaffold-pocket", "--debug"], setting: false))
+        XCTAssertTrue(DebugLog.isRequested(arguments: ["scaffold-pocket"], setting: true))
+        XCTAssertFalse(DebugLog.isRequested(arguments: ["scaffold-pocket"], setting: false))
     }
 
     /// The extension's boolean option reaches the server as the text "true" or
@@ -98,7 +99,7 @@ final class DebugLogTests: XCTestCase {
         XCTAssertEqual(option["type"] as? String, "boolean")
         XCTAssertEqual(option["default"] as? Bool, false)
         let config = try XCTUnwrap((manifest["server"] as? [String: Any])?["mcp_config"] as? [String: Any])
-        XCTAssertEqual((config["env"] as? [String: String])?["MIRROIR_DEBUG"], "${user_config.debug_logging}")
+        XCTAssertEqual((config["env"] as? [String: String])?["SCAFFOLD_POCKET_DEBUG"], "${user_config.debug_logging}")
         XCTAssertEqual((config["args"] as? [String])?.isEmpty, true)
         if case .refused = CLIDispatch.route(["true"]) {} else {
             XCTFail("a bare value as an argument is refused, which is why the option is not an argument")

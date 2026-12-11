@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -71,7 +72,7 @@ fn interrupted_run(signal: Signal, expected_code: i32) -> TestResult {
             port = dark_port,
         ),
     )?;
-    let mut child = Command::new(env!("CARGO_BIN_EXE_mirroir-run"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pocket-run"))
         .arg("--run-scenario")
         .arg(&scenario)
         .current_dir(dir.path())

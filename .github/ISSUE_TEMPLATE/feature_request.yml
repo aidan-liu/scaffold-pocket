@@ -7,7 +7,7 @@ body:
     id: description
     attributes:
       label: Description
-      description: What would you like mirroir-mcp to do?
+      description: What would you like scaffold-pocket to do?
     validations:
       required: true
 

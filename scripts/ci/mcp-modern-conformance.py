@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# ABOUTME: Validates mirroir-mcp's modern (2026-07-28) MCP results against the official schema.
-# ABOUTME: Drives the revision's handshake over stdio and over `mirroir-mcp serve`, checking each result with jsonschema.
+# ABOUTME: Validates scaffold-pocket's modern (2026-07-28) MCP results against the official schema.
+# ABOUTME: Drives the revision's handshake over stdio and over `scaffold-pocket serve`, checking each result with jsonschema.
 
 """Modern-revision MCP conformance check.
 
@@ -15,12 +15,12 @@ The schema lives alongside this script (`mcp-schema-2026-07-28.json`), copied
 verbatim from the modelcontextprotocol specification repository, so the check
 neither hits the network nor restates the contract in hand-written assertions.
 
-The same cases then run over HTTP against `mirroir-mcp serve`, along with the
+The same cases then run over HTTP against `scaffold-pocket serve`, along with the
 refusals the transport must make before a request reaches the server: no token,
 a browser Origin, a method other than POST, and MCP headers that disagree with
 the body. None of it needs a phone.
 
-Usage: mcp-modern-conformance.py <path-to-mirroir-mcp-binary>
+Usage: mcp-modern-conformance.py <path-to-scaffold-pocket-binary>
 """
 
 import json
@@ -67,7 +67,7 @@ def envelope(with_client_info):
     }
     if with_client_info:
         meta["io.modelcontextprotocol/clientInfo"] = {
-            "name": "mirroir-conformance", "version": "1.0"
+            "name": "pocket-conformance", "version": "1.0"
         }
     return meta
 
@@ -257,7 +257,7 @@ def validate(schema, responses):
 
 def main():
     if len(sys.argv) != 2:
-        sys.exit(f"usage: {Path(sys.argv[0]).name} <path-to-mirroir-mcp-binary>")
+        sys.exit(f"usage: {Path(sys.argv[0]).name} <path-to-scaffold-pocket-binary>")
 
     binary = sys.argv[1]
     schema = json.loads(SCHEMA_PATH.read_text())

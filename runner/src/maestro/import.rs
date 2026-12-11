@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -23,7 +24,7 @@ use std::path::{Path, PathBuf};
 use serde_norway::Value;
 use serde_norway::with::singleton_map_recursive;
 
-use crate::compile::mirroir_block::ios_block_yaml;
+use crate::compile::pocket_block::ios_block_yaml;
 use crate::error::RunnerError;
 use crate::ios_error::IosError;
 use crate::maestro::error::{Location, MaestroError, UnsupportedItem};
@@ -222,7 +223,7 @@ impl Importer<'_> {
         }
     }
 
-    /// Append one command's steps — or, when mirroir-mcp's one-step-per-line
+    /// Append one command's steps — or, when scaffold-pocket's one-step-per-line
     /// dialect cannot carry one of them, refuse the whole command.
     fn push_steps(
         &mut self,

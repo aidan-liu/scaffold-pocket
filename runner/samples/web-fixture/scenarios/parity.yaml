@@ -8,7 +8,7 @@ description: |
   surfaces the same step then compares, so the web half is written by the run
   that checks it. The other half, `baselines/parity.ios.txt`, is a committed
   stand-in for an iOS block's device capture — this scenario opens no ios
-  block to write it, which is why `mirroir-run accept` re-records the web file
+  block to write it, which is why `pocket-run accept` re-records the web file
   and names the iOS one instead of overwriting it.
 
   Point the `url:` at `parity-reworded.html` and every assertion still holds
@@ -31,10 +31,10 @@ steps:
       captures:
         - surface: web
           selector: "[data-test=parity-panel]"
-          to: "${MIRROIR_SAMPLE_DIR}/baselines/parity.web.txt"
+          to: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/parity.web.txt"
       response_files:
-        - "${MIRROIR_SAMPLE_DIR}/baselines/parity.web.txt"
-        - "${MIRROIR_SAMPLE_DIR}/baselines/parity.ios.txt"
+        - "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/parity.web.txt"
+        - "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/parity.ios.txt"
       # parity.ios.txt scores 0.875 against parity.html's panel and 0.125
       # against parity-reworded.html's. 0.5 bisects that gap — the widest
       # margin either way — and stays high enough that a low-entropy token bag

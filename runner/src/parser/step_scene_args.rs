@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -26,17 +27,17 @@ use crate::scene_error::SceneError;
 /// Arguments for `scene`:
 /// `- scene: { skill: scene-frames-reach, budget: { max_frames, max_tokens, max_seconds } }`.
 ///
-/// The step only runs inside an `ios` block: `mirroir-mcp test` resolves the
+/// The step only runs inside an `ios` block: `scaffold-pocket test` resolves the
 /// skill, drives the vision loop and reports the scene's verdict and cost.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct SceneArgs {
     /// Stem of the kind:game skill file to run — no path, no extension.
     pub skill: String,
-    /// The ceiling this step grants the scene; mirroir-mcp refuses one larger
+    /// The ceiling this step grants the scene; scaffold-pocket refuses one larger
     /// than the skill's own.
     pub budget: SceneBudget,
-    /// The move picker mirroir-mcp asks for each frame's action, for a skill
+    /// The move picker scaffold-pocket asks for each frame's action, for a skill
     /// that declares `decider: required`. Only a scenario names one, never a
     /// skill.
     #[serde(default)]
@@ -44,7 +45,7 @@ pub struct SceneArgs {
 }
 
 /// A move picker command line: a program, then its arguments, split on
-/// whitespace by mirroir-mcp with no shell. Never blank.
+/// whitespace by scaffold-pocket with no shell. Never blank.
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(try_from = "String")]
 pub struct SceneDecider(String);

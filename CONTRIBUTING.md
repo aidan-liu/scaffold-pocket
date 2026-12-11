@@ -1,11 +1,11 @@
-# Contributing to iPhone Mirroir MCP
+# Contributing to Scaffold Pocket
 
-Thank you for your interest in contributing! By submitting a contribution, you agree to the [Contributor License Agreement](CLA.md). Your Git commit metadata (name and email) serves as your electronic signature.
+Thank you for your interest in contributing! Contributions are accepted under the Apache License 2.0 (section 5 of [LICENSE](LICENSE)).
 
 ## Getting Started
 
 1. Fork the repository and clone your fork
-2. Run the [installer](mirroir.sh) to build the server binary
+2. Run the [installer](scaffold-pocket.sh) to build the server binary
 3. Read this guide to understand the system
 4. Create a feature branch for your work
 5. Open a pull request against `main`; the [template](.github/PULL_REQUEST_TEMPLATE.md) lists what a reviewer checks
@@ -13,19 +13,19 @@ Thank you for your interest in contributing! By submitting a contribution, you a
 ## Project Structure
 
 ```
-mirroir-mcp/
+scaffold-pocket/
 ├── Sources/
-│   ├── mirroir-mcp/           # MCP server + CLI subcommands (~325 files)
+│   ├── scaffold-pocket/           # MCP server + CLI subcommands (~325 files)
 │   │   │
 │   │   │── # ── Core Infrastructure ──
-│   │   ├── mirroir_mcp.swift        # Entry point, CLI dispatch, target registry init
+│   │   ├── scaffold_pocket.swift        # Entry point, CLI dispatch, target registry init
 │   │   ├── MCPServer.swift          # JSON-RPC 2.0 server (stdin/stdout)
 │   │   ├── ToolHandlers.swift       # Tool registration orchestrator (delegates to *Tools.swift)
 │   │   ├── WindowProtocols.swift    # DI protocols for the target window and session (WindowBridging, ...)
 │   │   ├── InputProtocols.swift     # DI protocols for input (InputProviding, ...)
 │   │   ├── CaptureProtocols.swift   # DI protocols for capture, OCR and describers (ScreenCapturing, ...)
 │   │   ├── Protocols.swift          # DI protocols for outside services (vision model, scene picker, HTTP)
-│   │   ├── DebugLog.swift           # Debug logging to stderr + ~/.mirroir-mcp/debug.log (append-only, pid-tagged)
+│   │   ├── DebugLog.swift           # Debug logging to stderr + ~/.scaffold-pocket/debug.log (append-only, pid-tagged)
 │   │   │
 │   │   │── # ── Tool Registration (one file per category, thin handlers) ──
 │   │   ├── ScreenTools.swift        # screenshot, describe_screen, recording
@@ -40,7 +40,7 @@ mirroir-mcp/
 │   │   ├── TargetTools.swift        # list_targets, switch_target
 │   │   ├── GenerateSkillTools.swift # generate_skill (session-based + autonomous BFS)
 │   │   ├── CompilationTools.swift   # record_step, save_compiled
-│   │   ├── SaveCompiledHandler.swift # save_compiled logic (.compiled.json + emit=true .mirroir/ scenario)
+│   │   ├── SaveCompiledHandler.swift # save_compiled logic (.compiled.json + emit=true .pocket/ scenario)
 │   │   ├── CompiledWalkBuilder.swift # compiled steps + screens read → emitter walk
 │   │   ├── ComponentTools.swift     # calibrate_component
 │   │   │
@@ -118,7 +118,7 @@ mirroir-mcp/
 │   │   ├── TestRunnerCompiled.swift # Test compiled skills
 │   │   │
 │   │   │── # ── Test Runner & Recording ──
-│   │   ├── TestRunner.swift         # `mirroir test` orchestrator
+│   │   ├── TestRunner.swift         # `scaffold-pocket test` orchestrator
 │   │   ├── StepExecutor.swift       # Run steps against real subsystems
 │   │   ├── StepExecutorActions.swift # Step action implementations
 │   │   ├── ElementMatcher.swift     # Fuzzy OCR text matching
@@ -127,7 +127,7 @@ mirroir-mcp/
 │   │   ├── EventRecorder.swift      # CGEvent tap monitoring, OCR screen per step
 │   │   ├── EventClassifier.swift    # Mouse gesture / key event classification
 │   │   ├── Recording.swift          # Saved `record` session (versioned JSON)
-│   │   ├── RecordingWalk.swift      # Recording → screen walk for the .mirroir/ emitter
+│   │   ├── RecordingWalk.swift      # Recording → screen walk for the .pocket/ emitter
 │   │   │
 │   │   │── # ── AI Integration ──
 │   │   ├── AIAgentProvider.swift    # AI agent abstraction
@@ -137,11 +137,11 @@ mirroir-mcp/
 │   │   ├── AgentDiagnostic.swift    # AI-assisted test failure diagnosis
 │   │   │
 │   │   │── # ── CLI Subcommands ──
-│   │   ├── CompileCommand.swift     # mirroir compile
-│   │   ├── RecordCommand.swift      # mirroir record (→ .mirroir/ ios scenario)
-│   │   ├── MigrateCommand.swift     # mirroir migrate (YAML → SKILL.md)
-│   │   ├── DoctorCommand.swift      # mirroir doctor
-│   │   ├── ConfigureCommand.swift   # mirroir configure (keyboard layout)
+│   │   ├── CompileCommand.swift     # scaffold-pocket compile
+│   │   ├── RecordCommand.swift      # scaffold-pocket record (→ .pocket/ ios scenario)
+│   │   ├── MigrateCommand.swift     # scaffold-pocket migrate (YAML → SKILL.md)
+│   │   ├── DoctorCommand.swift      # scaffold-pocket doctor
+│   │   ├── ConfigureCommand.swift   # scaffold-pocket configure (keyboard layout)
 │   │   │
 │   │   │── # ── App Exploration Strategies ──
 │   │   ├── MobileAppStrategy.swift  # iOS app exploration heuristics
@@ -224,7 +224,7 @@ swift build -c release
 scripts/unit-tests.sh
 ```
 
-`scripts/unit-tests.sh` runs XCTest and swift-testing in two passes (together they deadlock) under a throwaway home directory, so your own `~/.mirroir-mcp` and `settings.json` cannot change a result. Run the suites without it and the isolation guard tests fail, naming the script.
+`scripts/unit-tests.sh` runs XCTest and swift-testing in two passes (together they deadlock) under a throwaway home directory, so your own `~/.scaffold-pocket` and `settings.json` cannot change a result. Run the suites without it and the isolation guard tests fail, naming the script.
 
 ### Git Hooks
 
@@ -309,7 +309,7 @@ public static let mutatingTools: Set<String> = [
 
 ### Step 2: Add Protocol Method
 
-If the tool needs a protocol abstraction (most input tools do), add a method to the relevant protocol in `Sources/mirroir-mcp/InputProtocols.swift` (other boundaries have their own `*Protocols.swift`):
+If the tool needs a protocol abstraction (most input tools do), add a method to the relevant protocol in `Sources/scaffold-pocket/InputProtocols.swift` (other boundaries have their own `*Protocols.swift`):
 
 ```swift
 protocol InputProviding: Sendable {
@@ -389,53 +389,53 @@ All test targets use protocol-based DI. Real implementations are swapped with st
 
 ## Environment Variable Overrides
 
-All timing and numeric constants can be overridden via environment variables. The variable name follows the pattern `MIRROIR_<CONSTANT_NAME>`.
+All timing and numeric constants can be overridden via environment variables. The variable name follows the pattern `SCAFFOLD_POCKET_<CONSTANT_NAME>`.
 
 ### Cursor & Input Settling
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIRROIR_CURSOR_SETTLE_US` | 10,000 (10ms) | Wait after cursor warp for macOS to register position |
-| `MIRROIR_CLICK_HOLD_US` | 80,000 (80ms) | Button hold duration for single tap |
-| `MIRROIR_DOUBLE_TAP_HOLD_US` | 40,000 (40ms) | Button hold per tap in double-tap |
-| `MIRROIR_DOUBLE_TAP_GAP_US` | 50,000 (50ms) | Gap between taps in double-tap |
-| `MIRROIR_DRAG_MODE_HOLD_US` | 150,000 (150ms) | Hold before drag movement for iOS drag recognition |
-| `MIRROIR_FOCUS_SETTLE_US` | 200,000 (200ms) | Wait after keyboard focus click |
-| `MIRROIR_KEYSTROKE_DELAY_US` | 15,000 (15ms) | Delay between keystrokes |
-| `MIRROIR_DEAD_KEY_DELAY_US` | 30,000 (30ms) | Delay in dead-key compose sequences (accented characters) |
+| `SCAFFOLD_POCKET_CURSOR_SETTLE_US` | 10,000 (10ms) | Wait after cursor warp for macOS to register position |
+| `SCAFFOLD_POCKET_CLICK_HOLD_US` | 80,000 (80ms) | Button hold duration for single tap |
+| `SCAFFOLD_POCKET_DOUBLE_TAP_HOLD_US` | 40,000 (40ms) | Button hold per tap in double-tap |
+| `SCAFFOLD_POCKET_DOUBLE_TAP_GAP_US` | 50,000 (50ms) | Gap between taps in double-tap |
+| `SCAFFOLD_POCKET_DRAG_MODE_HOLD_US` | 150,000 (150ms) | Hold before drag movement for iOS drag recognition |
+| `SCAFFOLD_POCKET_FOCUS_SETTLE_US` | 200,000 (200ms) | Wait after keyboard focus click |
+| `SCAFFOLD_POCKET_KEYSTROKE_DELAY_US` | 15,000 (15ms) | Delay between keystrokes |
+| `SCAFFOLD_POCKET_DEAD_KEY_DELAY_US` | 30,000 (30ms) | Delay in dead-key compose sequences (accented characters) |
 
 ### App Switching & Navigation
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIRROIR_SPACE_SWITCH_SETTLE_US` | 300,000 (300ms) | Wait after macOS Space switch |
-| `MIRROIR_SPOTLIGHT_APPEARANCE_US` | 800,000 (800ms) | Wait for Spotlight to appear |
-| `MIRROIR_SEARCH_RESULTS_POPULATE_US` | 1,000,000 (1.0s) | Wait for search results |
-| `MIRROIR_SAFARI_LOAD_US` | 1,500,000 (1.5s) | Wait for Safari page load |
-| `MIRROIR_ADDRESS_BAR_ACTIVATE_US` | 500,000 (500ms) | Wait for address bar activation |
-| `MIRROIR_PRE_RETURN_US` | 300,000 (300ms) | Wait before pressing Return |
+| `SCAFFOLD_POCKET_SPACE_SWITCH_SETTLE_US` | 300,000 (300ms) | Wait after macOS Space switch |
+| `SCAFFOLD_POCKET_SPOTLIGHT_APPEARANCE_US` | 800,000 (800ms) | Wait for Spotlight to appear |
+| `SCAFFOLD_POCKET_SEARCH_RESULTS_POPULATE_US` | 1,000,000 (1.0s) | Wait for search results |
+| `SCAFFOLD_POCKET_SAFARI_LOAD_US` | 1,500,000 (1.5s) | Wait for Safari page load |
+| `SCAFFOLD_POCKET_ADDRESS_BAR_ACTIVATE_US` | 500,000 (500ms) | Wait for address bar activation |
+| `SCAFFOLD_POCKET_PRE_RETURN_US` | 300,000 (300ms) | Wait before pressing Return |
 
 ### Process & System Polling
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIRROIR_PROCESS_POLL_US` | 50,000 (50ms) | Polling interval for process completion |
-| `MIRROIR_EARLY_FAILURE_DETECT_US` | 500,000 (500ms) | Wait before checking for early process failure |
-| `MIRROIR_RESUME_FROM_PAUSED_US` | 2,000,000 (2.0s) | Wait after resuming paused mirroring |
+| `SCAFFOLD_POCKET_PROCESS_POLL_US` | 50,000 (50ms) | Polling interval for process completion |
+| `SCAFFOLD_POCKET_EARLY_FAILURE_DETECT_US` | 500,000 (500ms) | Wait before checking for early process failure |
+| `SCAFFOLD_POCKET_RESUME_FROM_PAUSED_US` | 2,000,000 (2.0s) | Wait after resuming paused mirroring |
 
 ### Non-Timing Constants
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIRROIR_DRAG_INTERPOLATION_STEPS` | 60 | Number of movement steps in drag |
-| `MIRROIR_SWIPE_INTERPOLATION_STEPS` | 20 | Number of scroll steps in swipe |
-| `MIRROIR_SCROLL_PIXEL_SCALE` | 8.0 | Divisor converting pixels to scroll ticks |
+| `SCAFFOLD_POCKET_DRAG_INTERPOLATION_STEPS` | 60 | Number of movement steps in drag |
+| `SCAFFOLD_POCKET_SWIPE_INTERPOLATION_STEPS` | 20 | Number of scroll steps in swipe |
+| `SCAFFOLD_POCKET_SCROLL_PIXEL_SCALE` | 8.0 | Divisor converting pixels to scroll ticks |
 
 ### App Identity
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MIRROIR_BUNDLE_ID` | `com.apple.ScreenContinuity` | Target app bundle ID for process discovery |
+| `SCAFFOLD_POCKET_BUNDLE_ID` | `com.apple.ScreenContinuity` | Target app bundle ID for process discovery |
 
 ### Keyboard Layout
 
@@ -569,7 +569,7 @@ Unit test mocks return a pre-defined sequence of screens. Integration tests use 
 
 Component definitions are `.md` files that describe iOS UI patterns (table rows, summary cards, modal sheets). The BFS explorer matches OCR elements against these definitions to decide what to tap.
 
-Definitions live in the sibling [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo at `patterns/elements/`. They're loaded at runtime from `<cwd>/.mirroir-mcp/skills/patterns/elements/`, `~/.mirroir-mcp/skills/patterns/elements/`, or `../mirroir-skills/patterns/elements/`, with the older `components/ios/` paths kept as a fallback. (`.mirroir-mcp/` is the Swift MCP home directory; do not confuse it with `.mirroir/`, the runner's consumer dotfile.)
+Definitions live in the sibling [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo at `patterns/elements/`. They're loaded at runtime from `<cwd>/.scaffold-pocket/skills/patterns/elements/`, `~/.scaffold-pocket/skills/patterns/elements/`, or `../mirroir-skills/patterns/elements/`, with the older `components/ios/` paths kept as a fallback. (`.scaffold-pocket/` is the Swift MCP home directory; do not confuse it with `.pocket/`, the runner's consumer dotfile.)
 
 Each definition has: Match Rules (zone, element count, chevron/numeric patterns), Interaction (click target, expected result), Exploration (explorable flag, role, priority), and Grouping (row absorption).
 
@@ -586,6 +586,7 @@ Every Swift and Rust file must have:
 ```swift
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of

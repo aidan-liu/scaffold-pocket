@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,8 +14,8 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Settings for the mirroir-mcp process itself rather than the device: its log, doctor --fix, the display it keeps awake.
-// ABOUTME: Read from settings.json or MIRROIR_* environment variables like every other EnvConfig value.
+// ABOUTME: Settings for the scaffold-pocket process itself rather than the device: its log, doctor --fix, the display it keeps awake.
+// ABOUTME: Read from settings.json or SCAFFOLD_POCKET_* environment variables like every other EnvConfig value.
 
 import Foundation
 
@@ -35,9 +36,9 @@ extension EnvConfig {
 
     /// Verbose logging, as `--debug` turns on. The environment variable lets a
     /// host that cannot add arguments turn it on: the Claude extension maps its
-    /// "Debug logging" option to `MIRROIR_DEBUG`.
+    /// "Debug logging" option to `SCAFFOLD_POCKET_DEBUG`.
     public static var debugLogging: Bool {
-        readBool("debugLogging", envVar: "MIRROIR_DEBUG", default: false)
+        readBool("debugLogging", envVar: "SCAFFOLD_POCKET_DEBUG", default: false)
     }
 
     /// Size in bytes at which the debug log is rotated when a process starts.
@@ -45,7 +46,7 @@ extension EnvConfig {
         readInt("debugLogMaxBytes", default: defaultDebugLogMaxBytes)
     }
 
-    /// Whether every tool call is recorded in `~/.mirroir-mcp/activity/`: the
+    /// Whether every tool call is recorded in `~/.scaffold-pocket/activity/`: the
     /// tool, its argument names, the outcome and the duration, never an
     /// argument's value or anything read off the screen.
     public static var activityLog: Bool {
@@ -77,6 +78,6 @@ extension EnvConfig {
     /// to its window on the macOS versions that was measured on and uses HID
     /// input elsewhere; `on` and `off` force the window path or HID input.
     public static var windowInput: String {
-        readString("windowInput", envVar: "MIRROIR_WINDOW_INPUT", default: "auto")
+        readString("windowInput", envVar: "SCAFFOLD_POCKET_WINDOW_INPUT", default: "auto")
     }
 }

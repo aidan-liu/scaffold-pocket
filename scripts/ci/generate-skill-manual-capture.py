@@ -11,7 +11,7 @@ label the tap arrived via, then `finish` with `emit: true` into a scratch
 consumer repo. Every request waits for its reply before the next is sent,
 because the tap coordinates come from the describe reply.
 
-Usage: generate-skill-manual-capture.py <mirroir-mcp-binary> <consumer-dir> <server-log>
+Usage: generate-skill-manual-capture.py <scaffold-pocket-binary> <consumer-dir> <server-log>
 """
 
 import json
@@ -25,11 +25,11 @@ TAP_LABEL = "Add Alarm"
 # landed only when the describe after it shows them.
 SHEET_LABELS = ("Cancel", "Save")
 SERVER_EXIT_TIMEOUT_S = 30
-EMIT_MARKER = "Emitted .mirroir/ iOS leg"
+EMIT_MARKER = "Emitted .pocket/ iOS leg"
 
 
 class Server:
-    """A mirroir-mcp stdio server answering one request at a time."""
+    """A scaffold-pocket stdio server answering one request at a time."""
 
     def __init__(self, binary, log):
         self.proc = subprocess.Popen(
@@ -62,7 +62,7 @@ class Server:
     def close(self):
         self.proc.stdin.close()
         code = self.proc.wait(timeout=SERVER_EXIT_TIMEOUT_S)
-        assert code == 0, f"mirroir-mcp exited {code}"
+        assert code == 0, f"scaffold-pocket exited {code}"
 
 
 def coordinates(describe_text, label):
@@ -95,7 +95,7 @@ def main():
         assert f'arrived via "{TAP_LABEL}"' in captured, "capture did not record the Add Alarm arrival"
         finished = server.call(
             "generate_skill", {"action": "finish", "emit": True, "output_dir": consumer})
-        assert EMIT_MARKER in finished, "finish did not emit the .mirroir/ leg"
+        assert EMIT_MARKER in finished, "finish did not emit the .pocket/ leg"
         server.close()
 
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,12 +15,12 @@
  * the License.
  */
 // ABOUTME: Proves both producers of a .compiled.json fingerprint the same moment: the screen
-// ABOUTME: the skill starts from, before step 1 — `mirroir-mcp compile` and get_skill → save_compiled.
+// ABOUTME: the skill starts from, before step 1 — `scaffold-pocket compile` and get_skill → save_compiled.
 
 import Foundation
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class CompiledStartFingerprintTests: XCTestCase {
 
@@ -70,7 +71,7 @@ final class CompiledStartFingerprintTests: XCTestCase {
         makeTestRegistry(bridge: StubBridge(), input: StubInput(), ocrDescriber: ocr).activeTarget
     }
 
-    // MARK: - mirroir-mcp compile
+    // MARK: - scaffold-pocket compile
 
     func testCompileCommandFingerprintsTheScreenBeforeStepOne() throws {
         let path = try writeSkill("clock.yaml", "name: Clock\nsteps:\n  - assert_visible: \"Timer\"\n")
@@ -103,7 +104,7 @@ final class CompiledStartFingerprintTests: XCTestCase {
         let session = CompilationSession()
 
         // get_skill serves the skill before the AI runs step 1.
-        MirroirMCP.markSkillStart(skillPath: path, content: "name: Clock\n",
+        ScaffoldPocket.markSkillStart(skillPath: path, content: "name: Clock\n",
                                   session: session, target: target)
         session.record(CompiledStep(index: 0, type: "launch", label: "Clock",
                                     hints: .passthrough()))
@@ -136,7 +137,7 @@ final class CompiledStartFingerprintTests: XCTestCase {
         ocr.describeResults = [homeScreen, endScreen]
         let target = target(ocr: ocr)
         let session = CompilationSession()
-        MirroirMCP.markSkillStart(skillPath: path, content: "name: Clock\n",
+        ScaffoldPocket.markSkillStart(skillPath: path, content: "name: Clock\n",
                                   session: session, target: target)
         session.record(CompiledStep(index: 0, type: "assert_visible", label: "Timer",
                                     hints: .assertion(delayMs: 10)))
@@ -194,7 +195,7 @@ final class CompiledStartFingerprintTests: XCTestCase {
         ocr.describeResult = homeScreen
         let session = CompilationSession()
 
-        MirroirMCP.markSkillStart(skillPath: "/game.md", content: "---\nkind: game\n---\n# Play\n",
+        ScaffoldPocket.markSkillStart(skillPath: "/game.md", content: "---\nkind: game\n---\n# Play\n",
                                   session: session, target: target(ocr: ocr))
 
         XCTAssertEqual(ocr.describeCallCount, 0)

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,8 +14,8 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: The `.mirroir/` tree the full-loop suite plants — archetype, plan, scenario — plus the fixture mutations it drives.
-// ABOUTME: One place to read what an adopter's repository looks like to mirroir-run, and what "reworded" and "broken" mean.
+// ABOUTME: The `.pocket/` tree the full-loop suite plants — archetype, plan, scenario — plus the fixture mutations it drives.
+// ABOUTME: One place to read what an adopter's repository looks like to pocket-run, and what "reworded" and "broken" mean.
 
 use std::fs;
 use std::path::Path;
@@ -31,7 +32,7 @@ pub const FLOW: &str = "full-loop";
 /// Scenario `name:`. The baseline store and the drift log are keyed by it.
 pub const SCENARIO_NAME: &str = "web-fixture — boot, browser, capture, oracle, verdict";
 
-/// Plant `.mirroir/archetypes/order-desk/` — manifest, APP.md, and the one
+/// Plant `.pocket/archetypes/order-desk/` — manifest, APP.md, and the one
 /// scenario that is the whole loop.
 ///
 /// # Errors
@@ -39,7 +40,7 @@ pub const SCENARIO_NAME: &str = "web-fixture — boot, browser, capture, oracle,
 /// Returns the failure text when any file cannot be written.
 pub fn plant_archetype(sandbox: &Sandbox, port: u16) -> Result<(), String> {
     sandbox.write(
-        ".mirroir/archetypes/order-desk/archetype.md",
+        ".pocket/archetypes/order-desk/archetype.md",
         concat!(
             "# order-desk\n\n",
             "```yaml\n",
@@ -53,7 +54,7 @@ pub fn plant_archetype(sandbox: &Sandbox, port: u16) -> Result<(), String> {
         ),
     )?;
     sandbox.write(
-        ".mirroir/archetypes/order-desk/APP.md",
+        ".pocket/archetypes/order-desk/APP.md",
         &format!(
             concat!(
                 "# order-desk\n\n",
@@ -72,13 +73,13 @@ pub fn plant_archetype(sandbox: &Sandbox, port: u16) -> Result<(), String> {
         ),
     )?;
     sandbox.write(
-        ".mirroir/archetypes/order-desk/scenarios/full-loop.yaml",
+        ".pocket/archetypes/order-desk/scenarios/full-loop.yaml",
         &scenario_yaml(port),
     )?;
     Ok(())
 }
 
-/// Plant `.mirroir/mirroir.yaml` and return its absolute path.
+/// Plant `.pocket/pocket.yaml` and return its absolute path.
 ///
 /// `boot_once: false` is the load-bearing choice: the scenario owns the
 /// server's whole lifecycle, so its `kill:` is a real kill rather than the
@@ -91,7 +92,7 @@ pub fn plant_archetype(sandbox: &Sandbox, port: u16) -> Result<(), String> {
 pub fn plant_plan(sandbox: &Sandbox, port: u16) -> Result<String, String> {
     let site = sandbox.path().join("site").display().to_string();
     sandbox.write(
-        ".mirroir/mirroir.yaml",
+        ".pocket/pocket.yaml",
         &format!(
             concat!(
                 "version: 1\n",

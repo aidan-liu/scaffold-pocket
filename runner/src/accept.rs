@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir-run accept` — re-records every baseline from what this run observes.
+// ABOUTME: `pocket-run accept` — re-records every baseline from what this run observes.
 // ABOUTME: Structurally refuses to run under CI: blessing drift is a human's signature, not a job step.
 
 use std::env;
@@ -23,11 +24,11 @@ use clap::Args;
 use tracing::info;
 
 use crate::error::{Result, RunnerError};
-use crate::mirroir::discover::discover_mirroir_config;
-use crate::mirroir::lock::{regenerate_lockfile, write_lockfile};
-use crate::mirroir::run::run_mirroir;
-use crate::mirroir::run_io::{load_config, project_root_for_config, resolve_home_root};
-use crate::mirroir::run_options::MirroirRunOptions;
+use crate::pocket::discover::discover_pocket_config;
+use crate::pocket::lock::{regenerate_lockfile, write_lockfile};
+use crate::pocket::run::run_pocket;
+use crate::pocket::run_io::{load_config, project_root_for_config, resolve_home_root};
+use crate::pocket::run_options::PocketRunOptions;
 use crate::oracle::baseline::BaselineMode;
 use crate::oracle::drift_log::clear_drift_log;
 use crate::parser::scenario_set::ScenarioSet;
@@ -68,7 +69,7 @@ pub struct AcceptArgs {
     #[arg(long, conflicts_with_all = ["run_scenario", "config"])]
     pub sample: Option<PathBuf>,
 
-    /// Accept the whole `.mirroir/` plan at this `mirroir.yaml`. When none of
+    /// Accept the whole `.pocket/` plan at this `pocket.yaml`. When none of
     /// the three is given, the plan is discovered by walking `cwd ↑`.
     #[arg(long, conflicts_with_all = ["run_scenario", "sample"])]
     pub config: Option<PathBuf>,
@@ -78,15 +79,15 @@ pub struct AcceptArgs {
     #[arg(long, value_enum)]
     pub scenarios: Option<ScenarioSet>,
 
-    /// Path to the JSON report artifact for a `.mirroir/` plan run.
-    #[arg(long, default_value = "mirroir-run-report.json")]
+    /// Path to the JSON report artifact for a `.pocket/` plan run.
+    #[arg(long, default_value = "pocket-run-report.json")]
     pub report: PathBuf,
 
     /// Path to the mirroir-skills checkout (`drift-defaults.yaml` layer).
-    #[arg(long, env = "MIRROIR_SKILLS")]
+    #[arg(long, env = "SCAFFOLD_POCKET_SKILLS")]
     pub skills: Option<PathBuf>,
 
-    /// Skip loading `mirroir.local.yaml` while accepting a plan.
+    /// Skip loading `pocket.local.yaml` while accepting a plan.
     #[arg(long)]
     pub no_local: bool,
 }
@@ -104,7 +105,7 @@ pub struct AcceptArgs {
 ///    scrape or the iOS block's final screen. The other files a
 ///    `cross_surface:` step compares are committed and are named, not
 ///    overwritten.
-/// 4. `.mirroir/mirroir.lock` — re-resolved and re-checksummed, which is how a
+/// 4. `.pocket/pocket.lock` — re-resolved and re-checksummed, which is how a
 ///    deliberate edit inside an archetype tree gets blessed for `--locked` and
 ///    `--frozen`.
 ///
@@ -148,7 +149,7 @@ pub async fn run_accept(args: &AcceptArgs) -> Result<RunVerdict> {
     Ok(verdict)
 }
 
-/// Accept a whole `.mirroir/` plan: re-record the lockfile, then replay every
+/// Accept a whole `.pocket/` plan: re-record the lockfile, then replay every
 /// selected sample with the baselines in write mode.
 async fn accept_plan(args: &AcceptArgs, roots: ReplayRoots<'_>) -> Result<RunVerdict> {
     let config_path = if let Some(path) = &args.config {
@@ -158,22 +159,22 @@ async fn accept_plan(args: &AcceptArgs, roots: ReplayRoots<'_>) -> Result<RunVer
             context: "read current working directory".to_owned(),
             source,
         })?;
-        discover_mirroir_config(&cwd)?
+        discover_pocket_config(&cwd)?
     };
     accept_lockfile(&config_path)?;
 
-    let options = MirroirRunOptions {
+    let options = PocketRunOptions {
         no_local: args.no_local,
-        ..MirroirRunOptions::default()
+        ..PocketRunOptions::default()
     };
-    run_mirroir(&config_path, args.scenarios, options, &args.report, roots).await
+    run_pocket(&config_path, args.scenarios, options, &args.report, roots).await
 }
 
-/// Re-resolve every archetype the plan references and rewrite `mirroir.lock`
+/// Re-resolve every archetype the plan references and rewrite `pocket.lock`
 /// with the versions and tree checksums on disk right now.
 ///
 /// This is the counterpart to the checksum verification in
-/// [`crate::mirroir::lock::enforce_freshness`]: an edit inside a project-local
+/// [`crate::pocket::lock::enforce_freshness`]: an edit inside a project-local
 /// archetype makes `--locked` / `--frozen` refuse, and this is the command that
 /// says the edit was intended.
 fn accept_lockfile(config_path: &Path) -> Result<()> {
@@ -182,7 +183,7 @@ fn accept_lockfile(config_path: &Path) -> Result<()> {
     let home_root = resolve_home_root()?;
     let lockfile_path = config_path
         .parent()
-        .map_or_else(|| PathBuf::from("mirroir.lock"), |p| p.join("mirroir.lock"));
+        .map_or_else(|| PathBuf::from("pocket.lock"), |p| p.join("pocket.lock"));
     let regenerated = regenerate_lockfile(&config, &project_root, &home_root)?;
     write_lockfile(&lockfile_path, &regenerated)?;
     info!(

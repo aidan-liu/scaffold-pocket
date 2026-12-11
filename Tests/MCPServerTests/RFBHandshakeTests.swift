@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Covers refusing None and unoffered types, wrong passwords, 3.3 on the token path, chunked input and pipelined bytes.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RFBHandshakeTests: XCTestCase {
 
@@ -135,7 +136,7 @@ final class RFBHandshakeTests: XCTestCase {
     func testVNCPathRefusesTheTokenType() throws {
         var machine = try handshake(.vncPassword(password))
         _ = machine.receive(versionBytes(7))
-        let output = machine.receive([RFBSecurityType.mirroirToken.rawValue])
+        let output = machine.receive([RFBSecurityType.pocketToken.rawValue])
         XCTAssertEqual(output.reply, [0, 0, 0, 1])
         assertFailed(output, machine)
     }
@@ -153,7 +154,7 @@ final class RFBHandshakeTests: XCTestCase {
         XCTAssertEqual(machine.receive(versionBytes(8)).reply, [1, 77])
         XCTAssertEqual(machine.receive([77]).reply, [0, 0, 0, 0])
         XCTAssertEqual(machine.receive([1]).outcome, .established(RFBSessionStart(
-            version: .v3_8, securityType: .mirroirToken, shared: true, leftover: [])))
+            version: .v3_8, securityType: .pocketToken, shared: true, leftover: [])))
     }
 
     func testTokenPathRefusesRFB33() throws {
@@ -197,7 +198,7 @@ final class RFBHandshakeTests: XCTestCase {
         let output = machine.receive(versionBytes(8) + [77, 1] + pipelined)
         XCTAssertEqual(output.reply, [1, 77, 0, 0, 0, 0] + serverInit.serialized())
         XCTAssertEqual(output.outcome, .established(RFBSessionStart(
-            version: .v3_8, securityType: .mirroirToken, shared: true, leftover: pipelined)))
+            version: .v3_8, securityType: .pocketToken, shared: true, leftover: pipelined)))
     }
 
     func testServerInitCanChangeBeforeClientInit() throws {

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,12 +15,12 @@
  * the License.
  */
 // ABOUTME: Tests for CaptureStats and ScreenCapture's accounting of ScreenCaptureKit vs CLI-fallback captures.
-// ABOUTME: Pins the `capture: sck=N fallback=M` summary line `mirroir test` prints for CI to assert on.
+// ABOUTME: Pins the `capture: sck=N fallback=M` summary line `scaffold-pocket test` prints for CI to assert on.
 
 import CoreGraphics
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A provider that always answers with the same reply.
 private struct FixedProvider: WindowImageProviding {
@@ -137,7 +138,7 @@ final class CaptureStatsTests: XCTestCase {
     // MARK: - Why a capture returned nothing
 
     /// check_health reads this to tell "Screen Recording is off" apart from a
-    /// capture that failed with the grant in place (mirroir-mcp#99).
+    /// capture that failed with the grant in place (scaffold-pocket#99).
     func testANoImageReadWithTheTargetBehindRecordsWhyScreenCaptureKitFailed() {
         let stats = CaptureStats()
         let capture = ScreenCapture(

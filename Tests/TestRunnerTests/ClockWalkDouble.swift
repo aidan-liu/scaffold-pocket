@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,12 +15,12 @@
  * the License.
  */
 // ABOUTME: A stub iPhone that walks Home → Clock → World Clock as the stub input drives it.
-// ABOUTME: Lets `mirroir test` per-step screen capture run through the real StepExecutor without a device.
+// ABOUTME: Lets `scaffold-pocket test` per-step screen capture run through the real StepExecutor without a device.
 
 import CoreGraphics
 import Foundation
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Stubs the iPhone for a launch-Clock, tap-World-Clock walk: the screen shown
 /// follows what `StubInput` has been asked to do, so each step the real
@@ -36,7 +37,7 @@ final class ClockWalkDouble: ScreenDescribing, @unchecked Sendable {
         "Edit", "World Clock", "Cupertino", "Today, +0HRS", "Alarms", "Stopwatch", "Timers",
     ]
 
-    /// The YAML skill the walk runs, as mirroir-run renders an `ios` block.
+    /// The YAML skill the walk runs, as pocket-run renders an `ios` block.
     static let skillYAML = """
         version: 1
         name: "world-clock"

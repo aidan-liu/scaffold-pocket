@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,13 +14,13 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests the `mirroir-mcp test` preflight: text recognition warms up before a paused session is freed.
+// ABOUTME: Tests the `scaffold-pocket test` preflight: text recognition warms up before a paused session is freed.
 // ABOUTME: A cold first read would otherwise fall between Resume and the first step's screen read.
 
 import CoreGraphics
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Reads back the self-test probe and notes how many connection checks the
 /// input had seen at that moment, so a test can tell the order of the two.

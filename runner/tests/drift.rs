@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -48,7 +49,7 @@ const EXIT_FAIL: i32 = 1;
 /// files its scrape under that key.
 const JUDGE_STEP_INDEX: &str = "5";
 
-/// Build a passing Playwright report whose `mirroir-captures` attachment
+/// Build a passing Playwright report whose `pocket-captures` attachment
 /// carries `summary` as the judged response.
 fn report_with(summary: &str) -> String {
     passing_report_with_judge(
@@ -105,7 +106,7 @@ fn run_scenario(
     // `byte-stable` onto the stub is declared where a user's machine config
     // lives.
     sandbox.write(
-        ".mirroir/oracles/profiles.yaml",
+        ".pocket/oracles/profiles.yaml",
         &format!(
             concat!(
                 "version: 1\n",
@@ -308,7 +309,7 @@ fn a_run_with_no_global_layer_is_refused_naming_the_searched_paths() -> Result<(
     }
     let home_layer = sandbox
         .path()
-        .join(".mirroir")
+        .join(".pocket")
         .join(common::DRIFT_DEFAULTS_FILE);
     for searched in [&layer, &home_layer] {
         if !output.contains(&searched.display().to_string()) {

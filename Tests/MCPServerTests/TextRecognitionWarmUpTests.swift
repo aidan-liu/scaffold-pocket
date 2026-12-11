@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@ import Foundation
 import HelperLib
 import os
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TextRecognitionWarmUpTests: XCTestCase {
 
@@ -78,7 +79,7 @@ final class TextRecognitionWarmUpTests: XCTestCase {
     func testTheStartupWarmUpIsTrackedUntilItsReadEnds() {
         let warmUp = TextRecognitionWarmUp()
         let gate = DispatchSemaphore(value: 0)
-        let thread = MirroirMCP.warmUpTextRecognition(using: {
+        let thread = ScaffoldPocket.warmUpTextRecognition(using: {
             gate.wait()
             return StubTextRecognizer()
         }, report: { _ in }, tracker: warmUp)

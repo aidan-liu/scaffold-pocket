@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,18 +15,18 @@
  * the License.
  */
 // ABOUTME: JSON-based configuration overrides for timing and numeric constants.
-// ABOUTME: Reads settings.json first, then MIRROIR_* env vars, falling back to TimingConstants.
+// ABOUTME: Reads settings.json first, then SCAFFOLD_POCKET_* env vars, falling back to TimingConstants.
 
 import Foundation
 
 /// Reads timing and numeric constants from a `settings.json` config file, falling back
-/// to `MIRROIR_*` environment variables, then to ``TimingConstants`` defaults.
+/// to `SCAFFOLD_POCKET_*` environment variables, then to ``TimingConstants`` defaults.
 ///
 /// Resolution order for each key (first found wins):
-/// 1. `settings.json` value (project-local `<cwd>/.mirroir-mcp/settings.json`,
-///    then global `~/.mirroir-mcp/settings.json`; or the one file
-///    `MIRROIR_SETTINGS_FILE` names, which replaces both)
-/// 2. `MIRROIR_<SCREAMING_SNAKE_CASE>` environment variable
+/// 1. `settings.json` value (project-local `<cwd>/.scaffold-pocket/settings.json`,
+///    then global `~/.scaffold-pocket/settings.json`; or the one file
+///    `SCAFFOLD_POCKET_SETTINGS_FILE` names, which replaces both)
+/// 2. `SCAFFOLD_POCKET_<SCREAMING_SNAKE_CASE>` environment variable
 /// 3. ``TimingConstants`` default
 ///
 /// Example `settings.json`:
@@ -284,9 +285,9 @@ public enum EnvConfig {
 
     static let env = ProcessInfo.processInfo.environment
 
-    /// Convert camelCase key to MIRROIR_SCREAMING_SNAKE_CASE for env var lookup.
+    /// Convert camelCase key to SCAFFOLD_POCKET_SCREAMING_SNAKE_CASE for env var lookup.
     static func envVarName(_ key: String) -> String {
-        var result = "MIRROIR_"
+        var result = "SCAFFOLD_POCKET_"
         for char in key {
             if char.isUppercase {
                 result += "_"
@@ -296,7 +297,7 @@ public enum EnvConfig {
         return result
     }
 
-    /// Read `key` from `settings`, then from its `MIRROIR_*` variable in `env`, else
+    /// Read `key` from `settings`, then from its `SCAFFOLD_POCKET_*` variable in `env`, else
     /// `fallback`. `settings` and `env` default to the process-wide sources.
     static func readString(_ key: String, envVar: String? = nil,
                             default fallback: String,

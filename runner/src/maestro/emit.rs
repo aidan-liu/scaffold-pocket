@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Writes an imported flow as a mirroir-run scenario YAML, then reads it back through the runner's own loader.
+// ABOUTME: Writes an imported flow as a pocket-run scenario YAML, then reads it back through the runner's own loader.
 // ABOUTME: A scenario that does not parse back into exactly the steps it was built from is refused, never written.
 
 use std::fmt::{self, Write as _};
@@ -26,7 +27,7 @@ use crate::maestro::import::{ImportedFlow, Line};
 use crate::parser::scenario::Scenario;
 use crate::parser::version::{self, ArtifactKind};
 
-/// File suffix of an imported scenario — the one mirroir's own iOS emitter
+/// File suffix of an imported scenario — the one Scaffold Pocket's own iOS emitter
 /// uses, so the compiled screen reference lands beside it as
 /// `<stem>.ios.compiled.json`.
 pub const SCENARIO_SUFFIX: &str = ".ios.yaml";
@@ -49,7 +50,7 @@ pub fn render_scenario(flow: &ImportedFlow) -> Result<String, MaestroError> {
     text(
         &mut out,
         &format!(
-            "# Imported from the Maestro flow {} by `mirroir-run import maestro`; re-importing overwrites this file.",
+            "# Imported from the Maestro flow {} by `pocket-run import maestro`; re-importing overwrites this file.",
             one_line(&flow.source.display().to_string())
         ),
     )?;
@@ -89,7 +90,7 @@ pub fn render_scenario(flow: &ImportedFlow) -> Result<String, MaestroError> {
             Line::Skipped(item) => text(
                 &mut out,
                 &format!(
-                    "  # skipped (no mirroir equivalent): {}",
+                    "  # skipped (no Scaffold Pocket equivalent): {}",
                     one_line(&item.to_string())
                 ),
             )?,

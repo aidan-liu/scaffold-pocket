@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,15 +14,15 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: End-to-end suite for `mirroir-run import maestro`, driven through the built binary on realistic flows.
-// ABOUTME: Every emitted scenario is handed back to `mirroir-run --validate`, so the runner's own parser and plan judge it.
+// ABOUTME: End-to-end suite for `pocket-run import maestro`, driven through the built binary on realistic flows.
+// ABOUTME: Every emitted scenario is handed back to `pocket-run --validate`, so the runner's own parser and plan judge it.
 
 //! `import maestro` suite.
 //!
 //! The fixtures under `tests/fixtures/maestro/` are a login flow, a settings
 //! navigation flow that includes a subflow and uses `scrollUntilVisible`,
 //! `repeat` and a platform-gated `runFlow`, and a flow full of commands
-//! mirroir cannot run.
+//! Scaffold Pocket cannot run.
 
 mod common;
 
@@ -165,7 +166,7 @@ fn unsupported_commands_fail_the_import_with_their_lines_and_write_nothing() -> 
         &[],
     )?;
     let output = run.output();
-    if !run.is_failure() || !output.contains("4 Maestro item(s) have no mirroir equivalent") {
+    if !run.is_failure() || !output.contains("4 Maestro item(s) have no Scaffold Pocket equivalent") {
         return Err(format!("the import did not refuse the flow\n{output}"));
     }
     for item in [
@@ -197,7 +198,7 @@ fn skip_unsupported_warns_and_records_each_skipped_command() -> Result<(), Strin
         return Err(format!("import failed\n{output}"));
     }
     if output
-        .matches("skipped a Maestro command with no mirroir equivalent")
+        .matches("skipped a Maestro command with no Scaffold Pocket equivalent")
         .count()
         != 4
     {
@@ -207,7 +208,7 @@ fn skip_unsupported_warns_and_records_each_skipped_command() -> Result<(), Strin
     let lines = step_lines(&body);
     let skipped = lines
         .iter()
-        .filter(|line| line.starts_with("  # skipped (no mirroir equivalent): "))
+        .filter(|line| line.starts_with("  # skipped (no Scaffold Pocket equivalent): "))
         .count();
     let steps = lines.iter().filter(|line| line.starts_with("  - ")).count();
     if skipped != 4 || steps != 3 {

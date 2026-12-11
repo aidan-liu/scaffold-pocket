@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,11 +14,11 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Pins the bounds on an `ios` block end to end: a hung mirroir-mcp is killed at its budget, never waited on.
-// ABOUTME: An AI-only step inside an ios block is refused by `--validate` and the run alike, before mirroir-mcp is spawned.
+// ABOUTME: Pins the bounds on an `ios` block end to end: a hung scaffold-pocket is killed at its budget, never waited on.
+// ABOUTME: An AI-only step inside an ios block is refused by `--validate` and the run alike, before scaffold-pocket is spawned.
 
-//! iOS-block bounds suite, driven through the built `mirroir-run` binary with
-//! a stub `mirroir-mcp` named by `MIRROIR_MCP_BIN`. Both cases are macOS-only:
+//! iOS-block bounds suite, driven through the built `pocket-run` binary with
+//! a stub `scaffold-pocket` named by `SCAFFOLD_POCKET_BIN`. Both cases are macOS-only:
 //! elsewhere an `ios` block is refused by host before either bound applies.
 
 #![cfg(target_os = "macos")]
@@ -43,8 +44,8 @@ const IOS_SCENARIO: &str = concat!(
     "  - assert_visible: \"Alarmes\"\n",
 );
 
-/// A `mirroir-mcp` that narrates one step and then never returns.
-const HANGING_MIRROIR_MCP: &str = concat!(
+/// A `scaffold-pocket` that narrates one step and then never returns.
+const HANGING_SCAFFOLD_POCKET: &str = concat!(
     "#!/bin/sh\n",
     "PATH=/bin:/usr/bin\n",
     "export PATH\n",
@@ -56,17 +57,17 @@ const HANGING_MIRROIR_MCP: &str = concat!(
 /// wrote, inside a bound derived from the steps — not after the child's
 /// thousand seconds.
 #[test]
-fn a_hung_mirroir_mcp_fails_the_run_at_its_budget() -> Result<(), String> {
+fn a_hung_scaffold_pocket_fails_the_run_at_its_budget() -> Result<(), String> {
     let sandbox = Sandbox::new()?;
     let scenario = sandbox.scenario("clock.yaml", IOS_SCENARIO)?;
-    let stub = sandbox.stub_bin("mirroir-mcp", HANGING_MIRROIR_MCP)?;
+    let stub = sandbox.stub_bin("scaffold-pocket", HANGING_SCAFFOLD_POCKET)?;
 
     let started = Instant::now();
     let run = sandbox.run_with_env(
         &["--run-scenario", &scenario],
         &[
-            ("MIRROIR_MCP_BIN", &stub),
-            ("MIRROIR_IOS_STEP_ALLOWANCE_S", "1"),
+            ("SCAFFOLD_POCKET_BIN", &stub),
+            ("SCAFFOLD_POCKET_IOS_STEP_ALLOWANCE_S", "1"),
         ],
     )?;
     let elapsed = started.elapsed();
@@ -86,11 +87,11 @@ fn a_hung_mirroir_mcp_fails_the_run_at_its_budget() -> Result<(), String> {
     Ok(())
 }
 
-/// `remember:` between two device steps would be skipped by `mirroir-mcp
+/// `remember:` between two device steps would be skipped by `scaffold-pocket
 /// test`. Validate refuses it by name, and the run refuses it before spawning
-/// mirroir-mcp at all — the stub would leave a marker if it ran.
+/// scaffold-pocket at all — the stub would leave a marker if it ran.
 #[test]
-fn a_remember_inside_an_ios_block_is_refused_before_mirroir_mcp_runs() -> Result<(), String> {
+fn a_remember_inside_an_ios_block_is_refused_before_scaffold_pocket_runs() -> Result<(), String> {
     let sandbox = Sandbox::new()?;
     let scenario = sandbox.scenario(
         "note.yaml",
@@ -104,14 +105,14 @@ fn a_remember_inside_an_ios_block_is_refused_before_mirroir_mcp_runs() -> Result
             "  - assert_visible: \"Alarmes\"\n",
         ),
     )?;
-    let marker = sandbox.path().join("mirroir-mcp-ran");
+    let marker = sandbox.path().join("scaffold-pocket-ran");
     let stub = sandbox.stub_bin(
-        "mirroir-mcp",
+        "scaffold-pocket",
         &format!("#!/bin/sh\n: > '{}'\nexit 1\n", marker.display()),
     )?;
 
     for mode in ["--validate", "--run-scenario"] {
-        let run = sandbox.run_with_env(&[mode, &scenario], &[("MIRROIR_MCP_BIN", &stub)])?;
+        let run = sandbox.run_with_env(&[mode, &scenario], &[("SCAFFOLD_POCKET_BIN", &stub)])?;
         let output = run.output();
         if !run.is_failure() || !output.contains("step 2 (`remember`) is an AI-only step") {
             return Err(format!(
@@ -120,7 +121,7 @@ fn a_remember_inside_an_ios_block_is_refused_before_mirroir_mcp_runs() -> Result
         }
     }
     if marker.exists() {
-        return Err("mirroir-mcp ran for a block the plan refuses".to_owned());
+        return Err("scaffold-pocket ran for a block the plan refuses".to_owned());
     }
     Ok(())
 }

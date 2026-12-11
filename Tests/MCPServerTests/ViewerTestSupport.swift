@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -21,7 +22,7 @@ import CoreVideo
 import Foundation
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Waits until `condition` holds, polling; false on timeout.
 func waitUntil(timeout: TimeInterval = 5, _ condition: () -> Bool) -> Bool {
@@ -341,8 +342,8 @@ struct RFBTranscript {
     func handshakeToken() throws -> (width: Int, height: Int, name: String) {
         XCTAssertEqual(try transport.read(12), Array("RFB 003.008\n".utf8))
         transport.deliver(Array("RFB 003.008\n".utf8))
-        XCTAssertEqual(try transport.read(2), [1, RFBSecurityType.mirroirToken.rawValue])
-        transport.deliver([RFBSecurityType.mirroirToken.rawValue])
+        XCTAssertEqual(try transport.read(2), [1, RFBSecurityType.pocketToken.rawValue])
+        transport.deliver([RFBSecurityType.pocketToken.rawValue])
         XCTAssertEqual(try u32(), 0)
         transport.deliver([1])
         return try serverInit()
@@ -378,7 +379,7 @@ struct RFBTranscript {
             switch encoding {
             case RFBEncoding.raw:
                 payload = try transport.read(rect.width * rect.height * 4)
-            case RFBEncoding.desktopName, RFBEncoding.mirroirStatus:
+            case RFBEncoding.desktopName, RFBEncoding.pocketStatus:
                 let length = try u32()
                 payload = try transport.read(length)
             case RFBEncoding.openH264:

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Checks each RFC 6749 error code and status, and that every answer is uncacheable JSON.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthTokenEndpointTests: XCTestCase {
 
@@ -152,7 +153,7 @@ final class OAuthTokenEndpointTests: XCTestCase {
     }
 
     func testAnUnknownRefreshTokenOrAnotherClientsIsInvalidGrant() throws {
-        XCTAssertEqual(try OAuthTestServer.error(refresh("mirroir_rt_unknown")), "invalid_grant")
+        XCTAssertEqual(try OAuthTestServer.error(refresh("pocket_rt_unknown")), "invalid_grant")
         let first = try OAuthTestServer.json(fixture.exchange(try fixture.code()))
         try fixture.context.clients.add(OAuthTestServer.publicClient(id: "other", redirects: [OAuthTestServer.redirectURI]))
         XCTAssertEqual(try OAuthTestServer.error(refresh(try XCTUnwrap(first["refresh_token"] as? String),

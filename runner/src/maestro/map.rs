@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: The Maestro → mirroir mapping table for leaf commands: each yields scenario steps or the reason it cannot.
+// ABOUTME: The Maestro → Scaffold Pocket mapping table for leaf commands: each yields scenario steps or the reason it cannot.
 // ABOUTME: Steps are built as the YAML values the runner's own parser reads, so its defaults stay the single source.
 
 use std::collections::HashMap;
@@ -110,7 +111,7 @@ impl AppNames {
     pub fn display_name(&self, app_id: &str) -> Result<String, String> {
         self.names.get(app_id).cloned().ok_or_else(|| {
             format!(
-                "`{app_id}` is a bundle id; mirroir launches apps by home-screen name through Spotlight — pass `--app {app_id}=<name>`"
+                "`{app_id}` is a bundle id; Scaffold Pocket launches apps by home-screen name through Spotlight — pass `--app {app_id}=<name>`"
             )
         })
     }
@@ -314,17 +315,17 @@ fn tap_on(args: &Value, ctx: LeafContext<'_>) -> Result<Vec<StepValue>, String> 
     reasons.check(fields.refuse_unless(
         "delay",
         &Value::Null,
-        "mirroir spaces repeated taps by its own input timing",
+        "Scaffold Pocket spaces repeated taps by its own input timing",
     ));
     reasons.check(fields.refuse_unless(
         "retryTapIfNoChange",
         &Value::Bool(false),
-        "mirroir taps once and has no view hierarchy to compare",
+        "Scaffold Pocket taps once and has no view hierarchy to compare",
     ));
     reasons.check(fields.refuse_unless(
         "waitToSettleTimeoutMs",
         &Value::Null,
-        "mirroir has no per-step settle bound",
+        "Scaffold Pocket has no per-step settle bound",
     ));
     reasons.leftover(&fields);
     let steps = match (label, times) {

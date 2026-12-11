@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -117,11 +118,11 @@ async fn missing_command_returns_spawn_missing_source() -> TestResult {
 #[tokio::test]
 async fn spawn_writes_command_stdout_to_log() -> TestResult {
     let mut reg = ProcessRegistry::default();
-    reg.spawn(&spawn_args("echo-once", "/bin/sh -c 'echo hello-mirroir'"))
+    reg.spawn(&spawn_args("echo-once", "/bin/sh -c 'echo hello-pocket'"))
         .await?;
     reg.assert_log(&AssertLogArgs {
         id: "echo-once".to_owned(),
-        pattern: "hello-mirroir".to_owned(),
+        pattern: "hello-pocket".to_owned(),
         flags: None,
         timeout_s: Some(2),
     })
@@ -189,13 +190,13 @@ async fn assert_log_after_kill_sees_full_captured_output() -> TestResult {
     let mut reg = ProcessRegistry::default();
     reg.spawn(&spawn_args(
         "fast-echo",
-        "/bin/sh -c 'echo hello-from-mirroir-run'",
+        "/bin/sh -c 'echo hello-from-pocket-run'",
     ))
     .await?;
     reg.kill_process(&kill_args("fast-echo", 2)).await?;
     reg.assert_log(&AssertLogArgs {
         id: "fast-echo".to_owned(),
-        pattern: "hello-from-mirroir-run".to_owned(),
+        pattern: "hello-from-pocket-run".to_owned(),
         flags: None,
         timeout_s: Some(2),
     })

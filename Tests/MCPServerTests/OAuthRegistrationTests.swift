@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthRegistrationTests: XCTestCase {
 
@@ -180,7 +181,7 @@ final class OAuthRegistrationTests: XCTestCase {
         XCTAssertFalse(stored.isPending)
 
         let presentingASecret = fixture.exchange(try fixture.code(["client_id": id]),
-                                                 ["client_id": id, "client_secret": "mirroir_cs_guess"])
+                                                 ["client_id": id, "client_secret": "pocket_cs_guess"])
         XCTAssertEqual(try OAuthTestServer.error(presentingASecret), "invalid_client",
                        "a public client that presents a secret is refused")
     }

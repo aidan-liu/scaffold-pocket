@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,11 +15,11 @@
  * the License.
  */
 // ABOUTME: Tests that an emitted landmark is one item of an OCR line, never a line OCR merged from several.
-// ABOUTME: Covers separators, segments, the Horloge walk, fingerprints, MIRROIR_SKILLS, and the missing-rules refusal.
+// ABOUTME: Covers separators, segments, the Horloge walk, fingerprints, SCAFFOLD_POCKET_SKILLS, and the missing-rules refusal.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class EmittedLandmarkSegmentTests: XCTestCase {
 
@@ -156,12 +157,12 @@ final class EmittedLandmarkSegmentTests: XCTestCase {
 
     // MARK: - Skills checkout
 
-    /// `mirroir-run` starts `mirroir-mcp test` in a scratch workspace and names
-    /// the checkout in `MIRROIR_SKILLS`: every pattern loader reads it first,
+    /// `pocket-run` starts `scaffold-pocket test` in a scratch workspace and names
+    /// the checkout in `SCAFFOLD_POCKET_SKILLS`: every pattern loader reads it first,
     /// so the replay cleans OCR text with the same rules the emit used.
-    func testTheMirroirSkillsCheckoutIsReadFirstByEveryLoader() throws {
+    func testThePocketSkillsCheckoutIsReadFirstByEveryLoader() throws {
         let checkout = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-checkout-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-checkout-\(UUID().uuidString)")
         let elements = checkout.appendingPathComponent("patterns/elements")
         try FileManager.default.createDirectory(at: elements, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: checkout) }
@@ -190,14 +191,14 @@ final class EmittedLandmarkSegmentTests: XCTestCase {
     /// every path searched, and nothing is written.
     func testEmitIsRefusedWithoutTextCleanupRules() throws {
         let scratch = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-cleanup-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-cleanup-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: scratch) }
-        let root = scratch.appendingPathComponent("consumer/.mirroir")
+        let root = scratch.appendingPathComponent("consumer/.pocket")
         let searched = [
             scratch.appendingPathComponent("skills/one/\(ComponentLoader.textCleanupFileName)").path,
             scratch.appendingPathComponent("skills/two/\(ComponentLoader.textCleanupFileName)").path,
         ]
-        let flow = MirroirAppTreeEmitter.Flow(name: "Add Alarm", screens: [
+        let flow = PocketAppTreeEmitter.Flow(name: "Add Alarm", screens: [
             ExploredScreen(index: 0,
                            elements: [TapPoint(text: "Add Alarm", tapX: 200, tapY: 140, confidence: 1)],
                            hints: [], actionType: nil, arrivedVia: nil, screenshotBase64: ""),
@@ -206,10 +207,10 @@ final class EmittedLandmarkSegmentTests: XCTestCase {
                            hints: [], actionType: "tap", arrivedVia: "Add Alarm", screenshotBase64: ""),
         ])
 
-        XCTAssertThrowsError(try MirroirAppTreeEmitter.emit(
+        XCTAssertThrowsError(try PocketAppTreeEmitter.emit(
             appName: "Clock", flows: [flow], root: root, textCleanupCandidates: searched)
         ) { error in
-            XCTAssertEqual(error as? MirroirAppTreeEmitter.EmitError,
+            XCTAssertEqual(error as? PocketAppTreeEmitter.EmitError,
                            .textCleanupMissing(searched: searched))
             let message = (error as? LocalizedError)?.errorDescription ?? ""
             for path in searched {

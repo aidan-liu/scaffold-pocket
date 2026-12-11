@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,8 +14,8 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: YAML parser for the mirroir SkillStep grammar, scenarios, SAMPLE.md, and the .mirroir/ plan.
-// ABOUTME: The step grammar is shared with Swift Sources/mirroir-mcp/SkillParser.swift, which runs ios blocks.
+// ABOUTME: YAML parser for the Scaffold Pocket SkillStep grammar, scenarios, SAMPLE.md, and the .pocket/ plan.
+// ABOUTME: The step grammar is shared with Swift Sources/scaffold-pocket/SkillParser.swift, which runs ios blocks.
 
 pub mod archetype;
 pub mod compiled;
@@ -22,8 +23,8 @@ pub mod drift_thresholds;
 pub mod env;
 pub mod local_overrides;
 pub mod lockfile;
-pub mod mirroir;
-pub mod mirroir_plan;
+pub mod pocket;
+pub mod pocket_plan;
 pub mod pack_index;
 pub mod sample;
 pub mod scenario;

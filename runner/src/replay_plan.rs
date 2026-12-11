@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Builds one scenario's execution plan — runner-side hooks and device blocks, in file order.
-// ABOUTME: Each block runs as one invocation (Playwright for web, mirroir-mcp for ios), so its steps must be adjacent.
+// ABOUTME: Each block runs as one invocation (Playwright for web, scaffold-pocket for ios), so its steps must be adjacent.
 
 use std::ops::Range;
 
@@ -47,7 +48,7 @@ pub enum Segment {
 ///
 /// A `target:` opens a device block, and the block runs as exactly one
 /// invocation: a `web` block compiles to one `npx playwright test`, an `ios`
-/// block is handed to one `mirroir-mcp test`. The block carries the device
+/// block is handed to one `scaffold-pocket test`. The block carries the device
 /// steps of its surface that follow the `target:` and ends at the first
 /// runner-side step; everything outside a block is a hook, dispatched in Rust
 /// in file order. A hook after a block reads the values the block attached.
@@ -56,7 +57,7 @@ pub enum Segment {
 ///
 /// Annotation steps (`remember:`) are transparent: one between two web steps
 /// rides along inside the web block, and one anywhere else is a hook. Inside
-/// an `ios` block it is refused — `mirroir-mcp test` cannot evaluate it.
+/// an `ios` block it is refused — `scaffold-pocket test` cannot evaluate it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScenarioPlan {
     segments: Vec<Segment>,

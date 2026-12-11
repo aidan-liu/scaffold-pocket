@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -28,7 +29,7 @@ use crate::parser::scenario_set::{ScenarioSet, populated_tiers};
 /// A set that names no scenario at all is refused rather than returned as an
 /// empty list. A sample whose scenarios all sit in a tier the set leaves out
 /// replays nothing, and a run that replayed nothing is not a pass — the same
-/// refusal [`crate::mirroir::run_selection::ensure_selection_runs_something`]
+/// refusal [`crate::pocket::run_selection::ensure_selection_runs_something`]
 /// makes one layer up, over the plan's own tiers.
 ///
 /// # Errors
@@ -108,7 +109,7 @@ mod tests {
     }
 
     fn sample_dir() -> &'static Path {
-        Path::new("/repo/.mirroir/samples/demo")
+        Path::new("/repo/.pocket/samples/demo")
     }
 
     #[test]

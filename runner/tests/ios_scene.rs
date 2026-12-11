@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,10 +15,10 @@
  * the License.
  */
 // ABOUTME: Pins a `scene:` step end to end: its verdict sets the exit code (0 pass, 66 inconclusive, 1 otherwise).
-// ABOUTME: A stub mirroir-mcp replays the byte-exact Swift scene reports; the runner never records a reference for them.
+// ABOUTME: A stub scaffold-pocket replays the byte-exact Swift scene reports; the runner never records a reference for them.
 
-//! Scene suite, driven through the built `mirroir-run` binary with a stub
-//! `mirroir-mcp` named by `MIRROIR_MCP_BIN` that hands back a chosen report.
+//! Scene suite, driven through the built `pocket-run` binary with a stub
+//! `scaffold-pocket` named by `SCAFFOLD_POCKET_BIN` that hands back a chosen report.
 //! The reports are the contract fixtures under `src/target/fixtures/`, which
 //! the Swift writer is pinned to. macOS-only: an `ios` block is refused by
 //! host elsewhere.
@@ -33,14 +34,14 @@ use common::{Run, Sandbox, repo_path};
 /// The exit code for a run whose only failures are inconclusive scenes.
 const EXIT_INCONCLUSIVE: i32 = 66;
 
-/// A `mirroir-mcp test` that records its argv and writes
-/// `$MIRROIR_TEST_REPORT` to `--report-json`.
+/// A `scaffold-pocket test` that records its argv and writes
+/// `$SCAFFOLD_POCKET_TEST_REPORT` to `--report-json`.
 const STUB: &str = concat!(
     "#!/bin/sh\n",
     "PATH=/bin:/usr/bin\n",
     "export PATH\n",
-    "echo \"$@\" > \"$MIRROIR_TEST_ARGS\"\n",
-    "cat \"$MIRROIR_TEST_REPORT\" > \"$3\"\n",
+    "echo \"$@\" > \"$SCAFFOLD_POCKET_TEST_ARGS\"\n",
+    "cat \"$SCAFFOLD_POCKET_TEST_REPORT\" > \"$3\"\n",
 );
 
 /// `target`, `launch`, then the scene at block step 2 — the block shape the
@@ -68,16 +69,16 @@ fn fixture(name: &str) -> String {
 fn run(skill: &str, report: &str) -> Result<(Sandbox, Run, String), String> {
     let sandbox = Sandbox::new()?;
     let scenario = sandbox.write("scenarios/scene.ios.yaml", &scenario(skill))?;
-    let stub = sandbox.stub_bin("mirroir-mcp", STUB)?;
-    let args_path = sandbox.path().join("mirroir-mcp.args");
+    let stub = sandbox.stub_bin("scaffold-pocket", STUB)?;
+    let args_path = sandbox.path().join("scaffold-pocket.args");
     let args_text = args_path.display().to_string();
     let report = fixture(report);
     let run = sandbox.run_with_env(
         &["--run-scenario", &scenario],
         &[
-            ("MIRROIR_MCP_BIN", &stub),
-            ("MIRROIR_TEST_REPORT", &report),
-            ("MIRROIR_TEST_ARGS", &args_text),
+            ("SCAFFOLD_POCKET_BIN", &stub),
+            ("SCAFFOLD_POCKET_TEST_REPORT", &report),
+            ("SCAFFOLD_POCKET_TEST_ARGS", &args_text),
         ],
     )?;
     let args = fs::read_to_string(&args_path).unwrap_or_default();
@@ -95,11 +96,11 @@ fn expect(run: &Run, code: i32, fragment: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// A passing scene passes the run. A scene is never compiled, so mirroir-mcp
+/// A passing scene passes the run. A scene is never compiled, so scaffold-pocket
 /// is not asked to record a reference and none appears next to the scenario.
 #[test]
 fn a_passing_scene_passes_without_recording_a_reference() -> Result<(), String> {
-    let (sandbox, run, args) = run("scene-frames-reach", "mirroir-mcp-report-scene-pass.json")?;
+    let (sandbox, run, args) = run("scene-frames-reach", "scaffold-pocket-report-scene-pass.json")?;
     expect(&run, 0, "")?;
     if !args.starts_with("test --report-json ") || args.contains("--compiled-out") {
         return Err(format!("a scene block was asked to record: {args}"));
@@ -119,7 +120,7 @@ fn a_passing_scene_passes_without_recording_a_reference() -> Result<(), String> 
 fn an_inconclusive_scene_exits_66() -> Result<(), String> {
     let (_sandbox, run, _) = run(
         "scene-frames-impossible",
-        "mirroir-mcp-report-scene-inconclusive.json",
+        "scaffold-pocket-report-scene-inconclusive.json",
     )?;
     expect(&run, EXIT_INCONCLUSIVE, "is inconclusive: max_frames")
 }
@@ -128,7 +129,7 @@ fn an_inconclusive_scene_exits_66() -> Result<(), String> {
 /// the scene: the run fails rather than passing on the other steps.
 #[test]
 fn a_passing_report_with_no_scene_entry_is_not_a_pass() -> Result<(), String> {
-    let (_sandbox, run, _) = run("scene-frames-reach", "mirroir-mcp-report.json")?;
+    let (_sandbox, run, _) = run("scene-frames-reach", "scaffold-pocket-report.json")?;
     expect(&run, 1, "reported no verdict for it")
 }
 
@@ -138,7 +139,7 @@ fn a_passing_report_with_no_scene_entry_is_not_a_pass() -> Result<(), String> {
 fn a_step_failing_before_the_scene_keeps_its_own_error() -> Result<(), String> {
     let (_sandbox, run, _) = run(
         "scene-frames-reach",
-        "mirroir-mcp-report-not-evaluated.json",
+        "scaffold-pocket-report-not-evaluated.json",
     )?;
     expect(&run, 1, "not evaluated: verify needs an AI client")?;
     if run.output().contains("reported no verdict") {

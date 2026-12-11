@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TapOccurrenceTests: XCTestCase {
 
@@ -41,8 +42,8 @@ final class TapOccurrenceTests: XCTestCase {
         let policy = PermissionPolicy(skipPermissions: true, config: nil)
         let server = MCPServer(policy: policy, transport: .stdio)
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: describer)
-        MirroirMCP.registerRunStepsTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerRunStepsTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
         return server
     }
 
@@ -133,7 +134,7 @@ final class TapOccurrenceTests: XCTestCase {
                                       config: PermissionConfig(allow: ["tap"], blockedApps: ["Réglages"]))
         let server = MCPServer(policy: policy, transport: .stdio)
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: describer)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("tap"),

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests the writers of a SKILL.md's `## Replay` block: `mirroir migrate` and generate_skill.
+// ABOUTME: Tests the writers of a SKILL.md's `## Replay` block: `scaffold-pocket migrate` and generate_skill.
 // ABOUTME: Each written block must read back as the steps it was written from.
 
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// The steps of `content`'s `## Replay` block; nil when it is absent or malformed.
 private func blockSteps(_ content: String) -> [SkillStep]? {

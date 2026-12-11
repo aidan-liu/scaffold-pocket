@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -23,7 +24,7 @@ import CoreGraphics
 // MARK: - Find iPhone Mirroring Window
 
 func findMirroringWindow() -> (position: CGPoint, size: CGSize)? {
-    let bundleID = ProcessInfo.processInfo.environment["IPHONE_MIRROIR_BUNDLE_ID"]
+    let bundleID = ProcessInfo.processInfo.environment["IPHONE_SCAFFOLD_POCKET_BUNDLE_ID"]
         ?? "com.apple.ScreenContinuity"
 
     guard let app = NSWorkspace.shared.runningApplications.first(where: {
@@ -196,7 +197,7 @@ guard let window = findMirroringWindow() else {
 }
 
 // Activate iPhone Mirroring so it's frontmost
-let bundleID = ProcessInfo.processInfo.environment["IPHONE_MIRROIR_BUNDLE_ID"]
+let bundleID = ProcessInfo.processInfo.environment["IPHONE_SCAFFOLD_POCKET_BUNDLE_ID"]
     ?? "com.apple.ScreenContinuity"
 if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == bundleID }) {
     app.activate()

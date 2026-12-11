@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,14 +14,14 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Compilation targets — Playwright for a web block, the mirroir-mcp skill dialect for an iOS block.
+// ABOUTME: Compilation targets — Playwright for a web block, the scaffold-pocket skill dialect for an iOS block.
 // ABOUTME: Both engines report in the Playwright JSON-reporter shape, ingested by `report`.
 
 pub mod captures;
 pub mod emit;
 pub mod error;
 pub mod invoke;
-pub mod mirroir_block;
+pub mod pocket_block;
 pub mod playwright;
 pub mod playwright_config;
 pub mod playwright_emit;

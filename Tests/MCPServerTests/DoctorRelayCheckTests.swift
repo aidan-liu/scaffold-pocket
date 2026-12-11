@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Real files in a temporary directory and a software key; no relay is dialled.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DoctorRelayCheckTests: XCTestCase {
 
@@ -177,7 +178,7 @@ final class DoctorRelayCheckTests: XCTestCase {
         let config = try InstallAgentCommand.parseArguments(
             ["--public-url", "https://abc123.relay.example", "--relay", "--relay-ca-file", "/ca/root.pem"])
         XCTAssertEqual(config.relay, RelayServe.Options(caFile: "/ca/root.pem"))
-        let job = InstallAgentCommand.plist(executable: "/x/mirroir-mcp", port: 8765, logPath: "/x/log",
+        let job = InstallAgentCommand.plist(executable: "/x/scaffold-pocket", port: 8765, logPath: "/x/log",
                                             publicMode: config.publicMode, relay: config.relay)
         try PropertyListSerialization.data(fromPropertyList: job, format: .xml, options: 0)
             .write(to: URL(fileURLWithPath: plist))

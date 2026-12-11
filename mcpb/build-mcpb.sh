@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# ABOUTME: Packs a release mirroir-mcp binary into an MCP Bundle (.mcpb) for one-click install in MCPB hosts.
+# ABOUTME: Packs a release scaffold-pocket binary into an MCP Bundle (.mcpb) for one-click install in MCPB hosts.
 # ABOUTME: `--check` validates mcpb/manifest.json, its version and paths, without packing (the icon is checked at pack time).
 #
 # Usage:
-#   mcpb/build-mcpb.sh <path-to-mirroir-mcp-binary> <output.mcpb>
+#   mcpb/build-mcpb.sh <path-to-scaffold-pocket-binary> <output.mcpb>
 #   mcpb/build-mcpb.sh --check
 #
 # The bundle is a `binary` MCPB: the native server sits inside an app bundle,
-# server/mirroir-mcp.app, so the host starts it with no Node runtime and no
+# server/scaffold-pocket.app, so the host starts it with no Node runtime and no
 # network fetch. The binary is the same one release.yml tars for npm and
-# Homebrew; it builds its own .app and icon (`mirroir-mcp bundle-app`), so
-# macOS Privacy & Security lists the server as "mirroir-mcp" with the robot
-# icon instead of a bare exec, and the manifest's icon is the same robot.
+# Homebrew; it builds its own .app and icon (`scaffold-pocket bundle-app`), so
+# macOS Privacy & Security lists the server as "scaffold-pocket" with Scaffold's
+# icon instead of a bare exec, and the manifest's icon is the same mark.
 
 set -euo pipefail
 
@@ -20,14 +20,14 @@ MCPB_CLI_VERSION="2.1.2"
 # The release binary is Apple Silicon only (embacle-ffi ships arm64 alone);
 # MCPB cannot declare a CPU architecture, so the packer enforces it.
 REQUIRED_ARCH="arm64"
-BUNDLE_APP_PATH="server/mirroir-mcp.app"
-BUNDLE_EXECUTABLE_PATH="$BUNDLE_APP_PATH/Contents/MacOS/mirroir-mcp"
+BUNDLE_APP_PATH="server/scaffold-pocket.app"
+BUNDLE_EXECUTABLE_PATH="$BUNDLE_APP_PATH/Contents/MacOS/scaffold-pocket"
 BUNDLE_ICON_PATH="icon.png"
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 manifest="$script_dir/manifest.json"
-server_json="$repo_root/server.json"
+version_swift="$repo_root/Sources/scaffold-pocket/Version.swift"
 
 mcpb_cli() {
     npx --yes "@anthropic-ai/mcpb@${MCPB_CLI_VERSION}" "$@"
@@ -43,9 +43,9 @@ json_field() {
 check_manifest() {
     local manifest_version server_version
     manifest_version="$(json_field "$manifest" version)"
-    server_version="$(json_field "$server_json" version)"
+    server_version="$(sed -n 's/.*static let current = "\([^"]*\)".*/\1/p' "$version_swift")"
     if [ "$manifest_version" != "$server_version" ]; then
-        echo "ERROR: mcpb/manifest.json version $manifest_version != server.json version $server_version" >&2
+        echo "ERROR: mcpb/manifest.json version $manifest_version != Version.swift $server_version" >&2
         exit 1
     fi
     # The manifest must start the executable and name the icon this script packs.
@@ -75,7 +75,7 @@ if [ "${1:-}" = "--check" ]; then
 fi
 
 if [ "$#" -ne 2 ]; then
-    echo "usage: $0 <path-to-mirroir-mcp-binary> <output.mcpb> | --check" >&2
+    echo "usage: $0 <path-to-scaffold-pocket-binary> <output.mcpb> | --check" >&2
     exit 64
 fi
 

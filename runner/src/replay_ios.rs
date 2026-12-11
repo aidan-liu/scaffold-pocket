@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -23,7 +24,7 @@ use std::path::{self, Path, PathBuf};
 use tracing::info;
 
 use crate::compile::captures::RunCaptures;
-use crate::compile::mirroir_block::ios_block_yaml;
+use crate::compile::pocket_block::ios_block_yaml;
 use crate::error::{Result, RunnerError};
 use crate::oracle::baseline::BaselineMode;
 use crate::oracle::drift_session::DriftSession;
@@ -33,11 +34,11 @@ use crate::parser::compiled::{CompiledSkill, compiled_path, load_compiled, sha25
 use crate::parser::scenario::Scenario;
 use crate::parser::step::SkillStep;
 use crate::replay_scene::verify_scenes;
-use crate::target::ios::{CompiledRecording, MirroirMcpRunner};
+use crate::target::ios::{CompiledRecording, ScaffoldPocketRunner};
 
-/// File `mirroir-mcp test --compiled-out` writes inside the block workspace.
+/// File `scaffold-pocket test --compiled-out` writes inside the block workspace.
 ///
-/// Deliberately not `ios-block.compiled.json`: mirroir-mcp replays a compiled
+/// Deliberately not `ios-block.compiled.json`: scaffold-pocket replays a compiled
 /// file that sits next to the skill it runs, and the block must run live.
 const STAGED_REFERENCE: &str = "screen-reference.compiled.json";
 
@@ -54,7 +55,7 @@ pub struct IosBlock<'a> {
     pub scenario_path: &'a Path,
     /// Compare against the reference, or re-record it.
     pub mode: BaselineMode,
-    /// The invocation's mirroir-skills checkout, handed to `mirroir-mcp test`.
+    /// The invocation's mirroir-skills checkout, handed to `scaffold-pocket test`.
     pub skills: Option<&'a Path>,
 }
 
@@ -80,12 +81,12 @@ enum ScreenReference {
     Untracked,
 }
 
-/// Write the block in mirroir-mcp's dialect, run it once with `mirroir-mcp
+/// Write the block in scaffold-pocket's dialect, run it once with `scaffold-pocket
 /// test`, and return what it attached — its final screen among it.
 ///
 /// In compare mode, when `<scenario>.compiled.json` exists, every screen the
 /// block left is compared against it and what moved lands in `drift`. In
-/// accept mode, or when no reference exists yet, mirroir-mcp is told to record
+/// accept mode, or when no reference exists yet, scaffold-pocket is told to record
 /// one; it comes back as a [`PendingReference`] for [`promote_reference`].
 /// A block that runs a `scene:` does neither: a scene is never compiled.
 ///
@@ -94,7 +95,7 @@ enum ScreenReference {
 ///
 /// # Errors
 ///
-/// * Anything [`MirroirMcpRunner::run`] returns, unless a scene's own verdict
+/// * Anything [`ScaffoldPocketRunner::run`] returns, unless a scene's own verdict
 ///   explains the failure.
 /// * Any [`crate::scene_error::SceneError`] [`verify_scenes`] returns.
 /// * [`RunnerError::CompiledParse`] (or a version-gate error) for an existing
@@ -126,14 +127,14 @@ pub async fn run_ios_block(
         run.block.clone(),
         scenario_dir,
     )?;
-    let runner = MirroirMcpRunner::from_env()?
+    let runner = ScaffoldPocketRunner::from_env()?
         .with_recording(recording)
         .with_skills(run.skills)?;
     info!(
         ios_steps = run.block.len(),
         workspace = %run.dir.display(),
         records_reference = matches!(reference, ScreenReference::Record(_)),
-        "dispatching the scenario's ios block to mirroir-mcp"
+        "dispatching the scenario's ios block to scaffold-pocket"
     );
     let ran = runner
         .run(&yaml, &run.scenario.steps[run.block.clone()], run.dir)
@@ -146,7 +147,7 @@ pub async fn run_ios_block(
         cross_surface_captures = outcome.captures.cross_surface.len(),
         screens = outcome.captures.screens.len(),
         workspace = %run.dir.display(),
-        "mirroir-mcp invocation completed"
+        "scaffold-pocket invocation completed"
     );
     match reference {
         ScreenReference::Compare {
@@ -232,7 +233,7 @@ fn discard_stale(staged: &Path) -> Result<()> {
     })
 }
 
-/// `mirroir-mcp test` runs with the block workspace as its working directory,
+/// `scaffold-pocket test` runs with the block workspace as its working directory,
 /// so the paths it is handed are anchored first.
 fn absolute(path: &Path) -> Result<PathBuf> {
     path::absolute(path).map_err(|source| RunnerError::Io {

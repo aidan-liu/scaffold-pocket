@@ -4,7 +4,7 @@ JIT compilation for UI automation. A compiled skill captures coordinates, timing
 
 ## The Problem
 
-Each OCR-dependent step pays for a screen capture plus Vision OCR. Through the MCP server that is about 200ms per screen read. Under `mirroir test` on 2026-10-27, a live screen read on a real device took about 10.8s: ScreenCaptureKit released its completion handler unanswered, and the capture waited out a 10s timeout before falling back to the `screencapture` CLI. A dropped handler now falls back at once, and every run ends with a `capture: sck=N fallback=M` line, so a degraded capture path shows in the output rather than only as slow steps. A 10-step skill touching `tap`, `wait_for`, `scroll_to`, and `assert_visible` makes 10+ screen reads, on top of actual UI interaction time.
+Each OCR-dependent step pays for a screen capture plus Vision OCR. Through the MCP server that is about 200ms per screen read. Under `scaffold-pocket test` on 2026-10-27, a live screen read on a real device took about 10.8s: ScreenCaptureKit released its completion handler unanswered, and the capture waited out a 10s timeout before falling back to the `screencapture` CLI. A dropped handler now falls back at once, and every run ends with a `capture: sck=N fallback=M` line, so a degraded capture path shows in the output rather than only as slow steps. A 10-step skill touching `tap`, `wait_for`, `scroll_to`, and `assert_visible` makes 10+ screen reads, on top of actual UI interaction time.
 
 For regression suites running dozens of skills, OCR dominates the total runtime. Worse, OCR introduces non-determinism: text recognition confidence varies between runs, and fuzzy matching can find the wrong element if the screen layout shifts slightly.
 
@@ -23,10 +23,10 @@ Compiled:   apps/settings/check-about.compiled.json
 
 Two different artifacts share the `.compiled.json` suffix, and they never stand in for each other:
 
-- **The skill's compiled file** — `check-about.compiled.json` next to a skill, written by `save_compiled` or `mirroir compile`. It is a speed cache for standalone `mirroir test`: recorded coordinates, timing and scroll counts, so a replay skips the element search. This page is about that file.
-- **The runner's drift baseline** — `<scenario>.compiled.json` next to an `.ios.yaml` in a consumer repo's `.mirroir/`. `mirroir-run` records it itself on the first passing run of an `ios` block, and compares the screens of later runs against it (screen drift). The runner never replays from it: every `ios` block runs live through `mirroir-mcp test`.
+- **The skill's compiled file** — `check-about.compiled.json` next to a skill, written by `save_compiled` or `scaffold-pocket compile`. It is a speed cache for standalone `scaffold-pocket test`: recorded coordinates, timing and scroll counts, so a replay skips the element search. This page is about that file.
+- **The runner's drift baseline** — `<scenario>.compiled.json` next to an `.ios.yaml` in a consumer repo's `.pocket/`. `pocket-run` records it itself on the first passing run of an `ios` block, and compares the screens of later runs against it (screen drift). The runner never replays from it: every `ios` block runs live through `scaffold-pocket test`.
 
-So `save_compiled` with `emit: true` writes the skill's `.compiled.json` next to the skill and a scenario into `.mirroir/`, but never a `.compiled.json` into `.mirroir/`: that file belongs to the runner.
+So `save_compiled` with `emit: true` writes the skill's `.compiled.json` next to the skill and a scenario into `.pocket/`, but never a `.compiled.json` into `.pocket/`: that file belongs to the runner.
 
 ## How It Works
 
@@ -37,7 +37,7 @@ There are two ways to compile a skill: AI-driven compilation (recommended) and C
 When an AI agent executes a skill via MCP tools, it already has all the data needed for compilation — tap coordinates from `describe_screen`, timing from step execution, scroll counts from `scroll_to`. Two MCP tools let the AI report this data back to the server:
 
 1. **`record_step`** — called after each step with the step index, type, label, and observed data (coordinates, timing, scroll counts). Each call reads the settled screen the step left, which the next step starts from. For a tap with coordinates and no label, that screen is the tap's destination and is stored as the hint's `arrivalFingerprint`; the step is refused when that screen cannot be read, shows fewer than `compiledTapArrivalMinTexts` labels, still matches the screen before the tap (the one read after the previous step, or by `get_skill` for step 0) because the tap changed nothing, or a later step is already recorded (the screen on display is then not the tap's destination)
-2. **`save_compiled`** — called after all steps complete, writes the `.compiled.json` file. With `emit: true` it also writes the same walk into a consumer repo as a runnable iOS scenario (see [Emitting the walk into `.mirroir/`](#emitting-the-walk-into-mirroir))
+2. **`save_compiled`** — called after all steps complete, writes the `.compiled.json` file. With `emit: true` it also writes the same walk into a consumer repo as a runnable iOS scenario (see [Emitting the walk into `.pocket/`](#emitting-the-walk-into-pocket))
 
 The first AI execution IS the compilation. No separate learning run needed.
 
@@ -50,14 +50,14 @@ The first AI execution IS the compilation. No separate learning run needed.
    - **wait_for** steps: just index, type, and label (they replay live, polling for the element)
    - **scroll_to** steps: includes `scroll_count` and `scroll_direction`
    - **launch**, **type**, **press_key**, **target**, **long_press**, **drag**, etc.: just index, type, and label
-   - every step's `label` is its value as the skill writes it (`l+command`, `"Photo" duration: 1500`, `{ kind: ios, app: "Notes" }`): a SKILL.md replays from these. `record_step` records every step, and notes when `mirroir test` cannot replay one (a tool with no skill step type, such as `press_back`); that skill is then refused by `mirroir test` with the reason
+   - every step's `label` is its value as the skill writes it (`l+command`, `"Photo" duration: 1500`, `{ kind: ios, app: "Notes" }`): a SKILL.md replays from these. `record_step` records every step, and notes when `scaffold-pocket test` cannot replay one (a tool with no skill step type, such as `press_back`); that skill is then refused by `scaffold-pocket test` with the reason
 3. After all steps succeed, AI calls `save_compiled("check-about")`. It refuses a gap in the recorded step indices, and for a SKILL.md a step that could not replay as recorded (a missing value, a drag without both ends, a measure without an action or `until:`), keeping the session so the AI can record those steps again
 4. Server builds `CompiledSkill` with the start-screen fingerprint `get_skill` read, writes `.compiled.json` next to the source file (a skill saved without that `get_skill` call gets no fingerprint, never the screen the run ended on)
 5. Next `get_skill("check-about")` returns `[Compiled: fresh]` — AI skips compilation
 
-#### Emitting the walk into `.mirroir/`
+#### Emitting the walk into `.pocket/`
 
-`save_compiled(skill_name, emit: true, output_dir: <repo root>)` also renders the compiled walk as `<output_dir>/.mirroir/apps/<app>/scenarios/<skill>.ios.yaml`, declared in `SAMPLE.md` and the `mirroir.yaml` plan — the same tree `generate_skill … emit=true` and `mirroir record` write, through the same formatter and refusals. Without `output_dir` the nearest `.mirroir/` above the server's working directory is used; `~/.mirroir` is refused.
+`save_compiled(skill_name, emit: true, output_dir: <repo root>)` also renders the compiled walk as `<output_dir>/.pocket/apps/<app>/scenarios/<skill>.ios.yaml`, declared in `SAMPLE.md` and the `pocket.yaml` plan — the same tree `generate_skill … emit=true` and `scaffold-pocket record` write, through the same formatter and refusals. Without `output_dir` the nearest `.pocket/` above the server's working directory is used; `~/.pocket` is refused.
 
 - The skill must open with `launch:` (after any `target:` / `reset_app:`). Those opening steps name the app; the scenario writes its own `target: { kind: ios }`, `reset_app` and `launch` for it. An opening step that drives another app is refused.
 - The walk starts on the screen `record_step` read after the opening, and each later step reaches the screen `record_step` read after it. Those reads give each tap its on-screen label casing and the `wait_for:` on the screen it reaches. A step whose screen was not read is refused by index.
@@ -77,14 +77,14 @@ The server derives `compiledAction` from the reported data:
 ### CLI Compilation (Alternative)
 
 ```bash
-mirroir compile apps/settings/check-about
+scaffold-pocket compile apps/settings/check-about
 ```
 
 The CLI compiler:
 1. Resolves and parses the skill (YAML or SKILL.md)
 2. Wraps the OCR subsystem in a `RecordingDescriber` that caches every result
 3. Fingerprints the screen before the first step runs: the screen the skill starts from
-4. Executes each step against the real device, exactly like `mirroir test`
+4. Executes each step against the real device, exactly like `scaffold-pocket test`
 5. After each step, reads the cached OCR data to build `StepHints`:
    - **tap** → captures exact (x, y) coordinates and match strategy; a tap with no cached match is marked `passthrough`
    - **long_press** → marked as `passthrough` (a compiled tap would replay it as a short tap)
@@ -100,7 +100,7 @@ The CLI compiler:
 ### Replay
 
 ```bash
-mirroir test apps/settings/check-about
+scaffold-pocket test apps/settings/check-about
 ```
 
 The test runner auto-detects `check-about.compiled.json` and uses it:
@@ -119,7 +119,7 @@ The assertion sleep buffer defaults to 200ms but is configurable via `compiledSl
 To force full OCR and ignore compiled files:
 
 ```bash
-mirroir test --no-compiled apps/settings/check-about
+scaffold-pocket test --no-compiled apps/settings/check-about
 ```
 
 ## File Format
@@ -183,9 +183,9 @@ mirroir test --no-compiled apps/settings/check-about
 }
 ```
 
-The optional `screenFingerprint` field (a SHA-256 hash of sorted structural texts plus an icon count) is the screen the skill starts from, read before its first step. Both producers record that same moment: `mirroir compile` and `get_skill` → `save_compiled`. `mirroir test` never compares or rewrites it; it is the baseline a caller compares the screen a run starts on against.
+The optional `screenFingerprint` field (a SHA-256 hash of sorted structural texts plus an icon count) is the screen the skill starts from, read before its first step. Both producers record that same moment: `scaffold-pocket compile` and `get_skill` → `save_compiled`. `scaffold-pocket test` never compares or rewrites it; it is the baseline a caller compares the screen a run starts on against.
 
-A step's `label` is its replay value: the step's value written the way the skill parser reads it back (`General`, `l+command`, `"About" timeout: 30`, `{ from: "A", to: "B" }`), keeping any `${VAR}` placeholder. A SKILL.md's steps are rebuilt from `type` and `label` when `mirroir test` replays it.
+A step's `label` is its replay value: the step's value written the way the skill parser reads it back (`General`, `l+command`, `"About" timeout: 30`, `{ from: "A", to: "B" }`), keeping any `${VAR}` placeholder. A SKILL.md's steps are rebuilt from `type` and `label` when `scaffold-pocket test` replays it.
 
 ## Staleness Detection
 
@@ -197,17 +197,17 @@ The compiled file is invalidated when any of these change:
 | Window dimensions changed | `stale` | Device mismatch → warning, falls back to full OCR |
 | Format version bumped | `stale` | Version mismatch → warning, falls back to full OCR |
 
-Staleness checks return one of two `StalenessResult` values: `fresh` or `stale`. The screen content is not a staleness signal: `mirroir test` reads compiled files and never rewrites one, so a run cannot quietly re-bless a changed screen. It writes a compiled file only to the path `--compiled-out` names — the reference `mirroir-run` records for an iOS scenario's drift check on its first green run or in accept mode.
+Staleness checks return one of two `StalenessResult` values: `fresh` or `stale`. The screen content is not a staleness signal: `scaffold-pocket test` reads compiled files and never rewrites one, so a run cannot quietly re-bless a changed screen. It writes a compiled file only to the path `--compiled-out` names — the reference `pocket-run` records for an iOS scenario's drift check on its first green run or in accept mode.
 
 When a compiled file is stale, the test runner prints a warning and runs the skill with full OCR. Recompile to update — either by running the skill again via AI (which records the steps again when it sees `[Compiled: stale]`) or via the CLI:
 
 ```bash
-mirroir compile apps/settings/check-about
+scaffold-pocket compile apps/settings/check-about
 ```
 
 A SKILL.md replays its compiled file's steps while that file is fresh, and its `## Replay` block's steps otherwise:
 
-- edited since it was compiled, or compiled by an older format version, it runs the steps of its `## Replay` block live, and `mirroir compile <name>` recompiles it from them; with no block it is **refused**: run it again through an MCP client;
+- edited since it was compiled, or compiled by an older format version, it runs the steps of its `## Replay` block live, and `scaffold-pocket compile <name>` recompiles it from them; with no block it is **refused**: run it again through an MCP client;
 - a window-size change still falls back to full OCR, replaying the recorded steps live.
 
 ## Where Compiled Files Live
@@ -232,7 +232,7 @@ Compiled files are device-specific (coordinates depend on window dimensions). If
 
 ## What Cannot Be Compiled
 
-AI-only steps (`remember`, `verify`, `summarize`, and a `condition` or `repeat` written as free text or as a block) need an AI to interpret them and cannot be compiled. They are recorded with `hints: null`. `mirroir test` has no AI client, so it reports each one as `NOT EVALUATED` (`not evaluated: <step> needs an AI client`) and the skill fails, live or compiled; the steps after it still run.
+AI-only steps (`remember`, `verify`, `summarize`, and a `condition` or `repeat` written as free text or as a block) need an AI to interpret them and cannot be compiled. They are recorded with `hints: null`. `scaffold-pocket test` has no AI client, so it reports each one as `NOT EVALUATED` (`not evaluated: <step> needs an AI client`) and the skill fails, live or compiled; the steps after it still run.
 
 ## Architecture
 
@@ -248,15 +248,15 @@ Server accumulates CompiledStep[] in CompilationSession (thread-safe)
 After all steps → AI calls save_compiled(skill_name)
   ↓
 Server builds CompiledSkill, writes .compiled.json next to source
-  ↓  (emit: true) CompiledWalkBuilder → MirroirAppTreeEmitter → .mirroir/apps/<app>/
-mirroir test can now replay without AI, verifying each step
+  ↓  (emit: true) CompiledWalkBuilder → PocketAppTreeEmitter → .pocket/apps/<app>/
+scaffold-pocket test can now replay without AI, verifying each step
 ```
 
-### CLI Compilation (via mirroir compile)
+### CLI Compilation (via scaffold-pocket compile)
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  mirroir compile                                │
+│  scaffold-pocket compile                                │
 │                                                 │
 │  SkillFileLoader ─→ StepExecutor ─→ BuildHints│
 │                       ↑                    ↓    │
@@ -269,7 +269,7 @@ mirroir test can now replay without AI, verifying each step
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  mirroir test (with compiled)                   │
+│  scaffold-pocket test (with compiled)                   │
 │                                                 │
 │  CompiledStepExecutor                           │
 │    tap        → OCR check, then input.tap(x, y) │
@@ -285,15 +285,15 @@ mirroir test can now replay without AI, verifying each step
 
 | File | Purpose |
 |------|---------|
-| `Sources/mirroir-mcp/CompilationTools.swift` | MCP tools `record_step` + `save_compiled` (schemas; `record_step` hint derivation) |
-| `Sources/mirroir-mcp/SaveCompiledHandler.swift` | `save_compiled` logic: writes the `.compiled.json`, and with `emit: true` the `.mirroir/` scenario |
-| `Sources/mirroir-mcp/CompiledWalkBuilder.swift` | Turns the recorded steps and the screen read after each into the walk the `.mirroir/` emitter renders |
-| `Sources/mirroir-mcp/CompilationSession.swift` | `CompilationSession`: recorded steps and the start-screen fingerprint `get_skill` reads |
-| `Sources/mirroir-mcp/CompiledSkill.swift` | Data model: `CompiledSkill`, `CompiledStep`, `StepHints`, file I/O, SHA-256 |
-| `Sources/mirroir-mcp/RecordingDescriber.swift` | Decorator that caches OCR results during CLI compilation |
-| `Sources/mirroir-mcp/CompileCommand.swift` | CLI `compile` subcommand orchestration |
-| `Sources/mirroir-mcp/SkillFileLoader.swift` | Loads a skill for `test`/`compile`: a SKILL.md from its fresh `.compiled.json`, else its `## Replay` block (`SkillMdReplay`); a `.yaml` file from its steps |
-| `Sources/mirroir-mcp/CompiledStepExecutor.swift` | Replays compiled steps from their hints, verifying each on the live screen |
+| `Sources/scaffold-pocket/CompilationTools.swift` | MCP tools `record_step` + `save_compiled` (schemas; `record_step` hint derivation) |
+| `Sources/scaffold-pocket/SaveCompiledHandler.swift` | `save_compiled` logic: writes the `.compiled.json`, and with `emit: true` the `.pocket/` scenario |
+| `Sources/scaffold-pocket/CompiledWalkBuilder.swift` | Turns the recorded steps and the screen read after each into the walk the `.pocket/` emitter renders |
+| `Sources/scaffold-pocket/CompilationSession.swift` | `CompilationSession`: recorded steps and the start-screen fingerprint `get_skill` reads |
+| `Sources/scaffold-pocket/CompiledSkill.swift` | Data model: `CompiledSkill`, `CompiledStep`, `StepHints`, file I/O, SHA-256 |
+| `Sources/scaffold-pocket/RecordingDescriber.swift` | Decorator that caches OCR results during CLI compilation |
+| `Sources/scaffold-pocket/CompileCommand.swift` | CLI `compile` subcommand orchestration |
+| `Sources/scaffold-pocket/SkillFileLoader.swift` | Loads a skill for `test`/`compile`: a SKILL.md from its fresh `.compiled.json`, else its `## Replay` block (`SkillMdReplay`); a `.yaml` file from its steps |
+| `Sources/scaffold-pocket/CompiledStepExecutor.swift` | Replays compiled steps from their hints, verifying each on the live screen |
 | `Tests/MCPServerTests/CompilationToolsTests.swift` | AI-driven compilation session, hint derivation, I/O tests |
 | `Tests/TestRunnerTests/CompiledSkillTests.swift` | JSON round-trip, staleness, path derivation tests |
 | `Tests/TestRunnerTests/CompiledStepExecutorTests.swift` | Coordinate-only tap, assertion, scroll, passthrough tests |
@@ -305,9 +305,9 @@ mirroir test can now replay without AI, verifying each step
 
 **Why a companion file, not inline annotations?** The source skill stays clean and readable. Compiled data is a build artifact, not source. Keeping them separate means you can gitignore compiled files if you prefer, or commit them for reproducible CI runs.
 
-**Why two compilation paths?** AI-driven compilation eliminates a separate learning run — the first AI execution of a skill IS the compilation. The CLI path (`mirroir compile`) exists for environments where AI is unavailable or when you want to compile without an MCP client. A SKILL.md's body is prose for an AI, so the CLI runners (`mirroir test` and `mirroir compile`) take a SKILL.md's steps from its fresh `.compiled.json`, rebuilding each from its recorded type and label, else from its `## Replay` block. That makes `record_step`'s `label` the step's value (the app to launch, the text to type, the key to press). A SKILL.md with neither is refused, naming the missing block.
+**Why two compilation paths?** AI-driven compilation eliminates a separate learning run — the first AI execution of a skill IS the compilation. The CLI path (`scaffold-pocket compile`) exists for environments where AI is unavailable or when you want to compile without an MCP client. A SKILL.md's body is prose for an AI, so the CLI runners (`scaffold-pocket test` and `scaffold-pocket compile`) take a SKILL.md's steps from its fresh `.compiled.json`, rebuilding each from its recorded type and label, else from its `## Replay` block. That makes `record_step`'s `label` the step's value (the app to launch, the text to type, the key to press). A SKILL.md with neither is refused, naming the missing block.
 
-**Why does `mirroir test` never rewrite a compiled file?** A test run that re-recorded its own baseline whenever the screen changed would accept every change it was meant to catch, and the change would never reach the report or the exit code. Hard staleness (`stale`) means the source skill, window dimensions, or format version changed — the cached coordinates are no longer trustworthy and the safe move is a full-OCR run. Recompiling is an explicit act: `mirroir compile`, or an AI that records the steps again when `get_skill` answers `[Compiled: stale]`.
+**Why does `scaffold-pocket test` never rewrite a compiled file?** A test run that re-recorded its own baseline whenever the screen changed would accept every change it was meant to catch, and the change would never reach the report or the exit code. Hard staleness (`stale`) means the source skill, window dimensions, or format version changed — the cached coordinates are no longer trustworthy and the safe move is a full-OCR run. Recompiling is an explicit act: `scaffold-pocket compile`, or an AI that records the steps again when `get_skill` answers `[Compiled: stale]`.
 
 **Why a configurable assertion sleep buffer (default 200ms) instead of adaptive?** Simplicity. The buffer covers minor timing variance between runs and defaults to 200ms, overridable via `compiledSleepBufferMs`. If a particular step needs more time, edit the YAML to add an explicit `wait_for` before the sensitive step and recompile: a `wait_for` polls live, so it waits exactly as long as the screen needs.
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: iOS-Spotlight-like search overlay used by FakeMirroring to launch simulated apps.
-// ABOUTME: Renders the indicator strings SpotlightDetector.swift looks for so mirroir-mcp recognizes the overlay.
+// ABOUTME: Renders the indicator strings SpotlightDetector.swift looks for so scaffold-pocket recognizes the overlay.
 
 import AppKit
 import HelperLib
@@ -58,7 +59,7 @@ final class SpotlightOverlay {
     }
 
     /// Render this overlay as ScenarioData so FakeScreenView's existing draw
-    /// pipeline can paint it. The indicator strings let mirroir-mcp's
+    /// pipeline can paint it. The indicator strings let scaffold-pocket's
     /// SpotlightDetector recognize that Spotlight is up.
     func sceneData() -> ScenarioData {
         var plainTexts: [(String, CGPoint)] = []

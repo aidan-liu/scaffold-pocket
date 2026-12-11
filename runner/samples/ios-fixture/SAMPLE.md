@@ -1,10 +1,10 @@
 # iOS fixture — one iOS block against FakeMirroring
 
 The iOS counterpart of `web-fixture`: a scenario whose only surface is a
-`target: { kind: ios }` block, run through `mirroir-mcp test` against
+`target: { kind: ios }` block, run through `scaffold-pocket test` against
 FakeMirroring — the stand-in iPhone the integration tests drive. It needs a
 macOS host with FakeMirroring running (`.github/actions/setup-fake-mirroring`)
-and `mirroir-mcp` found through `MIRROIR_MCP_BIN`; on any other host the plan
+and `scaffold-pocket` found through `SCAFFOLD_POCKET_BIN`; on any other host the plan
 refuses the block by name.
 
 `expected/settings-list.txt` is FakeMirroring's Settings list as OCR reads

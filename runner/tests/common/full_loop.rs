@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Scaffolding for the end-to-end full-loop suite — the browser gate, the adopter-shaped .mirroir/ tree, the fixture mutations.
+// ABOUTME: Scaffolding for the end-to-end full-loop suite — the browser gate, the adopter-shaped .pocket/ tree, the fixture mutations.
 // ABOUTME: Keeps tests/e2e_full_loop.rs to the phases it asserts; no unwrap/expect anywhere, every failure is a String.
 
 use std::env;
@@ -50,13 +51,13 @@ pub const UNCLICKED_SUMMARY: &str = "Nothing ordered yet.";
 /// The event name the break phase rebinds the order button to — no such event
 /// ever fires, so the click leaves the page in its unclicked state while every
 /// element, attribute and locator stays exactly where it was.
-pub const DEAD_EVENT: &str = "mirroir-no-such-event";
+pub const DEAD_EVENT: &str = "pocket-no-such-event";
 
 /// Everything the host must already have for the loop's browser leg to run.
 pub struct Toolchain {
     /// Absolute path to the `npx` the counting shim execs.
     pub npx: PathBuf,
-    /// `MIRROIR_PLAYWRIGHT_HOME` — the directory whose `node_modules/` the
+    /// `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` — the directory whose `node_modules/` the
     /// runner symlinks into each Playwright workspace.
     pub playwright_home: PathBuf,
     /// Absolute path to the chromium binary Playwright resolved.
@@ -81,7 +82,7 @@ pub enum BrowserGate {
 
 /// Resolve the host's browser toolchain.
 ///
-/// `MIRROIR_PLAYWRIGHT_HOME` is the signal the repository already uses for
+/// `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` is the signal the repository already uses for
 /// "this lane provisioned Playwright" — `runner-smoke`, `runner-e2e` and
 /// `runner-e2e-allbrowsers` each set it and then `npm install @playwright/test`
 /// + `npx playwright install chromium` into it.
@@ -92,27 +93,27 @@ pub enum BrowserGate {
 ///
 /// # Errors
 ///
-/// Returns the reason when `MIRROIR_PLAYWRIGHT_HOME` names a directory without
+/// Returns the reason when `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` names a directory without
 /// `@playwright/test`, when `npx` / `node` are not on `PATH`, or when chromium
 /// itself was never downloaded.
 pub fn browser_gate() -> Result<BrowserGate, String> {
-    let Some(raw) = env::var_os("MIRROIR_PLAYWRIGHT_HOME") else {
+    let Some(raw) = env::var_os("SCAFFOLD_POCKET_PLAYWRIGHT_HOME") else {
         return Ok(BrowserGate::NotProvisioned(
-            "MIRROIR_PLAYWRIGHT_HOME is unset, so this host provisioned no browser".to_owned(),
+            "SCAFFOLD_POCKET_PLAYWRIGHT_HOME is unset, so this host provisioned no browser".to_owned(),
         ));
     };
     let playwright_home = PathBuf::from(raw);
     let module = playwright_home.join("node_modules").join("@playwright");
     if !module.is_dir() {
         return Err(format!(
-            "MIRROIR_PLAYWRIGHT_HOME={} has no node_modules/@playwright: \
+            "SCAFFOLD_POCKET_PLAYWRIGHT_HOME={} has no node_modules/@playwright: \
              run `npm install @playwright/test` there",
             playwright_home.display()
         ));
     }
     let npx = which("npx").ok_or_else(|| {
         format!(
-            "MIRROIR_PLAYWRIGHT_HOME={} is provisioned but no `npx` is on PATH",
+            "SCAFFOLD_POCKET_PLAYWRIGHT_HOME={} is provisioned but no `npx` is on PATH",
             playwright_home.display()
         )
     })?;
@@ -173,7 +174,7 @@ fn chromium_path(node: &Path, playwright_home: &Path) -> Result<PathBuf, String>
     if !path.exists() {
         return Err(format!(
             "chromium is not installed at {} — run `npx playwright install chromium` \
-             under MIRROIR_PLAYWRIGHT_HOME={}",
+             under SCAFFOLD_POCKET_PLAYWRIGHT_HOME={}",
             path.display(),
             playwright_home.display()
         ));
@@ -201,7 +202,7 @@ pub fn announce(message: &str) {
     let _ = err.flush();
 }
 
-/// A consumer repository with a `.mirroir/` plan, a served copy of the web
+/// A consumer repository with a `.pocket/` plan, a served copy of the web
 /// fixture, and a counting shim in front of `npx`.
 pub struct LoopFixture<'a> {
     sandbox: &'a Sandbox,
@@ -245,8 +246,8 @@ impl<'a> LoopFixture<'a> {
         plant_archetype(sandbox, port)?;
         let config = plant_plan(sandbox, port)?;
         // The child's `$HOME` is a sandbox subdirectory rather than the
-        // sandbox root: `resolve_home_root` reads `$HOME/.mirroir/`, and
-        // pointing it at the project's own `.mirroir/` would blur the trusted
+        // sandbox root: `resolve_home_root` reads `$HOME/.pocket/`, and
+        // pointing it at the project's own `.pocket/` would blur the trusted
         // machine config with the repository config the plan lives in. Every
         // invocation writes the trusted oracle overlay into it, which is what
         // creates it.
@@ -276,7 +277,7 @@ impl<'a> LoopFixture<'a> {
         self.invoke(&args, false)
     }
 
-    /// `mirroir-run accept` against the same plan, with the CI markers cleared
+    /// `pocket-run accept` against the same plan, with the CI markers cleared
     /// the way a human's shell has them cleared.
     ///
     /// # Errors
@@ -289,7 +290,7 @@ impl<'a> LoopFixture<'a> {
     fn invoke(&self, args: &[&str], outside_ci: bool) -> Result<LoopOutcome, String> {
         let oracle = stub_oracle(STUB_JUDGE_SCORE)?;
         self.sandbox.write(
-            "home/.mirroir/oracles/profiles.yaml",
+            "home/.pocket/oracles/profiles.yaml",
             &format!(
                 concat!(
                     "version: 1\n",
@@ -308,7 +309,7 @@ impl<'a> LoopFixture<'a> {
         let env: [(&str, &str); 4] = [
             ("HOME", self.home.as_str()),
             ("PATH", self.path.as_str()),
-            ("MIRROIR_PLAYWRIGHT_HOME", playwright_home.as_str()),
+            ("SCAFFOLD_POCKET_PLAYWRIGHT_HOME", playwright_home.as_str()),
             ("PLAYWRIGHT_BROWSERS_PATH", browsers_path.as_str()),
         ];
         let run: Run = if outside_ci {

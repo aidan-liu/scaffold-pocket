@@ -12,7 +12,7 @@ On iPhone Mirroring, taps, keystrokes and swipes no longer take the front: the a
 | `drag`, `pinch`, `rotate` | Borrowed | HID events, which macOS routes to the frontmost app. iPhone Mirroring is activated for the gesture (measured: about 1 s), then the previous front app and the pointer are returned. |
 | `hold_keys`, `touch` | Taken | HID events that span the gesture or several calls. iPhone Mirroring is activated first and keeps the front afterwards. |
 
-This window path is used only on the macOS versions it was measured on (through macOS 27.2). On a later macOS, taps, keys and swipes are HID input and bring iPhone Mirroring to the front: on macOS 27.3 the window events were accepted and dropped, so nothing reached the iPhone ([#84](https://github.com/jfarcand/mirroir-mcp/issues/84)). The `windowInput` setting forces either path, and `mirroir-mcp doctor` says which one is in use.
+This window path is used only on the macOS versions it was measured on (through macOS 27.2). On a later macOS, taps, keys and swipes are HID input and bring iPhone Mirroring to the front: on macOS 27.3 the window events were accepted and dropped, so nothing reached the iPhone ([#84](https://github.com/aidan-liu/scaffold-pocket/issues/84)). The `windowInput` setting forces either path, and `scaffold-pocket doctor` says which one is in use.
 
 Measured on macOS 26.5 with iTerm in front and the front app sampled every 0.2s: Clock tab taps, taps with a Finder window over the whole mirror, typing, a select-all/copy/delete/paste round trip, back-to-back Spotlight launches and a launch that first had to start iPhone Mirroring all left iTerm in front throughout.
 
@@ -22,7 +22,7 @@ Measured on macOS 27.2.1 with the mirror on another Space, the user working in i
 
 On macOS 26.5, a drag sent as window events or window records loses its intermediate points (iOS sees a press and a release, so a drag reads as a tap). On macOS 27.2.1 the same drag events reach a test AppKit window as mouse-dragged events at every intermediate point, whether sent as records or as events addressed to its process, yet sent to iPhone Mirroring they never moved an App Store list. Drags and multi-step gestures therefore stay on HID input, which needs iPhone Mirroring in front. Swipes do not: measured on macOS 26.5 with iTerm in front and Finder covering the mirror, window-addressed scroll events moved App Store lists and paged Weather with the front app unchanged in every sample. A swipe that scrolls nothing with the cursor path, such as pulling the Photos grid to older photos, scrolls nothing here either. Generic macOS windows keep their activating behavior.
 
-Read-only tools (`screenshot`, `describe_screen`, `start_recording`, `stop_recording`, `status`, `get_orientation`, `check_health`, `list_skills`, `get_skill`, `list_targets`, `calibrate_component`) do **not** take the front, with no exception. When ScreenCaptureKit refuses a frame for a moment (several mirroir servers running the same binary can cause that), the capture is retried; a mirror that still cannot be captured while another app is in front returns an error instead of being brought forward.
+Read-only tools (`screenshot`, `describe_screen`, `start_recording`, `stop_recording`, `status`, `get_orientation`, `check_health`, `list_skills`, `get_skill`, `list_targets`, `calibrate_component`) do **not** take the front, with no exception. When ScreenCaptureKit refuses a frame for a moment (several Scaffold Pocket servers running the same binary can cause that), the capture is retried; a mirror that still cannot be captured while another app is in front returns an error instead of being brought forward.
 
 ### Mitigations for Gestures
 
@@ -49,9 +49,9 @@ Measured on macOS 26.5 with an iPhone XR:
 | Mac screen locked | Nothing can be read or sent. `status` and every input say the Mac's screen is locked and ask for it to be unlocked. After unlocking, the window may show "Mac Locked" with a Connect button to press once. |
 | Window minimized (Cmd+M) | The window is no longer the app's main window, so nothing can be read from it or sent to it. `status` says `Window minimized`, and every read and input says the window is minimized and that the user must bring it back from the Dock. |
 
-No tool brings a minimized or hidden window back: on this macOS version that takes activating the app, which mirroir does not do for you.
+No tool brings a minimized or hidden window back: on this macOS version that takes activating the app, which Scaffold Pocket does not do for you.
 
-With Stage Manager on, a window in the strip (or shown in Mission Control) is reported by the window server at its thumbnail size. Measured on macOS 26.5: 47x141 for a 430x942 window. mirroir reports the window's own frame instead, which is where the window shows once it is on stage.
+With Stage Manager on, a window in the strip (or shown in Mission Control) is reported by the window server at its thumbnail size. Measured on macOS 26.5: 47x141 for a 430x942 window. Scaffold Pocket reports the window's own frame instead, which is where the window shows once it is on stage.
 
 ### Alternatives That Don't Work
 
@@ -64,15 +64,15 @@ With Stage Manager on, a window in the strip (or shown in Mission Control) is re
 
 CGEvent keycodes are layout-independent physical keys, and the iPhone turns them into characters with its own hardware-keyboard layout. When `keyboardLayout` (or `IPHONE_KEYBOARD_LAYOUT`) names a non-US layout such as Canadian-CSA, the server reads macOS's copy of that layout (`LayoutMapper.keyTable`) and types each character with the key and Shift state that produce it there. With it empty or `US`, keystrokes come from the US QWERTY table in `CGKeyMap`.
 
-From a non-US layout, mirroir takes single keystrokes (unshifted or shifted) and dead-key pairs (`ê` is `^` then `e` on Canadian-CSA). Characters on the Option layer, and characters the layout does not have (`<`, `[`, `|` on Canadian-CSA), are pasted through the clipboard, so they depend on Universal Clipboard (see below).
+From a non-US layout, Scaffold Pocket takes single keystrokes (unshifted or shifted) and dead-key pairs (`ê` is `^` then `e` on Canadian-CSA). Characters on the Option layer, and characters the layout does not have (`<`, `[`, `|` on Canadian-CSA), are pasted through the clipboard, so they depend on Universal Clipboard (see below).
 
 The setting must match the layout chosen on the iPhone. A mismatch types the wrong character rather than skipping it — with no layout set on a Canadian-CSA iPhone, `/` arrives as `é` and every URL is garbled.
 
 ### iPhones with different keyboards on one Mac
 
-Nothing iPhone Mirroring exposes names the connected phone: the paired-device ID and the window ID stay the same when you switch phones. When the phones that take turns on a Mac use different hardware keyboards, list every layout (`"keyboardLayout": ["Canadian-CSA", "US"]`). A character every listed layout types with the same keys (letters, digits, most punctuation) is typed by key. Text holding a character they type with different keys (`'`, `/`, `?`, `é` between Canadian-CSA and US) is pasted through the clipboard in one run until the connected phone's layout is known, and `type_text` says so. A list needs mirroir 0.50.2 or later: older versions read a list as US.
+Nothing iPhone Mirroring exposes names the connected phone: the paired-device ID and the window ID stay the same when you switch phones. When the phones that take turns on a Mac use different hardware keyboards, list every layout (`"keyboardLayout": ["Canadian-CSA", "US"]`). A character every listed layout types with the same keys (letters, digits, most punctuation) is typed by key. Text holding a character they type with different keys (`'`, `/`, `?`, `é` between Canadian-CSA and US) is pasted through the clipboard in one run until the connected phone's layout is known, and `type_text` says so. A list needs Scaffold Pocket 0.50.2 or later: older versions read a list as US.
 
-Pass `keyboard_layout` to `type_text` with the phone's layout (Settings › General › Keyboard › Hardware Keyboard on the iPhone) and those characters are typed by key. The answer is saved in `~/.mirroir-mcp/keyboard-layouts.json` under the mirroring window's size, so each phone model keeps its own answer and a switch does not ask again. The size only decides whether an answer applies: a size with no answer pastes again, and when the screen shows what another listed layout types instead (`J<arrive` for `J'arrive`), the call fails and the answer is forgotten. Two phones of the same model with different keyboards trigger that check, so they cost a question rather than a wrong character kept.
+Pass `keyboard_layout` to `type_text` with the phone's layout (Settings › General › Keyboard › Hardware Keyboard on the iPhone) and those characters are typed by key. The answer is saved in `~/.scaffold-pocket/keyboard-layouts.json` under the mirroring window's size, so each phone model keeps its own answer and a switch does not ask again. The size only decides whether an answer applies: a size with no answer pastes again, and when the screen shows what another listed layout types instead (`J<arrive` for `J'arrive`), the call fails and the answer is forgotten. Two phones of the same model with different keyboards trigger that check, so they cost a question rather than a wrong character kept.
 
 ### Clipboard paste is confirmed by OCR
 
@@ -102,15 +102,15 @@ A held query for a *different* app takes the same Home Screen route.
 
 ## Web and iOS Scenarios
 
-A `mirroir-run` scenario can hold a web block and an iOS block ([Web and iOS in one scenario](web-and-ios.md)), with these limits:
+A `pocket-run` scenario can hold a web block and an iOS block ([Web and iOS in one scenario](web-and-ios.md)), with these limits:
 
-- An iOS block needs macOS, iPhone Mirroring connected, and `mirroir-mcp`; on Linux it is refused by name.
+- An iOS block needs macOS, iPhone Mirroring connected, and `scaffold-pocket`; on Linux it is refused by name.
 - The two blocks run one after the other, not in parallel, and a scenario opens at most one block per surface.
 - `cross_surface` compares token overlap, not meaning: two screens that say the same thing in different words score low.
 
 ## Modifier-State Corruption (Apple Bug)
 
-iPhone Mirroring can intermittently corrupt modifier state, producing alternating-case output (`LiKe ThIs`) regardless of the input source — Mac keyboard, CGEvent, or otherwise. The same bug is [documented for Universal Control](https://discussions.apple.com/thread/254551671). The server sends correct modifiers for every keystroke; this is an Apple-side defect, not a mirroir bug. Workarounds: toggle Caps Lock, disconnect/reconnect iPhone Mirroring, or reboot the Mac.
+iPhone Mirroring can intermittently corrupt modifier state, producing alternating-case output (`LiKe ThIs`) regardless of the input source — Mac keyboard, CGEvent, or otherwise. The same bug is [documented for Universal Control](https://discussions.apple.com/thread/254551671). The server sends correct modifiers for every keystroke; this is an Apple-side defect, not a Scaffold Pocket bug. Workarounds: toggle Caps Lock, disconnect/reconnect iPhone Mirroring, or reboot the Mac.
 
 ## No On-Screen Keyboard
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class NotificationToolsTests: XCTestCase {
 
@@ -47,7 +48,7 @@ final class NotificationToolsTests: XCTestCase {
     private func call(_ name: String, _ args: [String: JSONValue] = [:], banners: StubBanners,
                       store: @escaping @Sendable () throws -> [StoredIPhoneNotification]) -> (text: String, isError: Bool) {
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: true, config: nil), transport: .stdio)
-        MirroirMCP.registerNotificationTools(server: server, source: banners, store: store)
+        ScaffoldPocket.registerNotificationTools(server: server, source: banners, store: store)
         let response = server.handleRequest(JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string(name), "arguments": .object(args)])))

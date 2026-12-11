@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Network
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// One request waits for its code while `auth approve` waits. The one way a
 /// network completes it is a form with the code the Mac shows, posted to
@@ -34,7 +35,7 @@ final class ApprovalNeverOverANetworkTests: XCTestCase {
     // MARK: - The paths tried, per listener
 
     private static let viewerFiles = ["/", "/viewer.css", "/app.js", "/rfb-wire.js", "/rfb-session.js", "/painter.js",
-                                      "/input.js", "/oauth.js", "/mirroir-logo.svg"]
+                                      "/input.js", "/oauth.js", "/pocket-logo.svg"]
     static let publicPaths = [
         "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource",
         "/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource/rfb",
@@ -152,7 +153,7 @@ final class ApprovalNeverOverANetworkTests: XCTestCase {
             ("application/json", socketLines), ("text/plain", Data(code.utf8)),
         ]
         let cookies = "\(cookie ? Self.browserCookie + "; " : "")code=\(code); request=\(handle)"
-        let extra = ["x-approval-code": code, "x-mirroir-approve": handle, "cookie": cookies,
+        let extra = ["x-approval-code": code, "x-pocket-approve": handle, "cookie": cookies,
                      "origin": OAuthTestServer.issuer, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document"]
         var requests: [HTTPRequest] = []
         for target in [path, path + "/" + code, path + "/" + handle] {

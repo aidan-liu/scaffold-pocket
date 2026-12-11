@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -48,12 +49,12 @@ pub struct JudgeArgs {
     pub response: Option<JudgeResponse>,
     /// Path to the text this step drifts from, in place of the
     /// `.harness/last-green.json` entry. Read on an ordinary run; rewritten
-    /// with what the run judged under `mirroir-run accept`.
+    /// with what the run judged under `pocket-run accept`.
     pub drift_baseline_file: Option<String>,
 }
 
 /// The judged text a `judge:` step names itself, instead of reading it from
-/// the page through `mirroir-captures`.
+/// the page through `pocket-captures`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum JudgeResponse {
     /// `response_text:` — the text inline, e.g. captured by an `http:` probe.

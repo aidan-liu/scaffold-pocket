@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Everything here is the production path except the port, the state
 /// directory and the CA, which a test cannot take from the owner's Mac. No
@@ -135,7 +136,7 @@ class ServeOAuthEndToEndCase: XCTestCase {
          "code_challenge_method": "S256", "resource": origin + MCPHTTPEndpoint.path]
     }
 
-    /// The whole approval as its two ends carry it: `mirroir-mcp auth approve`
+    /// The whole approval as its two ends carry it: `scaffold-pocket auth approve`
     /// waits on the real socket, a browser asks over the real HTTPS listener
     /// and is sent to the request's page, the owner reads the request's code
     /// in the list the socket carries and types it on that page, and the

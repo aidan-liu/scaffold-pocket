@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -298,8 +299,8 @@ mod tests {
 
     #[test]
     fn detect_drift_subtle_change_under_threshold() -> TestResult {
-        let baseline = "Hello world from mirroir";
-        let current = "Hello world from mirroir!"; // one extra `!`
+        let baseline = "Hello world from Scaffold Pocket";
+        let current = "Hello world from Scaffold Pocket!"; // one extra `!`
         let config = ResponseDriftConfig {
             max_levenshtein_pct: UnitRatio::new(0.1)?,
         };

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,13 +15,13 @@
  * the License.
  */
 // ABOUTME: Tests for FocusProbe, FocusStats and the FocusObservingInput decorator over a scripted window server.
-// ABOUTME: Pins how a focus steal, a raise and an unjudged action are told apart and summarized for `mirroir test`.
+// ABOUTME: Pins how a focus steal, a raise and an unjudged action are told apart and summarized for `scaffold-pocket test`.
 
 import AppKit
 import CoreGraphics
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 private let mirrorPID: pid_t = 100
 private let terminalPID: pid_t = 200

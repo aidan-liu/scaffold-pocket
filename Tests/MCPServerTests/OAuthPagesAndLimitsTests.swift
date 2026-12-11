@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import CryptoKit
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthPagesAndLimitsTests: XCTestCase {
 
@@ -43,11 +44,9 @@ final class OAuthPagesAndLimitsTests: XCTestCase {
 
     func testTheStylesheetCarriesTheSiteTokensAndLoadsNothing() {
         let css = OAuthPageStyle.stylesheet
-        // The colors of mirroir.dev's :root, website/src/styles/global.css.
-        for token in ["--color-bg:#2e1f0f", "--color-text:#f5f0eb", "--color-muted:#c8b8a0",
-                      "--color-border:#4a3828", "--color-code-bg:#241a0d", "--color-accent:#4da3ff",
-                      "--color-brand:#4ade80", "--color-brand-hover:#6ee7a0", "--color-on-brand:#1a1008",
-                      // The two notice colours global.css does not have, each AA on the card.
+        for token in ["--color-bg:#1c1c1b", "--color-text:#f4f3f0", "--color-muted:#a8a7a2",
+                      "--color-border:#3a3a37", "--color-code-bg:#171716", "--color-accent:#7cb4ff",
+                      "--color-brand:#f4f3f0", "--color-brand-hover:#ffffff", "--color-on-brand:#121211",
                       "--color-error:#ff8a7a", "--color-warning:#fbbf24"] {
             XCTAssertTrue(css.contains(token), token)
         }
@@ -87,7 +86,7 @@ final class OAuthPagesAndLimitsTests: XCTestCase {
         XCTAssertTrue(page.contains("<form method=\"post\"><label for=\"code\">Code</label> <input id=\"code\" "
             + "name=\"code\" required maxlength=\"32\" autocomplete=\"off\" autocapitalize=\"characters\" "
             + "autocorrect=\"off\" spellcheck=\"false\"><button type=\"submit\">Allow</button></form>"), page)
-        XCTAssertTrue(page.contains("<p>On your Mac, <code>mirroir-mcp auth approve</code> lists this request with "
+        XCTAssertTrue(page.contains("<p>On your Mac, <code>scaffold-pocket auth approve</code> lists this request with "
             + "a code. Type that code here to allow it.</p>"))
         XCTAssertTrue(page.contains("<p class=\"hint\">This request expires in 5 minutes.</p>"), page)
         XCTAssertFalse(page.contains("action="), "the form posts to its own address and names no handle")
@@ -106,10 +105,10 @@ final class OAuthPagesAndLimitsTests: XCTestCase {
         for page in pages {
             let html = String(decoding: page.body, as: UTF8.self)
             XCTAssertTrue(html.contains("<header class=\"brand\">\(OAuthPageStyle.logo)"), html)
-            XCTAssertTrue(html.contains("<span class=\"wordmark\">mirroir</span>"))
+            XCTAssertTrue(html.contains("<span class=\"wordmark\">Scaffold Pocket</span>"))
             XCTAssertTrue(html.contains("<main class=\"card\">"))
-            XCTAssertTrue(html.contains("<a href=\"https://async-io.live\">&copy; 2026 Async-IO</a>"))
-            XCTAssertTrue(html.contains("<a href=\"https://async-io.live\">Support</a>"))
+            XCTAssertTrue(html.contains("<a href=\"https://scaffold-ai.tech\">&copy; 2026 Scaffold LLC</a>"))
+            XCTAssertTrue(html.contains("<a href=\"mailto:support@scaffold-ai.tech\">Support</a>"))
             // The CSP loads nothing and runs nothing: no image, no script, no inline style attribute.
             for absent in ["<img", "<script", "style=", "xlink", "http://"] {
                 XCTAssertFalse(html.lowercased().contains(absent), absent)

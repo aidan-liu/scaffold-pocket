@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Darwin
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A blocking TCP client with a read timeout.
 final class SocketClient {
@@ -185,7 +186,7 @@ final class ViewerListenerTests: XCTestCase {
         return "GET /rfb HTTP/1.1\r\nHost: \(host)\r\nOrigin: \(origin ?? "http://\(host)")\r\n"
             + "Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\n"
             + "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n"
-            + "Sec-WebSocket-Protocol: mirroir.rfb, mirroir.token.\(token ?? self.token)\r\n\r\n"
+            + "Sec-WebSocket-Protocol: pocket.rfb, pocket.token.\(token ?? self.token)\r\n\r\n"
     }
 
     func testTheWebSocketGateRefusesAWrongTokenHostOrOrigin() throws {
@@ -282,7 +283,7 @@ final class ViewerListenerTests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.5)
         client.send(Self.maskedBinaryFrame(Array("RFB 003.008\n".utf8)))
         XCTAssertEqual(try client.read(2), [0x82, 2], "the session answers after the deadline")
-        XCTAssertEqual(try client.read(2), [1, RFBSecurityType.mirroirToken.rawValue])
+        XCTAssertEqual(try client.read(2), [1, RFBSecurityType.pocketToken.rawValue])
     }
 
     /// Started on port 0, the Host rule names the port the system chose.

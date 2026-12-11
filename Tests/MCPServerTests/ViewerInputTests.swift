@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ViewerInputTests: XCTestCase {
 
@@ -195,7 +196,7 @@ final class ViewerInputTests: XCTestCase {
         let describer = StubDescriber()
         describer.describeResult = ScreenDescriber.DescribeResult(
             elements: [TapPoint(text: "General", tapX: 100, tapY: 200, confidence: 0.9)], screenshotBase64: "")
-        MirroirMCP.registerTools(
+        ScaffoldPocket.registerTools(
             server: server, registry: makeTestRegistry(bridge: bridge, input: input, describer: describer),
             policy: policy)
         let loop = SerialJobLoop()

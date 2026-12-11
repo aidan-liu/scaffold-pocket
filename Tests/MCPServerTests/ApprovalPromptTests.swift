@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for what `mirroir-mcp auth approve` shows and sends, with scripted replies and typed lines.
+// ABOUTME: Tests for what `scaffold-pocket auth approve` shows and sends, with scripted replies and typed lines.
 // ABOUTME: The list shows each request's code, only no is ever sent, a client's name cannot write an escape sequence.
 
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ApprovalPromptTests: XCTestCase {
 
@@ -172,7 +173,7 @@ final class ApprovalPromptTests: XCTestCase {
             ([waiting, listed, .reply(.tooManyWrongCodes)], 1,
              "Request pages sent 20 wrong codes in this wait, so every request was refused and nothing was approved. "
                 + "Someone may be guessing codes. Run the command again when you are ready."),
-            ([.reply(.busy)], 1, "Another mirroir-mcp auth approve is already waiting on this Mac."),
+            ([.reply(.busy)], 1, "Another scaffold-pocket auth approve is already waiting on this Mac."),
             ([waiting, .channelClosed], 1, "serve stopped answering. Nothing was approved."),
             ([waiting, .inputClosed], 1, "The terminal's input ended. Nothing was approved."),
         ]

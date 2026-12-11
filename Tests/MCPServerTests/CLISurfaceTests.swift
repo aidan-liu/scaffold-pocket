@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: One contract over every mirroir-mcp subcommand: help, unknown options, documented options, exit codes.
+// ABOUTME: One contract over every scaffold-pocket subcommand: help, unknown options, documented options, exit codes.
 // ABOUTME: Runs each command's validation only, never the command, so no test starts an upgrade or drives a device.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class CLISurfaceTests: XCTestCase {
 
@@ -45,7 +46,7 @@ final class CLISurfaceTests: XCTestCase {
         for command in CLIDispatch.subcommands {
             XCTAssertEqual(CLIDispatch.preflight(command, ["--help"]), .help, command.name)
             XCTAssertEqual(CLIDispatch.preflight(command, ["-h"]), .help, command.name)
-            XCTAssertTrue(command.usage().hasPrefix("Usage: mirroir-mcp \(command.name)"), command.name)
+            XCTAssertTrue(command.usage().hasPrefix("Usage: scaffold-pocket \(command.name)"), command.name)
             XCTAssertFalse(command.usage().hasSuffix("\n"), "\(command.name): usage ends without a blank line")
         }
     }
@@ -104,10 +105,10 @@ final class CLISurfaceTests: XCTestCase {
         struct Refusal: LocalizedError { var errorDescription: String? { "no" } }
         let ranWith = Recorder()
         let accepting = CLISubcommand(
-            name: "probe", summary: "", usage: { "Usage: mirroir-mcp probe" },
+            name: "probe", summary: "", usage: { "Usage: scaffold-pocket probe" },
             validate: { _ in }, run: { ranWith.record($0); return 7 })
         let refusing = CLISubcommand(
-            name: "probe", summary: "", usage: { "Usage: mirroir-mcp probe" },
+            name: "probe", summary: "", usage: { "Usage: scaffold-pocket probe" },
             validate: { _ in throw Refusal() }, run: { ranWith.record($0); return 7 })
 
         XCTAssertEqual(CLIDispatch.execute(accepting, ["--help"]), 0)

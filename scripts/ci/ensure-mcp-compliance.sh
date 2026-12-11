@@ -1,5 +1,5 @@
 #!/bin/bash
-# ABOUTME: MCP protocol compliance validation script for mirroir-mcp.
+# ABOUTME: MCP protocol compliance validation script for scaffold-pocket.
 # ABOUTME: Tests the MCP server against the Model Context Protocol specification.
 #
 # Usage: ./scripts/ci/ensure-mcp-compliance.sh
@@ -17,7 +17,7 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$( cd "$SCRIPT_DIR/../.." && pwd )"
 
-echo -e "${BLUE}==== mirroir-mcp MCP Compliance Validation ====${NC}"
+echo -e "${BLUE}==== scaffold-pocket MCP Compliance Validation ====${NC}"
 echo "Project root: $PROJECT_ROOT"
 
 # Track success
@@ -27,7 +27,7 @@ PASSED_TESTS=0
 FAILED_TESTS=0
 
 # Locate the release binary — build only if not already present (CI builds it in a prior step)
-BINARY="$PROJECT_ROOT/.build/release/mirroir-mcp"
+BINARY="$PROJECT_ROOT/.build/release/scaffold-pocket"
 if [ -x "$BINARY" ]; then
     echo -e "${GREEN}[OK] Using existing release binary${NC}"
 else
@@ -80,7 +80,7 @@ import sys, json
 obj = json.loads(sys.stdin.readline())
 assert obj.get('jsonrpc') == '2.0', f'Missing jsonrpc 2.0, got: {obj.get(\"jsonrpc\")}'
 assert 'result' in obj, f'Missing result in: {obj}'
-assert obj['result']['serverInfo']['name'] == 'mirroir-mcp', f'Wrong server name'
+assert obj['result']['serverInfo']['name'] == 'scaffold-pocket', f'Wrong server name'
 assert obj['result']['protocolVersion'] == '2025-11-25', f'Wrong protocol version: {obj[\"result\"][\"protocolVersion\"]}'
 print('OK')
 " 2>&1 | grep -q "OK"; then
@@ -193,11 +193,11 @@ echo -e "${BLUE}==== Test: Fail-Closed Default ====${NC}"
 # Run from a scratch directory holding a config that grants nothing. The policy
 # reads the project-local config ahead of the global one, so this asks the
 # question the test means to ask — "granted nothing, what is exposed?" — on a
-# developer machine whose own `~/.mirroir-mcp/permissions.json` may grant
+# developer machine whose own `~/.scaffold-pocket/permissions.json` may grant
 # everything, and on CI where no such file exists.
 FAILCLOSED_DIR=$(mktemp -d)
-mkdir -p "$FAILCLOSED_DIR/.mirroir-mcp"
-echo '{}' > "$FAILCLOSED_DIR/.mirroir-mcp/permissions.json"
+mkdir -p "$FAILCLOSED_DIR/.scaffold-pocket"
+echo '{}' > "$FAILCLOSED_DIR/.scaffold-pocket/permissions.json"
 
 DEFAULT_TOOLS=$(cd "$FAILCLOSED_DIR" && printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
     | "$BINARY" 2>/dev/null | tail -1)

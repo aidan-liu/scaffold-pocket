@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -30,7 +31,7 @@ extension EnvConfig {
         max(readInt("viewerVideoBitrate", default: TimingConstants.viewerVideoBitrate), 100_000)
     }
 
-    /// Whether `mirroir-mcp serve` also runs the live viewer (same as `--viewer`).
+    /// Whether `scaffold-pocket serve` also runs the live viewer (same as `--viewer`).
     public static var viewer: Bool {
         readBool("viewer", default: false)
     }

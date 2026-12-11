@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Execution targets — generic process (tokio), HTTP (reqwest), and the mirroir-mcp iOS block driver.
+// ABOUTME: Execution targets — generic process (tokio), HTTP (reqwest), and the scaffold-pocket iOS block driver.
 // ABOUTME: Browser steps compile to Playwright `.spec.ts` instead of living in a target module here.
 
 /// Test-only support: a loopback port the OS confirmed is dark.
@@ -23,10 +24,10 @@ pub mod file_url;
 pub mod http;
 pub mod ios;
 pub mod ios_budget;
-/// Test-only: the command line mirroir-run hands to mirroir-mcp.
+/// Test-only: the command line pocket-run hands to scaffold-pocket.
 #[cfg(test)]
 mod ios_invocation_contract;
-/// Test-only: the AI-only report seam with mirroir-mcp.
+/// Test-only: the AI-only report seam with scaffold-pocket.
 #[cfg(test)]
 mod ios_report_contract;
 pub mod process;

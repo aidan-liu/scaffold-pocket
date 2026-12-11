@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,14 +19,14 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OperatingManualTests: XCTestCase {
 
     /// Every registered tool, with the names of its parameters.
     static func registeredCatalog() -> [String: Set<String>] {
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: true, config: nil), transport: .stdio)
-        MirroirMCP.registerTools(
+        ScaffoldPocket.registerTools(
             server: server, registry: makeTestRegistry(bridge: StubBridge(), input: StubInput()),
             policy: PermissionPolicy(skipPermissions: true, config: nil))
         let request = JSONRPCRequest(jsonrpc: "2.0", id: .number(1), method: "tools/list", params: nil)
@@ -85,21 +86,21 @@ final class OperatingManualTests: XCTestCase {
         let openClaw = try XCTUnwrap(root["openclaw"] as? [String: Any])
         XCTAssertEqual(openClaw["os"] as? [String], ["darwin"])
         let requires = try XCTUnwrap(openClaw["requires"] as? [String: Any])
-        XCTAssertEqual(requires["bins"] as? [String], ["mirroir-mcp"])
+        XCTAssertEqual(requires["bins"] as? [String], ["scaffold-pocket"])
         let installs = try XCTUnwrap(openClaw["install"] as? [[String: Any]])
         XCTAssertEqual(installs.compactMap { $0["kind"] as? String }, ["brew", "node"])
-        XCTAssertEqual(installs.compactMap { $0["formula"] as? String }, ["jfarcand/tap/mirroir-mcp"])
-        XCTAssertEqual(installs.compactMap { $0["package"] as? String }, ["mirroir-mcp"])
+        XCTAssertEqual(installs.compactMap { $0["formula"] as? String }, ["jfarcand/tap/scaffold-pocket"])
+        XCTAssertEqual(installs.compactMap { $0["package"] as? String }, ["scaffold-pocket"])
         for install in installs {
-            XCTAssertEqual(install["bins"] as? [String], ["mirroir-mcp"], "an install must provide the gated binary")
+            XCTAssertEqual(install["bins"] as? [String], ["scaffold-pocket"], "an install must provide the gated binary")
         }
     }
 
     func testTheManualRegistersTheServerWithEachHost() {
-        for command in ["claude mcp add", "codex mcp add", "openclaw mcp add mirroir --command mirroir-mcp"] {
+        for command in ["claude mcp add", "codex mcp add", "openclaw mcp add scaffold-pocket --command scaffold-pocket"] {
             XCTAssertTrue(OperatingManual.skillMarkdown.contains(command), command)
         }
-        XCTAssertTrue(OperatingManual.skillMarkdown.contains("mirroir-mcp doctor"))
+        XCTAssertTrue(OperatingManual.skillMarkdown.contains("scaffold-pocket doctor"))
     }
 
     func testTheManualNamesOnlyRealToolsAndParameters() {
@@ -129,14 +130,14 @@ final class OperatingManualTests: XCTestCase {
 
     func testInstallGoesToEachHostsSkillDirectory() {
         XCTAssertEqual(SkillCommand.installDirectories(environment: ["HOME": "/Users/a"]), [
-            "/Users/a/.claude/skills/mirroir", "/Users/a/.codex/skills/mirroir",
-            "/Users/a/.openclaw/skills/mirroir",
+            "/Users/a/.claude/skills/scaffold-pocket", "/Users/a/.codex/skills/scaffold-pocket",
+            "/Users/a/.openclaw/skills/scaffold-pocket",
         ])
         XCTAssertEqual(
             SkillCommand.installDirectories(environment: [
                 "HOME": "/Users/a", "CODEX_HOME": "/opt/codex", "OPENCLAW_STATE_DIR": "/opt/openclaw",
             ]), [
-                "/Users/a/.claude/skills/mirroir", "/opt/codex/skills/mirroir", "/opt/openclaw/skills/mirroir",
+                "/Users/a/.claude/skills/scaffold-pocket", "/opt/codex/skills/scaffold-pocket", "/opt/openclaw/skills/scaffold-pocket",
             ])
     }
 }

@@ -11,4 +11,4 @@ steps:
       expected_signal: "summary mentions WebSocket and SSE transports"
       response_text: "Atmosphere supports WebSocket, SSE, and long-polling transports for real-time apps."
       response_drift: { max_levenshtein_pct: 0.15 }
-      drift_baseline_file: "${MIRROIR_SAMPLE_DIR}/baselines/judge.txt"
+      drift_baseline_file: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/judge.txt"

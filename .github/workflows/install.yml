@@ -30,13 +30,6 @@ on:
       - 'Package.swift'
       - '.github/actions/setup-embacle/**'
       - '.github/workflows/install.yml'
-      # Not a build input. Path filters ARE evaluated for tag pushes, against
-      # the tagged commit's own diff, so `paths` now gates the v* release lane
-      # that has fired on all 8 releases. release.yml tags its "chore: bump
-      # version" commit, which always writes server.json — listing it pins the
-      # release lane to a file the bump owns rather than leaving it to depend
-      # on Version.swift continuing to live under Sources/.
-      - 'server.json'
   workflow_dispatch:
 
 # Only the newest commit of a ref is worth building: a push cancels the run
@@ -80,7 +73,7 @@ jobs:
     permissions:
       contents: read
     env:
-      MCP_BIN: mirroir-mcp
+      MCP_BIN: scaffold-pocket
 
     steps:
       - uses: actions/checkout@v7
@@ -105,6 +98,6 @@ jobs:
             | python3 -c "
           import sys, json
           obj = json.loads(sys.stdin.readline())
-          assert obj['result']['serverInfo']['name'] == 'mirroir-mcp'
+          assert obj['result']['serverInfo']['name'] == 'scaffold-pocket'
           print('MCP initialize from build path: OK')
           "

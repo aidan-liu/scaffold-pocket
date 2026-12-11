@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Structured errors for ingesting a Playwright JSON-reporter document, whichever engine wrote it.
-// ABOUTME: Playwright writes one for a web block and mirroir-mcp writes one for an iOS block; both land here.
+// ABOUTME: Playwright writes one for a web block and scaffold-pocket writes one for an iOS block; both land here.
 
 use std::fmt;
 
@@ -26,21 +27,21 @@ use crate::compile::report::TestFailure;
 /// Which engine wrote the reporter document being ingested.
 ///
 /// The web block's report comes from `npx playwright test`; the iOS block's
-/// from `mirroir-mcp test --report-json`. Both use the Playwright JSON-reporter
+/// from `scaffold-pocket test --report-json`. Both use the Playwright JSON-reporter
 /// shape, so one ingest reads them — the engine only names who to blame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReportEngine {
     /// `npx playwright test`, for a `target: { kind: web }` block.
     Playwright,
-    /// `mirroir-mcp test`, for a `target: { kind: ios }` block.
-    MirroirMcp,
+    /// `scaffold-pocket test`, for a `target: { kind: ios }` block.
+    ScaffoldPocket,
 }
 
 impl fmt::Display for ReportEngine {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Playwright => "playwright",
-            Self::MirroirMcp => "mirroir-mcp",
+            Self::ScaffoldPocket => "scaffold-pocket",
         })
     }
 }
@@ -106,9 +107,9 @@ pub enum ReportError {
         captures: Box<RunCaptures>,
     },
 
-    /// A `mirroir-captures` attachment was present but its body could not be
+    /// A `pocket-captures` attachment was present but its body could not be
     /// decoded. The reporter base64-encodes attachment bodies.
-    #[error("could not decode the `mirroir-captures` attachment: {reason}")]
+    #[error("could not decode the `pocket-captures` attachment: {reason}")]
     CaptureDecode {
         /// What failed — base64 decoding, UTF-8 decoding, or JSON parsing.
         reason: String,
@@ -174,11 +175,11 @@ mod tests {
         Ok(())
     }
 
-    /// An iOS block's failure names mirroir-mcp, not Playwright.
+    /// An iOS block's failure names scaffold-pocket, not Playwright.
     #[test]
-    fn an_ios_failure_names_mirroir_mcp() -> TestResult {
+    fn an_ios_failure_names_scaffold_pocket() -> TestResult {
         let err = ReportError::TestFailures {
-            engine: ReportEngine::MirroirMcp,
+            engine: ReportEngine::ScaffoldPocket,
             failed: 1,
             total: 1,
             failures: vec![TestFailure {
@@ -189,7 +190,7 @@ mod tests {
             captures: Box::default(),
         };
         let rendered = err.to_string();
-        if !rendered.starts_with("mirroir-mcp: 1 of 1 test cases failed") {
+        if !rendered.starts_with("scaffold-pocket: 1 of 1 test cases failed") {
             return Err(format!("wrong engine in: {rendered}"));
         }
         Ok(())

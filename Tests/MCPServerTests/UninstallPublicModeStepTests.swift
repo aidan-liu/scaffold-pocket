@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Runs the public-mode step of uninstall-mirroir.sh against a throwaway home: the OAuth state goes,
+// ABOUTME: Runs the public-mode step of uninstall-scaffold-pocket.sh against a throwaway home: the OAuth state goes,
 // ABOUTME: the owner's certificate directory stays and is named.
 
 import Foundation
@@ -23,7 +24,7 @@ final class UninstallPublicModeStepTests: XCTestCase {
 
     private static let scriptURL = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("uninstall-mirroir.sh")
+        .appendingPathComponent("uninstall-scaffold-pocket.sh")
 
     private var home: URL!
 
@@ -58,8 +59,8 @@ final class UninstallPublicModeStepTests: XCTestCase {
     }
 
     func testTheOAuthStateIsRemovedAndTheCertificatesAreKept() throws {
-        let oauth = home.appendingPathComponent(".mirroir-mcp/oauth")
-        let tls = home.appendingPathComponent(".mirroir-mcp/tls")
+        let oauth = home.appendingPathComponent(".scaffold-pocket/oauth")
+        let tls = home.appendingPathComponent(".scaffold-pocket/tls")
         for directory in [oauth, tls] {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DescriberRoutingTests: XCTestCase {
 
@@ -68,7 +69,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("Favorites")
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerNavigationTools(server: server, registry: registry, policy: self.policy)
+            ScaffoldPocket.registerNavigationTools(server: server, registry: registry, policy: self.policy)
         }
 
         try call(server, "launch_app", ["name": .string("Safari")])
@@ -82,7 +83,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("< Back")
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerNavigationTools(server: server, registry: registry, policy: self.policy)
+            ScaffoldPocket.registerNavigationTools(server: server, registry: registry, policy: self.policy)
         }
 
         try call(server, "press_back", [:])
@@ -96,7 +97,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("Notes")
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerAppManagementTools(server: server, registry: registry, policy: self.policy)
+            ScaffoldPocket.registerAppManagementTools(server: server, registry: registry, policy: self.policy)
         }
 
         try call(server, "reset_app", ["name": .string("Notes")])
@@ -110,7 +111,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("Wi-Fi")
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerNetworkTools(server: server, registry: registry,
+            ScaffoldPocket.registerNetworkTools(server: server, registry: registry,
                                            policy: PermissionPolicy(skipPermissions: true, config: nil))
         }
 
@@ -125,7 +126,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("About")
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerScrollToTools(server: server, registry: registry)
+            ScaffoldPocket.registerScrollToTools(server: server, registry: registry)
         }
 
         try call(server, "scroll_to", ["label": .string("About")])
@@ -139,7 +140,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("Go", "Done")
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerMeasureTools(server: server, registry: registry, policy: self.policy)
+            ScaffoldPocket.registerMeasureTools(server: server, registry: registry, policy: self.policy)
         }
 
         try call(server, "measure", ["action": .string("tap:Go"), "until": .string("Done")])
@@ -155,7 +156,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("General", "About")
 
-        let read = MirroirMCP.captureScreen(target: context(client: client, ocr: ocr))
+        let read = ScaffoldPocket.captureScreen(target: context(client: client, ocr: ocr))
 
         XCTAssertNotNil(read?.fingerprint)
         XCTAssertEqual(read?.elements.map(\.text), ["General", "About"])
@@ -171,7 +172,7 @@ final class DescriberRoutingTests: XCTestCase {
         // Spotlight still up on the first poll, then the app.
         ocr.describeResults = [screen("Q Notes", "Notes"), screen("All iCloud", "New Folder", "Notes", "Shared", "Recently Deleted")]
 
-        let result = MirroirMCP.launchAndWait(appName: "Notes", ctx: context(client: client, ocr: ocr))
+        let result = ScaffoldPocket.launchAndWait(appName: "Notes", ctx: context(client: client, ocr: ocr))
 
         guard case .success = result else { return XCTFail("launch should succeed") }
         XCTAssertGreaterThanOrEqual(ocr.describeCallCount, 1)
@@ -185,7 +186,7 @@ final class DescriberRoutingTests: XCTestCase {
         let menu = screen("MAGASIN", "BRAWLERS", "INFOS", "AMIS", "JOUER")
         ocr.describeResults = [screen(), screen("U"), menu]
 
-        let result = MirroirMCP.launchAndWait(appName: "Brawl Stars", ctx: context(client: client, ocr: ocr))
+        let result = ScaffoldPocket.launchAndWait(appName: "Brawl Stars", ctx: context(client: client, ocr: ocr))
 
         guard case .success(let first) = result else { return XCTFail("launch should succeed") }
         XCTAssertEqual(first.elements.map(\.text), menu.elements.map(\.text),
@@ -198,7 +199,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("Empty")
 
-        let result = MirroirMCP.launchAndWait(
+        let result = ScaffoldPocket.launchAndWait(
             appName: "Empty", ctx: context(client: client, ocr: ocr), renderTimeoutMs: 1)
 
         guard case .success(let first) = result else { return XCTFail("a sparse app still launches") }
@@ -211,7 +212,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("All iCloud", "New Folder", "Notes", "Shared", "Recently Deleted")
 
-        let result = MirroirMCP.launchAndDescribe(appName: "Notes", ctx: context(client: client, ocr: ocr))
+        let result = ScaffoldPocket.launchAndDescribe(appName: "Notes", ctx: context(client: client, ocr: ocr))
 
         guard case .success = result else { return XCTFail("launch should succeed") }
         XCTAssertGreaterThanOrEqual(ocr.describeCallCount, 1)
@@ -224,7 +225,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("All iCloud", "New Folder", "Notes", "Shared", "Recently Deleted")
 
-        let result = MirroirMCP.launchInForeground(
+        let result = ScaffoldPocket.launchInForeground(
             appName: "Notes", ctx: context(client: client, ocr: ocr))
 
         guard case .success = result else { return XCTFail("launch should succeed") }
@@ -237,7 +238,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("All iCloud", "New Folder", "Notes", "Shared", "Recently Deleted")
 
-        let result = MirroirMCP.launchAndDescribe(appName: "Notes", ctx: context(client: client, ocr: ocr))
+        let result = ScaffoldPocket.launchAndDescribe(appName: "Notes", ctx: context(client: client, ocr: ocr))
 
         guard case .failure(.undescribable) = result else {
             return XCTFail("a failed first describe must surface, not reuse the OCR screen")
@@ -251,7 +252,7 @@ final class DescriberRoutingTests: XCTestCase {
         client.describeResult = screen("Play")
         let ocr = StubDescriber()
         let server = server(client: client, ocr: ocr) { server, registry in
-            MirroirMCP.registerScreenTools(server: server, registry: registry)
+            ScaffoldPocket.registerScreenTools(server: server, registry: registry)
         }
 
         try call(server, "describe_screen", ["settle_ms": .number(0)])
@@ -298,7 +299,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("All iCloud", "New Folder", "Notes")
 
-        let result = MirroirMCP.describeIfAlreadyForeground(
+        let result = ScaffoldPocket.describeIfAlreadyForeground(
             appName: app, ctx: context(client: client, ocr: ocr), logTag: "test")
 
         guard case .success = result else { return XCTFail("a matching screen skips the launch") }
@@ -311,7 +312,7 @@ final class DescriberRoutingTests: XCTestCase {
         let ocr = StubDescriber()
         ocr.describeResult = screen("Inbox")
 
-        XCTAssertNil(MirroirMCP.describeIfAlreadyForeground(
+        XCTAssertNil(ScaffoldPocket.describeIfAlreadyForeground(
             appName: uniqueApp(), ctx: context(client: client, ocr: ocr), logTag: "test"))
         XCTAssertEqual(client.describeCallCount, 0)
     }
@@ -321,7 +322,7 @@ final class DescriberRoutingTests: XCTestCase {
         let input = StubInput()
         let registry = makeTestRegistry(
             bridge: StubBridge(), input: input, describer: client, ocrDescriber: ocr)
-        _ = MirroirMCP.handleStart(
+        _ = ScaffoldPocket.handleStart(
             args: ["app_name": .string(app)], session: ExplorationSession(), registry: registry)
         return input
     }
@@ -343,7 +344,7 @@ final class DescriberRoutingTests: XCTestCase {
         let registry = makeTestRegistry(
             bridge: StubBridge(), input: StubInput(), describer: client, ocrDescriber: ocr)
 
-        _ = MirroirMCP.handleStart(
+        _ = ScaffoldPocket.handleStart(
             args: ["app_name": .string(app)], session: session, registry: registry,
             appMdSearchPaths: [dir.path])
 
@@ -385,7 +386,7 @@ final class DescriberRoutingTests: XCTestCase {
         let input = StubInput()
         let registry = makeTestRegistry(
             bridge: StubBridge(), input: input, describer: client, ocrDescriber: ocr)
-        let result = MirroirMCP.handleExplore(
+        let result = ScaffoldPocket.handleExplore(
             args: ["app_name": .string(app)], session: ExplorationSession(),
             registry: registry, server: MCPServer(policy: policy, transport: .stdio), policy: policy)
         XCTAssertTrue(result.isError, "an undescribable first screen must abort the explore")

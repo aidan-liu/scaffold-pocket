@@ -1,6 +1,6 @@
 # Web and iOS in one scenario
 
-How `mirroir-mcp` (the Swift MCP server that drives an iPhone) and `mirroir-run` (the
+How `scaffold-pocket` (the Swift MCP server that drives an iPhone) and `pocket-run` (the
 Rust scenario runner) work together, and what a single scenario can check across a browser
 and a phone.
 
@@ -8,12 +8,12 @@ and a phone.
 
 | Binary | Drives | Runs on |
 |---|---|---|
-| `mirroir-mcp` | the iPhone, through iPhone Mirroring: taps, typing, OCR | macOS |
-| `mirroir-run` | web pages (through Playwright), subprocesses, HTTP; plans the scenario and judges the result | macOS and Linux |
+| `scaffold-pocket` | the iPhone, through iPhone Mirroring: taps, typing, OCR | macOS |
+| `pocket-run` | web pages (through Playwright), subprocesses, HTTP; plans the scenario and judges the result | macOS and Linux |
 
-`mirroir-run` never touches the phone itself. When a scenario opens a
+`pocket-run` never touches the phone itself. When a scenario opens a
 `target: { kind: ios }` block, the runner writes that block to a file and hands it to
-`mirroir-mcp test`, which drives the phone and writes a report the runner reads back.
+`scaffold-pocket test`, which drives the phone and writes a report the runner reads back.
 
 ## A scenario is hooks and device blocks
 
@@ -28,18 +28,18 @@ steps:
   - target: { kind: web, browsers: [chrome], url: "http://localhost:18902/parity.html" }
   - assert_visible: "parity-panel"                 # web block: one Playwright run
   - target: { kind: ios, app: "Safari" }
-  - wait_for: { label: "Delivery confirmed", timeout_s: 20 }   # ios block: one mirroir-mcp run
+  - wait_for: { label: "Delivery confirmed", timeout_s: 20 }   # ios block: one scaffold-pocket run
   - cross_surface:                                 # hook: compares what both blocks captured
       captures:
-        - { surface: web, selector: "[data-test=parity-panel]", to: "${MIRROIR_SAMPLE_DIR}/baselines/live.web.txt" }
-        - { surface: ios, to: "${MIRROIR_SAMPLE_DIR}/baselines/live.ios.txt" }
+        - { surface: web, selector: "[data-test=parity-panel]", to: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/live.web.txt" }
+        - { surface: ios, to: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/live.ios.txt" }
       response_files:
-        - "${MIRROIR_SAMPLE_DIR}/baselines/live.web.txt"
-        - "${MIRROIR_SAMPLE_DIR}/baselines/live.ios.txt"
+        - "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/live.web.txt"
+        - "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/live.ios.txt"
       min_similarity: 0.5
 ```
 
-The rules, checked by `mirroir-run --validate` before anything runs:
+The rules, checked by `pocket-run --validate` before anything runs:
 
 - At most **one block per surface**. A second web block would start a fresh browser and lose
   the first one's cookies and state, so it is refused.
@@ -57,11 +57,11 @@ A `cross_surface:` step compares files by token overlap (Jaccard similarity) and
 `min_similarity`. Its `captures:` produce those files during the run:
 
 - a **web** capture scrapes `selector`'s text from the page;
-- an **ios** capture is the iOS block's final screen, read by mirroir-mcp's OCR, and takes no
+- an **ios** capture is the iOS block's final screen, read by scaffold-pocket's OCR, and takes no
   selector.
 
 Each capture is written to its `to` before the comparison, so the run that checks the gate is
-the run that produced both halves. A mismatch is a failure (exit 1). `mirroir-run accept`
+the run that produced both halves. A mismatch is a failure (exit 1). `pocket-run accept`
 re-records every captured file and names any compared file it did not write.
 
 On the real device this has been checked with desktop Chromium against iPhone Safari on the
@@ -70,54 +70,54 @@ same page: similarity 0.74 passed, and pointing the web side at a reworded page 
 
 ## What the hand-off looks like
 
-For an iOS block, `mirroir-run`:
+For an iOS block, `pocket-run`:
 
-1. writes the block in mirroir-mcp's one-step-per-line format to
-   `target/mirroir-ios/<sample>/<scenario>/ios-block.yaml`;
-2. runs `mirroir-mcp test --report-json <dir>/ios-report.json --capture ios <block file>`;
+1. writes the block in scaffold-pocket's one-step-per-line format to
+   `target/pocket-ios/<sample>/<scenario>/ios-block.yaml`;
+2. runs `scaffold-pocket test --report-json <dir>/ios-report.json --capture ios <block file>`;
 3. reads the report — the same Playwright JSON-reporter shape it reads from a web block — for
    the verdict, the failing step, `measure:` timings, and the final-screen capture.
 
 A failure names the step inside the block, e.g.
-`mirroir-mcp: 1 of 1 test cases failed — step 2 (wait_for: "Delivery confirmed"): Timed out`.
-If `mirroir-mcp` exits without writing the report (it refused the file, or iPhone Mirroring
+`scaffold-pocket: 1 of 1 test cases failed — step 2 (wait_for: "Delivery confirmed"): Timed out`.
+If `scaffold-pocket` exits without writing the report (it refused the file, or iPhone Mirroring
 is not connected), the run fails with its stderr — never a pass.
 
 ## Requirements
 
 | For | You need |
 |---|---|
-| web blocks | Node and `@playwright/test` with its browsers — see [`runner/docs/playwright-setup.md`](../runner/docs/playwright-setup.md); point `MIRROIR_PLAYWRIGHT_HOME` at the install |
-| iOS blocks | macOS, iPhone Mirroring connected, and `mirroir-mcp` on `PATH` or named by `MIRROIR_MCP_BIN` |
+| web blocks | Node and `@playwright/test` with its browsers — see [`runner/docs/playwright-setup.md`](../runner/docs/playwright-setup.md); point `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` at the install |
+| iOS blocks | macOS, iPhone Mirroring connected, and `scaffold-pocket` on `PATH` or named by `SCAFFOLD_POCKET_BIN` |
 
 On Linux, a scenario with an iOS block is refused with `IosNeedsMacosHost`. Web, process and
 HTTP scenarios run anywhere.
 
-## Getting an iOS flow into `.mirroir/`
+## Getting an iOS flow into `.pocket/`
 
-Three producers write a runnable iOS leg into the consumer repo's `.mirroir/apps/<app>/`, through
+Three producers write a runnable iOS leg into the consumer repo's `.pocket/apps/<app>/`, through
 one emitter, one formatter and one set of refusals:
 
 - `generate_skill` with `emit: true` — on `finish`, the walk captured by `start` / `capture`;
   on `explore`, each interesting explored path;
 - `save_compiled` with `emit: true` — the walk of a skill an AI ran step by step, its app taken
-  from the skill's opening `launch:` (see [Compiled Skills](compiled-skills.md#emitting-the-walk-into-mirroir));
-- `mirroir record` — a walk driven by hand on the mirrored phone (see [the Recorder](cli.md#recorder)).
+  from the skill's opening `launch:` (see [Compiled Skills](compiled-skills.md#emitting-the-walk-into-pocket));
+- `scaffold-pocket record` — a walk driven by hand on the mirrored phone (see [the Recorder](cli.md#recorder)).
 
 Each writes:
 
 - `scenarios/<flow>.ios.yaml` — the walk as a `target: { kind: ios }` block. Every flow opens `reset_app: "<App>"` then
   `launch: "<App>"`: a launch of a running app resumes wherever it was left, and the walk was
   recorded from the app's root. That own-app reset right before its launch is the one
-  `reset_app` `mirroir-mcp test` runs without `--confirm-destructive`; any other `reset_app`
+  `reset_app` `scaffold-pocket test` runs without `--confirm-destructive`; any other `reset_app`
   still needs it. A tap is followed by a `wait_for:` when the
   screen it reached shows, on arrival, a landmark the screen before did not; a tap on a row the
   explorer found by scrolling is preceded by a `scroll_to:` on that row. The emitter owns these
   files: re-emitting a flow overwrites it;
 - `SAMPLE.md` declaring every flow under `must_pass`;
-- a `must_pass` entry in `.mirroir/mirroir.yaml`.
+- a `must_pass` entry in `.pocket/pocket.yaml`.
 
-`SAMPLE.md` and `mirroir.yaml` are created with an ownership marker on their first line, and
+`SAMPLE.md` and `pocket.yaml` are created with an ownership marker on their first line, and
 later emits — the next goal of a session, another `explore` — insert their flows and apps into
 the existing `session.scenarios.must_pass` and `plan.must_pass` lists in place. Every other
 byte is kept: a `boot` the web leg filled in (`cwd`, ports, timeout), `nice_to_pass`, `name`,
@@ -129,7 +129,7 @@ path mentioned in prose does not; one declared only under `nice_to_pass` is name
 since its FAIL does not fail the sample. Delete the marker to own the file: the emitter then
 never writes it, and a flow it does not declare makes the emit an error result carrying the
 exact lines to paste under `must_pass` and the flows dropped as unreplayable (the scenarios,
-`APP.md` and plan entry are written before that check). A human-owned `mirroir.yaml` gets the
+`APP.md` and plan entry are written before that check). A human-owned `pocket.yaml` gets the
 plan entry to paste in the result.
 
 A path the runner could not replay faithfully — an AI-only step such as `remember:`, a tap with
@@ -142,7 +142,7 @@ unsupported is not used, and the `explore`/`finish` result says which file and w
 The emitter writes no `baselines/*.ios.txt`: an iOS capture is produced by the run, through a
 `cross_surface:` step's `surface: ios` capture.
 
-Run `mirroir-run` from the repo on a Mac with the phone connected and it replays the flow. To
+Run `pocket-run` from the repo on a Mac with the phone connected and it replays the flow. To
 check the web app against the same screen, copy the iOS block into the web scenario and end it
 with a `cross_surface:` step as above.
 
@@ -152,14 +152,14 @@ with a `cross_surface:` step as above.
   so a format change on either side fails a test on that side.
 - The emitter's output for a synthetic Clock walk is committed under
   `runner/tests/fixtures/emitted/`. A Swift test regenerates it byte for byte; Rust tests load
-  it through the runner's own loaders, plan it, render every step for mirroir-mcp and run it as
-  a sample against a stub `mirroir-mcp`.
+  it through the runner's own loaders, plan it, render every step for scaffold-pocket and run it as
+  a sample against a stub `scaffold-pocket`.
 - CI's `Build` workflow runs `runner/samples/ios-fixture` through both binaries against
   FakeMirroring and fails unless the log shows the hand-off, the capture, the comparison and a
   passing verdict.
 - The same workflow explores the Clock pack on FakeMirroring with `generate_skill` (`emit: true`)
-  and replays what it wrote with `mirroir-run --sample`. It fails unless every emitted step
-  passed in mirroir-mcp and a `tap:` and a `wait_for:` crossed to the device.
+  and replays what it wrote with `pocket-run --sample`. It fails unless every emitted step
+  passed in scaffold-pocket and a `tap:` and a `wait_for:` crossed to the device.
 
 ## Current limits
 
@@ -170,12 +170,12 @@ with a `cross_surface:` step as above.
   URLs (for example `/` arriving as `é` on a `Canadian-CSA` phone with no layout set), so an
   `open_url:` step fails there. With several phones on one Mac, list each layout
   (`["Canadian-CSA", "US"]`); the characters they disagree on are pasted.
-- `macos` window targets are driven by `mirroir-mcp test` directly; `mirroir-run` does not open
+- `macos` window targets are driven by `scaffold-pocket test` directly; `pocket-run` does not open
   a block for them.
 
 ## Reference
 
 - Step grammar: [`runner/docs/scenario-grammar.md`](../runner/docs/scenario-grammar.md)
-- `.mirroir/` plan and cross-surface pairing: [`runner/docs/mirroir-dotfile.md`](../runner/docs/mirroir-dotfile.md)
+- `.pocket/` plan and cross-surface pairing: [`runner/docs/pocket-dotfile.md`](../runner/docs/pocket-dotfile.md)
 - `accept` and drift: [`runner/docs/drift-and-accept.md`](../runner/docs/drift-and-accept.md)
 - The runner's own README: [`runner/README.md`](../runner/README.md)

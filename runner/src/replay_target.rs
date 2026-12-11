@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -32,7 +33,7 @@ const NO_TARGET: &str = "none";
 /// Stands in for the step after a block when the block ends the scenario.
 const END_OF_SCENARIO: &str = "<end>";
 
-/// Whether this host can run an `ios` block: mirroir-mcp drives iPhone
+/// Whether this host can run an `ios` block: scaffold-pocket drives iPhone
 /// Mirroring, a macOS application.
 const HOST_RUNS_IOS: bool = cfg!(target_os = "macos");
 
@@ -45,7 +46,7 @@ const HOST_RUNS_IOS: bool = cfg!(target_os = "macos");
 /// # Errors
 ///
 /// * [`RunnerError::NoExecutorForTargetKind`] when the kind names a surface
-///   nothing here opens — `macos` is `mirroir-mcp test`'s, and `process` /
+///   nothing here opens — `macos` is `scaffold-pocket test`'s, and `process` /
 ///   `http` steps carry their own work.
 /// * [`RunnerError::IosNeedsMacosHost`] for an `ios` block on another host.
 ///   It is refused, not skipped: a skipped block is a silent pass.
@@ -66,7 +67,7 @@ pub fn check_target(index: usize, target: &TargetArgs) -> Result<CaptureSurface>
 /// ([`crate::parser::surface::AI_ONLY_STEP_KINDS`]).
 ///
 /// A web block compiles a `remember:` to a comment in the spec it emits, but
-/// `mirroir-mcp test` cannot evaluate an AI-only step and fails the skill
+/// `scaffold-pocket test` cannot evaluate an AI-only step and fails the skill
 /// holding it — so inside an `ios` block the step is a plan error, not a note.
 ///
 /// # Errors
@@ -91,7 +92,7 @@ pub fn check_ios_block(steps: &[SkillStep], block: Range<usize>) -> Result<()> {
 ///
 /// A phone-only step outside an `ios` block has no device to drive, and a
 /// `condition:` has no evaluator for `if_visible` anywhere — the runner,
-/// Playwright and `mirroir-mcp test` all lack one. Either, as a hook, would
+/// Playwright and `scaffold-pocket test` all lack one. Either, as a hook, would
 /// run nothing and let the scenario pass on its other steps, so the plan
 /// refuses both by name.
 ///
@@ -211,7 +212,7 @@ mod tests {
         }
     }
 
-    /// `macos` windows are `mirroir-mcp test`'s to drive, not a block here.
+    /// `macos` windows are `scaffold-pocket test`'s to drive, not a block here.
     #[test]
     fn a_macos_target_is_refused() -> TestResult {
         match check_target(0, &target(TargetKind::Macos)) {
@@ -243,7 +244,7 @@ mod tests {
         }
     }
 
-    /// `mirroir-mcp test` skips an AI-only step and grades the skill on the
+    /// `scaffold-pocket test` skips an AI-only step and grades the skill on the
     /// rest, so one inside an `ios` block is refused, naming the step; the
     /// same note outside the block's range is not the block's concern.
     #[test]

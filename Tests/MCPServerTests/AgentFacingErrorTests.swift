@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class AgentFacingErrorTests: XCTestCase {
 
@@ -72,7 +73,7 @@ final class AgentFacingErrorTests: XCTestCase {
     }
 
     /// Asking "is the window visible?" sent a user with a visible window to
-    /// reset Screen Recording again and again (mirroir-mcp#99).
+    /// reset Screen Recording again and again (scaffold-pocket#99).
     func testAScreenReadWithoutScreenRecordingNamesTheGrant() {
         let grantee = HostApp.Grantee.app(name: "iTerm")
         let message = ScreenReadFailure.message(

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ScenarioEmitRefusalTests: XCTestCase {
 
@@ -36,7 +37,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
 
     private func tmpRoot() -> URL {
         URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-refuse-\(UUID().uuidString)/.mirroir")
+            .appendingPathComponent("pocket-refuse-\(UUID().uuidString)/.pocket")
     }
 
     /// Start → Next → `action` on `via`. The middle screen shows `via`, so an
@@ -138,12 +139,12 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     func testEmittingNoFlowOrAnEmptyWalkFails() {
         let root = tmpRoot()
         defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
-        XCTAssertThrowsError(try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [], root: root)) {
-            XCTAssertEqual($0 as? MirroirAppTreeEmitter.EmitError, .noFlows(appName: "Clock"))
+        XCTAssertThrowsError(try PocketAppTreeEmitter.emit(appName: "Clock", flows: [], root: root)) {
+            XCTAssertEqual($0 as? PocketAppTreeEmitter.EmitError, .noFlows(appName: "Clock"))
         }
-        XCTAssertThrowsError(try MirroirAppTreeEmitter.emit(
+        XCTAssertThrowsError(try PocketAppTreeEmitter.emit(
             appName: "Clock", flows: [.init(name: "f", screens: [])], root: root)) {
-            XCTAssertEqual($0 as? MirroirAppTreeEmitter.EmitError, .emptyWalk(flow: "f"))
+            XCTAssertEqual($0 as? PocketAppTreeEmitter.EmitError, .emptyWalk(flow: "f"))
         }
     }
 
@@ -154,7 +155,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     func testARefusedFlowIsDroppedAndTheOthersAreEmitted() throws {
         let root = tmpRoot()
         defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
-        let result = try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        let result = try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "good", screens: walk("tap", "End")),
             .init(name: "bad", screens: walk("remember", "note")),
         ], root: root)
@@ -172,7 +173,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     /// The result note names the dropped flow and why.
     func testAnIconOnlyTabFlowIsDroppedAndNamedInTheNote() throws {
         let base = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-icon-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-icon-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: base) }
         var iconTab = ExploredScreen(
@@ -195,12 +196,12 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     func testAnEmitWithNoReplayableFlowWritesNothing() {
         let root = tmpRoot()
         defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
-        XCTAssertThrowsError(try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        XCTAssertThrowsError(try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "bad", screens: walk("remember", "note")),
             .init(name: "worse", screens: walk("pinch", "Map")),
         ], root: root)) { error in
             guard case .noReplayableFlow(let app, let dropped) =
-                    error as? MirroirAppTreeEmitter.EmitError else {
+                    error as? PocketAppTreeEmitter.EmitError else {
                 return XCTFail("expected noReplayableFlow, got \(error)")
             }
             XCTAssertEqual(app, "Clock")
@@ -216,7 +217,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     func testEveryFlowIsEmittedAndDeclared() throws {
         let root = tmpRoot()
         defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
-        let first = try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        let first = try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "Zeta", screens: walk("tap", "End")),
             .init(name: "alpha", screens: walk("swipe", "up")),
             .init(name: "Alpha", screens: walk("swipe", "down")),
@@ -231,7 +232,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
         let second = try String(contentsOf: first.scenarioPaths[1], encoding: .utf8)
         XCTAssertTrue(second.contains("name: \"alpha-2\"\n"), second)
 
-        let again = try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        let again = try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "alpha", screens: walk("swipe", "up")),
             .init(name: "Alpha", screens: walk("swipe", "down")),
         ], root: root)
@@ -244,24 +245,24 @@ final class ScenarioEmitRefusalTests: XCTestCase {
 
     /// Re-emitting a flow a human-owned SAMPLE.md (no ownership marker) does
     /// not declare is an error carrying the exact lines to paste and the stale
-    /// declared flows — never a quiet success that mirroir-run would not
+    /// declared flows — never a quiet success that pocket-run would not
     /// replay. Every other file is still written.
     func testAReEmitWithAnUndeclaredFlowIsAnErrorWithTheSnippet() throws {
         let root = tmpRoot()
         defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
-        _ = try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        _ = try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "alpha", screens: walk("swipe", "up")),
             .init(name: "zeta", screens: walk("swipe", "up")),
         ], root: root)
         let sample = root.appendingPathComponent("apps/clock/SAMPLE.md")
         let human = try String(contentsOf: sample, encoding: .utf8)
-            .replacingOccurrences(of: MirroirManifestUpsert.sampleOwnershipMarker + "\n", with: "")
+            .replacingOccurrences(of: PocketManifestUpsert.sampleOwnershipMarker + "\n", with: "")
         try human.write(to: sample, atomically: true, encoding: .utf8)
-        XCTAssertThrowsError(try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        XCTAssertThrowsError(try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "alpha", screens: walk("swipe", "up")),
             .init(name: "beta", screens: walk("swipe", "up")),
         ], root: root)) { error in
-            XCTAssertEqual(error as? MirroirAppTreeEmitter.EmitError, .undeclaredFlows(
+            XCTAssertEqual(error as? PocketAppTreeEmitter.EmitError, .undeclaredFlows(
                 sample: sample.path, undeclared: ["scenarios/beta.ios.yaml"],
                 snippet: "      - scenarios/beta.ios.yaml",
                 stale: ["scenarios/zeta.ios.yaml"], dropped: [], planError: nil))
@@ -280,7 +281,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     func testASlugSuffixNeverCollidesWithAnotherFlowsSlug() throws {
         let root = tmpRoot()
         defer { try? FileManager.default.removeItem(at: root.deletingLastPathComponent()) }
-        let result = try MirroirAppTreeEmitter.emit(appName: "Clock", flows: [
+        let result = try PocketAppTreeEmitter.emit(appName: "Clock", flows: [
             .init(name: "Foo", screens: walk("swipe", "up")),
             .init(name: "Foo", screens: walk("swipe", "down")),
             .init(name: "Foo 2", screens: walk("swipe", "left")),
@@ -304,7 +305,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
     /// result naming why; with a replayable walk it writes the tree.
     func testFinishWithEmitFailsLoudlyAndWritesOnSuccess() throws {
         let base = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-finish-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-finish-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: base) }
 
@@ -317,14 +318,14 @@ final class ScenarioEmitRefusalTests: XCTestCase {
 
         let written = finish(action: "tap", via: "Add Alarm", outputDir: base.path)
         XCTAssertFalse(written.isError, resultText(written))
-        let scenario = base.appendingPathComponent(".mirroir/apps/clock/scenarios/add-alarm.ios.yaml")
+        let scenario = base.appendingPathComponent(".pocket/apps/clock/scenarios/add-alarm.ios.yaml")
         XCTAssertTrue(FileManager.default.fileExists(atPath: scenario.path), resultText(written))
     }
 
     func testAnEmitFailureIsAnErrorResultCarryingTheExplorationText() {
         let result = ExplorationLoopRunner.emitFailure(
             resultText: "explored 3 screens",
-            error: MirroirAppTreeEmitter.EmitError.noFlows(appName: "Clock"))
+            error: PocketAppTreeEmitter.EmitError.noFlows(appName: "Clock"))
         XCTAssertTrue(result.isError)
         XCTAssertTrue(resultText(result).hasPrefix("explored 3 screens\n\n---\nemit failed: "))
     }
@@ -340,7 +341,7 @@ final class ScenarioEmitRefusalTests: XCTestCase {
             elements: [TapPoint(text: "Cancel", tapX: 50, tapY: 100, confidence: 0.95),
                        TapPoint(text: "Snooze", tapX: 100, tapY: 400, confidence: 0.95)],
             hints: [], actionType: action, arrivedVia: via, screenshotBase64: "")
-        return MirroirMCP.handleFinish(session: session, emit: true, outputDir: outputDir)
+        return ScaffoldPocket.handleFinish(session: session, emit: true, outputDir: outputDir)
     }
 
     private func resultText(_ result: MCPToolResult) -> String {

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Each refusal mirrors mirroir-skills' validator, so a scene that would play wrong never starts.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class SceneParsingTests: XCTestCase {
 

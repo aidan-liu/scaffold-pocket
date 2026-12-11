@@ -19,13 +19,6 @@ updates:
       default-days: 7
 
   - package-ecosystem: "npm"
-    directory: "/website"
-    schedule:
-      interval: "weekly"
-    cooldown:
-      default-days: 7
-
-  - package-ecosystem: "npm"
     directory: "/npm"
     schedule:
       interval: "weekly"

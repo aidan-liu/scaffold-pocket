@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Pins how mirroir-run reads mirroir-mcp reports: an AI-only step, and a scene that passed or ran out of budget.
+// ABOUTME: Pins how pocket-run reads scaffold-pocket reports: an AI-only step, and a scene that passed or ran out of budget.
 // ABOUTME: The fixtures are byte-exact Swift writer output, pinned on the Swift side by its contract tests.
 
 use std::result::Result as StdResult;
@@ -33,18 +34,18 @@ use crate::replay_scene::verify_scenes;
 use crate::scene_error::SceneError;
 use crate::verdict::EXIT_INCONCLUSIVE;
 
-/// The report `mirroir-mcp test --report-json` writes for a skill whose
+/// The report `scaffold-pocket test --report-json` writes for a skill whose
 /// device steps passed around a `verify:` it could not evaluate.
-const NOT_EVALUATED_REPORT: &str = include_str!("fixtures/mirroir-mcp-report-not-evaluated.json");
+const NOT_EVALUATED_REPORT: &str = include_str!("fixtures/scaffold-pocket-report-not-evaluated.json");
 
 /// The report for a block (`target`, `launch`, `scene`) whose scene saw its
 /// success predicate on frame 3.
-const SCENE_PASS_REPORT: &str = include_str!("fixtures/mirroir-mcp-report-scene-pass.json");
+const SCENE_PASS_REPORT: &str = include_str!("fixtures/scaffold-pocket-report-scene-pass.json");
 
 /// The report for the same block shape whose scene used its three frames
 /// without seeing either predicate.
 const SCENE_INCONCLUSIVE_REPORT: &str =
-    include_str!("fixtures/mirroir-mcp-report-scene-inconclusive.json");
+    include_str!("fixtures/scaffold-pocket-report-scene-inconclusive.json");
 
 /// The block both scene reports were written for: the scene is block step 2.
 fn scene_block(skill: &str) -> Result<Vec<SkillStep>, String> {
@@ -60,7 +61,7 @@ fn scene_block(skill: &str) -> Result<Vec<SkillStep>, String> {
 /// under its step, skill and route model.
 #[test]
 fn a_passing_scene_passes_and_feeds_drift() -> Result<(), String> {
-    let ran = parse_report_body(ReportEngine::MirroirMcp, "report.json", SCENE_PASS_REPORT);
+    let ran = parse_report_body(ReportEngine::ScaffoldPocket, "report.json", SCENE_PASS_REPORT);
     let mut drift = DriftSession::new(DriftPolicy::default(), None);
     let outcome = verify_scenes(&scene_block("scene-frames-reach")?, 0..3, ran, &mut drift)
         .map_err(|e| e.to_string())?;
@@ -88,7 +89,7 @@ fn a_passing_scene_passes_and_feeds_drift() -> Result<(), String> {
 #[test]
 fn an_inconclusive_scene_is_its_own_verdict_and_exits_66() -> Result<(), String> {
     let ran = parse_report_body(
-        ReportEngine::MirroirMcp,
+        ReportEngine::ScaffoldPocket,
         "report.json",
         SCENE_INCONCLUSIVE_REPORT,
     );
@@ -116,11 +117,11 @@ fn an_inconclusive_scene_is_its_own_verdict_and_exits_66() -> Result<(), String>
 }
 
 /// A skill that holds a not-evaluated AI-only step is a failure of the block,
-/// carrying mirroir-mcp's reason, never a pass on its other steps.
+/// carrying scaffold-pocket's reason, never a pass on its other steps.
 #[test]
 fn a_not_evaluated_step_fails_the_block_with_its_reason() -> StdResult<(), String> {
     let res = parse_report_body(
-        ReportEngine::MirroirMcp,
+        ReportEngine::ScaffoldPocket,
         "report.json",
         NOT_EVALUATED_REPORT,
     );
@@ -154,7 +155,7 @@ fn a_not_evaluated_step_fails_the_block_with_its_reason() -> StdResult<(), Strin
 #[test]
 fn a_failed_report_still_carries_its_scene_captures() -> Result<(), String> {
     let res = parse_report_body(
-        ReportEngine::MirroirMcp,
+        ReportEngine::ScaffoldPocket,
         "report.json",
         SCENE_INCONCLUSIVE_REPORT,
     );

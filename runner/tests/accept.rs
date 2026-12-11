@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir-run accept` end-to-end — a reviewed DRIFT becomes a diff and the next run is green.
+// ABOUTME: `pocket-run accept` end-to-end — a reviewed DRIFT becomes a diff and the next run is green.
 // ABOUTME: Also pins the structural CI refusal: a job must never be able to bless its own drift.
 
 //! Accept suite.
@@ -56,7 +57,7 @@ fn prime(sandbox: &Sandbox, report: &str) -> Result<(), String> {
     let oracle = stub_oracle("0.95")?;
     sandbox.stub_npx(report)?;
     sandbox.write(
-        ".mirroir/oracles/profiles.yaml",
+        ".pocket/oracles/profiles.yaml",
         &format!(
             concat!(
                 "version: 1\n",
@@ -85,7 +86,7 @@ fn run(sandbox: &Sandbox, report: &str) -> Result<(Option<i32>, String), String>
     Ok((outcome.code, outcome.output()))
 }
 
-/// The same scenario through `mirroir-run accept`.
+/// The same scenario through `pocket-run accept`.
 fn accept(sandbox: &Sandbox, report: &str) -> Result<(Option<i32>, String), String> {
     prime(sandbox, report)?;
     let scenario = repo_path("samples/web-fixture/scenarios/order-summary.yaml");

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@ import Foundation
 import Testing
 
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 @Suite("ChatCompletionProvider", .serialized)
 struct ChatCompletionProviderTests {
@@ -34,7 +35,7 @@ struct ChatCompletionProviderTests {
         var count = 0
     }
 
-    private static let keyVariable = "MIRROIR_TEST_CHAT_COMPLETION_KEY"
+    private static let keyVariable = "SCAFFOLD_POCKET_TEST_CHAT_COMPLETION_KEY"
 
     private let payload = DiagnosticPayload(
         skillName: "login", skillFilePath: "login.md",

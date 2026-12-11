@@ -1,12 +1,12 @@
 # Skills & Marketplace
 
-Skills are files that describe multi-step iPhone automation flows as intents, not scripts. A skill is a **SKILL.md** file: prose steps an AI follows, and a `## Replay` block of the same steps that `mirroir test` runs without one. The MCP server provides the tools; skills teach the AI what to do with them.
+Skills are files that describe multi-step iPhone automation flows as intents, not scripts. A skill is a **SKILL.md** file: prose steps an AI follows, and a `## Replay` block of the same steps that `scaffold-pocket test` runs without one. The MCP server provides the tools; skills teach the AI what to do with them.
 
 ## Overview
 
 The system has two layers:
 
-1. **This repository** (`mirroir-mcp`) — provides 47 MCP tools for iPhone interaction
+1. **This repository** (`scaffold-pocket`) — provides 47 MCP tools for iPhone interaction
 2. **Skill repositories** (e.g., [jfarcand/mirroir-skills](https://github.com/jfarcand/mirroir-skills)) — provide reusable SKILL.md skill files + plugin discovery
 
 Skills are intentionally simple. Steps like `tap: "Email"` don't specify pixel coordinates — the AI uses `describe_screen` for fuzzy OCR matching and adapts to unexpected dialogs, layout changes, and timing differences.
@@ -18,11 +18,11 @@ Skills can be installed via AI coding assistant plugin systems or manually.
 ### Claude Code
 
 ```bash
-claude plugin marketplace add jfarcand/mirroir-mcp
-claude plugin install skills@mirroir
+claude plugin marketplace add aidan-liu/scaffold-pocket
+claude plugin install skills@Scaffold Pocket
 ```
 
-The `mirroir` marketplace is `.claude-plugin/marketplace.json` in the mirroir-mcp repository. It lists both the `mirroir` plugin (the MCP server) and the `skills` plugin, which it installs from the skill repository. The `SKILL.md` file in the skill repo teaches Claude how to interpret skill steps.
+The `scaffold-pocket` marketplace is `.claude-plugin/marketplace.json` in the scaffold-pocket repository. It lists both the `scaffold-pocket` plugin (the MCP server) and the `skills` plugin, which it installs from the skill repository. The `SKILL.md` file in the skill repo teaches Claude how to interpret skill steps.
 
 ### GitHub Copilot CLI
 
@@ -40,16 +40,16 @@ Clone or copy SKILL.md files into one of the scan directories:
 ```bash
 # Global — available in all projects
 git clone https://github.com/jfarcand/mirroir-skills.git \
-    ~/.mirroir-mcp/skills/
+    ~/.scaffold-pocket/skills/
 
 # Project-local — available only in current project
-mkdir -p .mirroir-mcp/skills/
-cp my-skill.md .mirroir-mcp/skills/
+mkdir -p .scaffold-pocket/skills/
+cp my-skill.md .scaffold-pocket/skills/
 ```
 
 Project-local skills with the same filename override global ones.
 
-`list_skills` lists only skills: a SKILL.md whose front matter names `name` and `app`. Other Markdown in the tree (README, `APP.md`, `patterns/`) is not listed, and a skill directory holds no YAML skills: a `.yaml` file there is neither listed nor resolved by name. A `.yaml` step file still runs when `mirroir test` is given its path.
+`list_skills` lists only skills: a SKILL.md whose front matter names `name` and `app`. Other Markdown in the tree (README, `APP.md`, `patterns/`) is not listed, and a skill directory holds no YAML skills: a `.yaml` file there is neither listed nor resolved by name. A `.yaml` step file still runs when `scaffold-pocket test` is given its path.
 
 ## Skill Format
 
@@ -97,20 +97,20 @@ steps:
 ```
 ````
 
-`mirroir test` replays a SKILL.md from its fresh `.compiled.json` when it has one (the speed cache [compiling](compiled-skills.md) writes), else from its `## Replay` block. A SKILL.md with neither is not replayable, and `mirroir test` names the missing block. An AI given the skill by `get_skill` follows the `## Steps` prose.
+`scaffold-pocket test` replays a SKILL.md from its fresh `.compiled.json` when it has one (the speed cache [compiling](compiled-skills.md) writes), else from its `## Replay` block. A SKILL.md with neither is not replayable, and `scaffold-pocket test` names the missing block. An AI given the skill by `get_skill` follows the `## Steps` prose.
 
-Convert YAML skills with `mirroir migrate`: it writes the prose steps and a `## Replay` block holding the YAML steps verbatim.
+Convert YAML skills with `scaffold-pocket migrate`: it writes the prose steps and a `## Replay` block holding the YAML steps verbatim.
 
 ```bash
-mirroir migrate skill.yaml                            # convert a single file
-mirroir migrate --dir path/to/skills/                 # convert all YAML files in a directory
-mirroir migrate --output-dir ./converted/ skill.yaml  # write .md files to alternate directory
-mirroir migrate --dry-run skill.yaml                  # preview without writing
+scaffold-pocket migrate skill.yaml                            # convert a single file
+scaffold-pocket migrate --dir path/to/skills/                 # convert all YAML files in a directory
+scaffold-pocket migrate --output-dir ./converted/ skill.yaml  # write .md files to alternate directory
+scaffold-pocket migrate --dry-run skill.yaml                  # preview without writing
 ```
 
 ### Step File Format
 
-The `## Replay` block, and a `.yaml` step file given to `mirroir test` by path (a CI fixture, or the `ios` block `mirroir-run` hands over), use the YAML step grammar. A step file carries these fields:
+The `## Replay` block, and a `.yaml` step file given to `scaffold-pocket test` by path (a CI fixture, or the `ios` block `pocket-run` hands over), use the YAML step grammar. A step file carries these fields:
 
 ### Required Fields
 
@@ -206,7 +206,7 @@ The step's budget may only narrow the skill's own `budget:`. Every scene step
 is checked before any step runs (`SceneStepGate`): an unknown or invalid scene
 skill, a wider budget, a scene inside `measure`, no configured vision model, or
 a move picker that does not fit the skill refuses the whole run. A scene is
-never compiled, and `mirroir-mcp test` given a `kind: game` skill directly
+never compiled, and `scaffold-pocket test` given a `kind: game` skill directly
 refuses it. Each frame's PNG and a `frames.jsonl` line (OCR, reply, action,
 move-picker answer, touch, tokens) are written under the run's screenshot
 directory.
@@ -266,13 +266,13 @@ A model reading a board is good; a model choosing a chess move is weak. A skill
 that declares `decider: required` splits the two: the model only reads each
 frame into the text its Objective defines (a FEN, for chess), and a program you
 name chooses the action. The program comes from your scenario, never from the
-skill, so a downloaded skill cannot make mirroir run anything:
+skill, so a downloaded skill cannot make Scaffold Pocket run anything:
 
 ```yaml
 - scene: { skill: "chess-vs-computer", max_frames: 100, max_tokens: 400000, max_seconds: 1200, decider: "/path/to/picker --depth 12" }
 ```
 
-or `MIRROIR_SCENE_DECIDER="/path/to/picker --depth 12"` when the step names
+or `SCAFFOLD_POCKET_SCENE_DECIDER="/path/to/picker --depth 12"` when the step names
 none. The command is split on spaces and run without a shell, once per frame:
 
 - stdin: `{"run_id": "<same for the whole scene>", "frame": 1, "reading": "<the model's reading>", "ocr": ["...", ...], "controls": [{"name": "board", "kind": "grid", "cols": 8, "rows": 8}]}`
@@ -376,9 +376,9 @@ Skill files should be validated for:
 
 ## Available Skills
 
-Skills are maintained in the [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repository. Install them via the plugin system (see [Plugin Discovery](#plugin-discovery) above) or clone manually into `~/.mirroir-mcp/skills/`.
+Skills are maintained in the [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repository. Install them via the plugin system (see [Plugin Discovery](#plugin-discovery) above) or clone manually into `~/.scaffold-pocket/skills/`.
 
-The mirroir-skills repository is automatically tagged and released with each mirroir-mcp release. Plugin marketplace installations always get a compatible version. If you cloned manually, run `git pull` after upgrading mirroir-mcp to stay in sync.
+The mirroir-skills repository is automatically tagged and released with each scaffold-pocket release. Plugin marketplace installations always get a compatible version. If you cloned manually, run `git pull` after upgrading scaffold-pocket to stay in sync.
 
 ## Contributing a Skill
 

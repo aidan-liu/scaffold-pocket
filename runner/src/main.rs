@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,10 +14,10 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Entry point for the mirroir-run binary — parses CLI args and dispatches to replay::.
+// ABOUTME: Entry point for the pocket-run binary — parses CLI args and dispatches to replay::.
 // ABOUTME: Returns std::process::ExitCode; never panics, never returns an untyped error.
 
-//! `mirroir-run` is the cross-platform replayer for mirroir `SkillStep` YAML scenarios.
+//! `pocket-run` is the cross-platform replayer for Scaffold Pocket `SkillStep` YAML scenarios.
 //!
 //! It compiles web steps to Playwright `.spec.ts`, drives generic process and HTTP
 //! targets natively in Rust, and evaluates LLM judge steps as a post-hook. See the
@@ -38,7 +39,7 @@ mod baseline_coverage;
 mod compile;
 mod cross_surface_error;
 mod cross_surface_plan;
-/// Test-only: the emitter → runner seam with mirroir-mcp's `generate_skill`.
+/// Test-only: the emitter → runner seam with scaffold-pocket's `generate_skill`.
 #[cfg(test)]
 mod emitted_scenario_contract;
 mod error;
@@ -47,7 +48,7 @@ mod interrupt;
 mod ios_error;
 mod logging;
 mod maestro;
-mod mirroir;
+mod pocket;
 mod oracle;
 mod parser;
 mod replay;
@@ -74,10 +75,10 @@ use crate::error::{Result, RunnerError};
 use crate::interrupt::next_interrupt;
 use crate::logging::init_tracing;
 use crate::maestro::cli::{ImportArgs, run_import};
-use crate::mirroir::lock::LockfileMode;
-use crate::mirroir::pack_install::{PackArgs, run_pack};
-use crate::mirroir::run::{run_mirroir, run_mirroir_autodiscover};
-use crate::mirroir::run_options::{AfterCompose, ComposeMode, MirroirRunOptions};
+use crate::pocket::lock::LockfileMode;
+use crate::pocket::pack_install::{PackArgs, run_pack};
+use crate::pocket::run::{run_pocket, run_pocket_autodiscover};
+use crate::pocket::run_options::{AfterCompose, ComposeMode, PocketRunOptions};
 use crate::oracle::baseline::BaselineMode;
 use crate::oracle::drift::{DriftVerdict, detect_drift};
 use crate::parser::drift_thresholds::UnitRatio;
@@ -105,16 +106,16 @@ enum Command {
     /// DRIFT becomes a `git diff` and the next run is green. Refuses to run
     /// in CI.
     Accept(AcceptArgs),
-    /// Manage the archetype packs installed under `~/.mirroir/skills/`.
+    /// Manage the archetype packs installed under `~/.pocket/skills/`.
     Pack(PackArgs),
-    /// Convert another tool's tests into mirroir-run scenarios:
+    /// Convert another tool's tests into pocket-run scenarios:
     /// `import maestro <flow.yaml>... [-o <dir>]`.
     Import(ImportArgs),
 }
 
-/// Cross-platform replayer for mirroir `SkillStep` YAML scenarios.
+/// Cross-platform replayer for Scaffold Pocket `SkillStep` YAML scenarios.
 #[derive(Parser, Debug)]
-#[command(name = "mirroir-run", version, about, long_about = None)]
+#[command(name = "pocket-run", version, about, long_about = None)]
 #[command(args_conflicts_with_subcommands = true, subcommand_negates_reqs = true)]
 #[command(group(
     ArgGroup::new("mode")
@@ -185,14 +186,14 @@ struct Cli {
     #[arg(long, default_value = "0.2")]
     levenshtein_threshold: UnitRatio,
 
-    /// Scenario set to run. When omitted, the `.mirroir/` pipeline honors the
+    /// Scenario set to run. When omitted, the `.pocket/` pipeline honors the
     /// config's `default_set` (falling back to `must_pass`); the `--sample`
     /// path defaults to `must_pass`.
     #[arg(long, value_enum)]
     scenarios: Option<ScenarioSet>,
 
     /// Path to the JSON report artifact.
-    #[arg(long, default_value = "mirroir-run-report.json")]
+    #[arg(long, default_value = "pocket-run-report.json")]
     report: PathBuf,
 
     /// Path to the mirroir-skills checkout.
@@ -200,37 +201,37 @@ struct Cli {
     /// Supplies the global layer of the drift threshold hierarchy: the runner
     /// reads `<skills>/drift-defaults.yaml` when the sample directory does not
     /// carry one of its own.
-    #[arg(long, env = "MIRROIR_SKILLS")]
+    #[arg(long, env = "SCAFFOLD_POCKET_SKILLS")]
     skills: Option<PathBuf>,
 
-    /// Path to a `.mirroir/mirroir.yaml` file. Overrides cwd-based discovery.
+    /// Path to a `.pocket/pocket.yaml` file. Overrides cwd-based discovery.
     ///
-    /// When unset, a bare `mirroir-run` invocation walks `cwd ↑` looking for
-    /// `<ancestor>/.mirroir/mirroir.yaml` and drives the entire `.mirroir/`
+    /// When unset, a bare `pocket-run` invocation walks `cwd ↑` looking for
+    /// `<ancestor>/.pocket/pocket.yaml` and drives the entire `.pocket/`
     /// pipeline from that file: parse, archetype resolution against
-    /// `~/.mirroir/skills/`, lockfile freshness check, compose into
-    /// `.mirroir/.build/`, then replay each sample through the existing
+    /// `~/.pocket/skills/`, lockfile freshness check, compose into
+    /// `.pocket/.build/`, then replay each sample through the existing
     /// `run_sample` machinery.
     #[arg(long)]
     config: Option<PathBuf>,
 
-    /// Skip loading `mirroir.local.yaml` (CI-friendly).
+    /// Skip loading `pocket.local.yaml` (CI-friendly).
     #[arg(long)]
     no_local: bool,
 
-    /// Compose `.mirroir/.build/` and exit without replaying.
+    /// Compose `.pocket/.build/` and exit without replaying.
     #[arg(long, conflicts_with = "no_compose")]
     compose_only: bool,
 
-    /// Delete `.mirroir/.build/` and recompose from scratch before replaying.
+    /// Delete `.pocket/.build/` and recompose from scratch before replaying.
     #[arg(long, conflicts_with = "no_compose")]
     recompose: bool,
 
-    /// Skip compose; reuse the existing `.mirroir/.build/` tree as-is.
+    /// Skip compose; reuse the existing `.pocket/.build/` tree as-is.
     #[arg(long)]
     no_compose: bool,
 
-    /// CI gate: error when `mirroir.lock` is missing or stale vs `mirroir.yaml`.
+    /// CI gate: error when `pocket.lock` is missing or stale vs `pocket.yaml`.
     #[arg(long, conflicts_with = "frozen")]
     locked: bool,
 
@@ -241,7 +242,7 @@ struct Cli {
 
 fn main() -> ExitCode {
     if let Err(init_err) = init_tracing() {
-        eprintln!("mirroir-run: failed to initialize tracing: {init_err}");
+        eprintln!("pocket-run: failed to initialize tracing: {init_err}");
         return ExitCode::FAILURE;
     }
 
@@ -254,13 +255,13 @@ fn main() -> ExitCode {
         scenarios = ?cli.scenarios,
         report = ?cli.report,
         skills = ?cli.skills,
-        "mirroir-run starting"
+        "pocket-run starting"
     );
 
     let runtime = match TokioRuntimeBuilder::new_multi_thread().enable_all().build() {
         Ok(rt) => rt,
         Err(err) => {
-            eprintln!("mirroir-run: failed to build tokio runtime: {err}");
+            eprintln!("pocket-run: failed to build tokio runtime: {err}");
             return ExitCode::FAILURE;
         }
     };
@@ -282,14 +283,14 @@ fn main() -> ExitCode {
     });
     match outcome {
         Ok(verdict) => {
-            info!(verdict = %verdict, exit_code = verdict.exit_code(), "mirroir-run finished");
+            info!(verdict = %verdict, exit_code = verdict.exit_code(), "pocket-run finished");
             ExitCode::from(verdict.exit_code())
         }
         Err(e) => {
             error!(
                 error = &e as &dyn StdError,
                 exit_code = e.exit_code(),
-                "mirroir-run failed"
+                "pocket-run failed"
             );
             ExitCode::from(e.exit_code())
         }
@@ -346,8 +347,8 @@ async fn run(cli: &Cli) -> Result<RunVerdict> {
         return run_sample(dir, cli.scenarios.unwrap_or(ScenarioSet::MustPass), roots).await;
     }
 
-    // .mirroir/ pipeline — explicit --config OR bare invocation with autodiscovery.
-    let mirroir_options = MirroirRunOptions {
+    // .pocket/ pipeline — explicit --config OR bare invocation with autodiscovery.
+    let pocket_options = PocketRunOptions {
         lockfile_mode: lockfile_mode_from_cli(cli),
         compose: compose_mode_from_cli(cli),
         after_compose: if cli.compose_only {
@@ -358,17 +359,17 @@ async fn run(cli: &Cli) -> Result<RunVerdict> {
         no_local: cli.no_local,
     };
     if let Some(path) = &cli.config {
-        return run_mirroir(path, cli.scenarios, mirroir_options, &cli.report, roots).await;
+        return run_pocket(path, cli.scenarios, pocket_options, &cli.report, roots).await;
     }
 
     let cwd = std_env::current_dir().map_err(|source| RunnerError::Io {
         context: "read current working directory".to_owned(),
         source,
     })?;
-    run_mirroir_autodiscover(&cwd, cli.scenarios, mirroir_options, &cli.report, roots).await
+    run_pocket_autodiscover(&cwd, cli.scenarios, pocket_options, &cli.report, roots).await
 }
 
-/// Implements `mirroir-run --emit <format> <path>`.
+/// Implements `pocket-run --emit <format> <path>`.
 ///
 /// Prints one line per emitted spec so the paths are pipeable, and returns
 /// [`RunVerdict::Pass`] — compiling is not a verdict about the system under
@@ -418,7 +419,7 @@ fn lockfile_mode_from_cli(cli: &Cli) -> LockfileMode {
     }
 }
 
-/// Implements `mirroir-run --diff-text <baseline> <current>`.
+/// Implements `pocket-run --diff-text <baseline> <current>`.
 ///
 /// Reads both files, computes drift, prints a one-line verdict to stdout, and
 /// returns [`RunVerdict::Drift`] when drift exceeded the configured threshold —

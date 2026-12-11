@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -21,7 +22,7 @@ import Testing
 @testable import HelperLib
 
 /// An archived object that keeps its fields as its own keys, the way a private class does.
-@objc(MirroirFakeStoredRequest) private final class FakeStoredRequest: NSObject, NSCoding {
+@objc(PocketFakeStoredRequest) private final class FakeStoredRequest: NSObject, NSCoding {
     let fields: [String: String]
     init(_ fields: [String: String]) { self.fields = fields }
     func encode(with coder: NSCoder) { for (key, value) in fields { coder.encode(value as NSString, forKey: key) } }

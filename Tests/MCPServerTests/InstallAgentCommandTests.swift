@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,11 +14,11 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for `mirroir-mcp install-agent`: the LaunchAgent it writes, and what it refuses or leaves untouched.
+// ABOUTME: Tests for `scaffold-pocket install-agent`: the LaunchAgent it writes, and what it refuses or leaves untouched.
 // ABOUTME: Runs against a temporary directory; nothing is written under the real home and launchctl is never called.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class InstallAgentCommandTests: XCTestCase {
 
@@ -28,7 +29,7 @@ final class InstallAgentCommandTests: XCTestCase {
     override func setUpWithError() throws {
         directory = NSTemporaryDirectory() + "install-agent-" + UUID().uuidString
         try FileManager.default.createDirectory(atPath: directory + "/bin", withIntermediateDirectories: true)
-        binary = directory + "/bin/mirroir-mcp"
+        binary = directory + "/bin/scaffold-pocket"
         try FileManager.default.copyItem(atPath: "/usr/bin/true", toPath: binary)
     }
 
@@ -49,7 +50,7 @@ final class InstallAgentCommandTests: XCTestCase {
 
     private func paths(executable: String? = nil) -> InstallAgentPaths {
         InstallAgentPaths(
-            executable: executable ?? binary, bundle: directory + "/config/mirroir serve.app",
+            executable: executable ?? binary, bundle: directory + "/config/scaffold-pocket serve.app",
             plist: directory + "/LaunchAgents/agent.plist",
             tokenFile: directory + "/config/serve-token", viewerPasswordFile: directory + "/config/viewer-password",
             log: directory + "/config/serve.log")
@@ -65,9 +66,9 @@ final class InstallAgentCommandTests: XCTestCase {
         XCTAssertEqual(outcome.exitCode, 0, outcome.standardError)
 
         let plist = try decode(try Data(contentsOf: URL(fileURLWithPath: paths().plist)))
-        XCTAssertEqual(plist["Label"] as? String, "dev.mirroir.serve")
+        XCTAssertEqual(plist["Label"] as? String, "tech.scaffold-ai.pocket.serve")
         XCTAssertEqual(plist["ProgramArguments"] as? [String],
-                       [paths().bundle + "/Contents/MacOS/mirroir serve", "serve", "--port", "9100"])
+                       [paths().bundle + "/Contents/MacOS/scaffold-pocket serve", "serve", "--port", "9100"])
         XCTAssertEqual(plist["RunAtLoad"] as? Bool, true)
         XCTAssertEqual((plist["KeepAlive"] as? [String: Bool])?["SuccessfulExit"], false)
         XCTAssertEqual(plist["LimitLoadToSessionType"] as? String, "Aqua")
@@ -79,9 +80,9 @@ final class InstallAgentCommandTests: XCTestCase {
     func testTheOutputNamesTheCertificateAndTheGrants() {
         let outcome = install()
         XCTAssertEqual(outcome.exitCode, 0, outcome.standardError)
-        XCTAssertTrue(outcome.standardOutput.contains("\"mirroir serve local signing\""), outcome.standardOutput)
+        XCTAssertTrue(outcome.standardOutput.contains("\"scaffold-pocket serve local signing\""), outcome.standardOutput)
         XCTAssertTrue(outcome.standardOutput.contains("Always Allow"))
-        XCTAssertTrue(outcome.standardOutput.contains("launchctl kickstart -k gui/$(id -u)/dev.mirroir.serve"))
+        XCTAssertTrue(outcome.standardOutput.contains("launchctl kickstart -k gui/$(id -u)/tech.scaffold-ai.pocket.serve"))
         XCTAssertFalse(outcome.standardOutput.contains("tccutil"), "nothing to reset on a first install")
     }
 
@@ -90,12 +91,12 @@ final class InstallAgentCommandTests: XCTestCase {
     func testReplacingAnAdHocBundleSaysToResetItsGrants() {
         let outcome = install(replacingAdHoc: true)
         XCTAssertEqual(outcome.exitCode, 0, outcome.standardError)
-        XCTAssertTrue(outcome.standardOutput.contains("tccutil reset All dev.mirroir.serve"), outcome.standardOutput)
+        XCTAssertTrue(outcome.standardOutput.contains("tccutil reset All tech.scaffold-ai.pocket.serve"), outcome.standardOutput)
     }
 
     /// The arguments the agent runs must be ones `serve` accepts.
     func testTheAgentsArgumentsParseAsAServeCommandLine() throws {
-        let job = InstallAgentCommand.plist(executable: "/x/mirroir-mcp", port: 9100, logPath: "/x/log")
+        let job = InstallAgentCommand.plist(executable: "/x/scaffold-pocket", port: 9100, logPath: "/x/log")
         let arguments = try XCTUnwrap(job["ProgramArguments"] as? [String])
         XCTAssertEqual(arguments[1], ServeCommand.commandName)
         XCTAssertEqual(try ServeCommand.parseArguments(Array(arguments.dropFirst(2))).port, 9100)
@@ -132,12 +133,12 @@ final class InstallAgentCommandTests: XCTestCase {
     }
 
     func testAnNpxCopyIsRefused() {
-        let npx = paths(executable: "/Users/someone/.npm/_npx/abc123/node_modules/mirroir-mcp/bin/mirroir-mcp")
+        let npx = paths(executable: "/Users/someone/.npm/_npx/abc123/node_modules/scaffold-pocket/bin/scaffold-pocket")
         let outcome = install(paths: npx)
         XCTAssertEqual(outcome.exitCode, 1)
         XCTAssertEqual(outcome.standardError,
                        "This copy runs from the npx cache, whose path changes. Install with Homebrew first: "
-                       + "brew install jfarcand/tap/mirroir-mcp")
+                       + "brew install jfarcand/tap/scaffold-pocket")
         XCTAssertFalse(FileManager.default.fileExists(atPath: npx.plist))
         XCTAssertFalse(FileManager.default.fileExists(atPath: npx.tokenFile))
     }
@@ -203,7 +204,7 @@ final class InstallAgentCommandTests: XCTestCase {
         XCTAssertThrowsError(try InstallAgentCommand.parseArguments(["--public-url", "http://phone.example.com"]))
         XCTAssertThrowsError(try InstallAgentCommand.parseArguments(["--tls-cert", "/c.pem"]))
 
-        let job = InstallAgentCommand.plist(executable: "/x/mirroir-mcp", port: 9100, logPath: "/x/log",
+        let job = InstallAgentCommand.plist(executable: "/x/scaffold-pocket", port: 9100, logPath: "/x/log",
                                             publicMode: publicMode)
         let arguments = try XCTUnwrap(job["ProgramArguments"] as? [String])
         XCTAssertEqual(try ServeCommand.parseArguments(Array(arguments.dropFirst(2))).publicMode, publicMode,
@@ -223,7 +224,7 @@ final class InstallAgentCommandTests: XCTestCase {
             ["--public-url", "https://abc123.relay.example", "--relay-ca-file", "/ca/root.pem"]))
         XCTAssertThrowsError(try InstallAgentCommand.parseArguments(["--relay-ca-file"]))
 
-        let job = InstallAgentCommand.plist(executable: "/x/mirroir-mcp", port: 9100, logPath: "/x/log",
+        let job = InstallAgentCommand.plist(executable: "/x/scaffold-pocket", port: 9100, logPath: "/x/log",
                                             publicMode: config.publicMode, relay: config.relay)
         let arguments = try XCTUnwrap(job["ProgramArguments"] as? [String])
         XCTAssertEqual(Array(arguments.suffix(3)), ["--relay", "--relay-ca-file", "/ca/root.pem"])
@@ -243,7 +244,7 @@ final class InstallAgentCommandTests: XCTestCase {
         var outcome = InstallAgentCommand.install(config: parsed, paths: paths(), sign: signed,
                                                   isAdHocSigned: { _ in false }, viewerSetting: false)
         XCTAssertEqual(outcome.exitCode, 0, outcome.standardError)
-        for expected in ["Relay: the agent also holds a tunnel", "mirroir-mcp relay enroll", "relay status"] {
+        for expected in ["Relay: the agent also holds a tunnel", "scaffold-pocket relay enroll", "relay status"] {
             XCTAssertTrue(outcome.standardOutput.contains(expected), "missing \(expected)")
         }
         var plist = try decode(try Data(contentsOf: URL(fileURLWithPath: paths().plist)))
@@ -272,7 +273,7 @@ final class InstallAgentCommandTests: XCTestCase {
                                                   isAdHocSigned: { _ in false }, viewerSetting: false)
         XCTAssertEqual(outcome.exitCode, 0, outcome.standardError)
         let text = outcome.standardOutput
-        for expected in ["https://phone.example.com/mcp", "mirroir-mcp auth approve", "forward TCP 443",
+        for expected in ["https://phone.example.com/mcp", "scaffold-pocket auth approve", "forward TCP 443",
                          "--deploy-hook", "-m 0600", "auth client add", "https://phone.example.com/viewer/"] {
             XCTAssertTrue(text.contains(expected), "missing \(expected) in \(text)")
         }

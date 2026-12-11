@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A key store in memory. Stands in for the key files, so a test can see the order of what the command does.
 final class InMemoryKeyStore: RelayDeviceKeyStoring, @unchecked Sendable {

@@ -9,9 +9,9 @@ loop's mechanics deterministically, never play quality:
   advances exactly one frame per touch: MOVE walks to GOAL on the fourth
   frame, FIRE on the first frame shows DEFAITE.
 - `fixtures/stub_vision.py` stands in for the vision model (test-only): it
-  always names MOVE at 24050 tokens a frame. Point `MIRROIR_SCENE_AGENT` at
+  always names MOVE at 24050 tokens a frame. Point `SCAFFOLD_POCKET_SCENE_AGENT` at
   `ollama:scene-stub` and run it on port 11434.
-- The scene skills live in `skills/`; `MIRROIR_SKILLS` must name a directory
+- The scene skills live in `skills/`; `SCAFFOLD_POCKET_SKILLS` must name a directory
   holding them and the global `drift-defaults.yaml`.
 
 | Scenario | Expected |

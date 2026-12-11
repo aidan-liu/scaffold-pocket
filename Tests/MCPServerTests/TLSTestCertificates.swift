@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import Foundation
 import Security
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A temporary directory of PEM files. Named-curve EC keys throughout:
 /// LibreSSL's `req -newkey ec` writes explicit curve parameters, which the
@@ -99,10 +100,10 @@ final class TLSTestCertificates {
     func makeChain(subjectAltName: String = "DNS:localhost,IP:127.0.0.1", leaf: LeafValidity = .current) throws {
         try ecKey("root.key")
         try run(["req", "-x509", "-new", "-sha256", "-key", "root.key", "-out", "root.pem", "-days", Self.validityDays,
-                 "-subj", "/CN=mirroir test root",
+                 "-subj", "/CN=scaffold-pocket test root",
                  "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign,cRLSign"])
         try ecKey("int.key")
-        try run(["req", "-new", "-key", "int.key", "-out", "int.csr", "-subj", "/CN=mirroir test intermediate"])
+        try run(["req", "-new", "-key", "int.key", "-out", "int.csr", "-subj", "/CN=scaffold-pocket test intermediate"])
         try write("int.ext", "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n")
         try run(["x509", "-req", "-sha256", "-in", "int.csr", "-CA", "root.pem", "-CAkey", "root.key", "-set_serial", "2",
                  "-out", "int.pem", "-days", Self.validityDays, "-extfile", "int.ext"])

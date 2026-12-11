@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Mirrors the runner's version seam: other majors refused, newer minors parsed, floats rejected.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class AppMdSchemaVersionTests: XCTestCase {
 
@@ -106,7 +107,7 @@ final class AppMdSchemaVersionTests: XCTestCase {
     /// the lookup carries the file and reason a tool result reports.
     func testTheLoaderReportsARefusedAppMdForTheApp() throws {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-appmd-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-appmd-\(UUID().uuidString)")
         try FileManager.default.createDirectory(
             at: dir.appendingPathComponent("gate"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }

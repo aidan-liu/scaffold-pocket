@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Proves `mirroir test` reports only what it checked: it never rewrites a .compiled.json,
+// ABOUTME: Proves `scaffold-pocket test` reports only what it checked: it never rewrites a .compiled.json,
 // ABOUTME: and an AI-only step it cannot evaluate fails the skill with a distinct reason, live or compiled.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TestRunnerHonestyTests: XCTestCase {
 
@@ -79,7 +80,7 @@ final class TestRunnerHonestyTests: XCTestCase {
         XCTAssertEqual(CompiledSkillIO.sha256(data: try compiledBytes(for: stale)), staleBefore)
     }
 
-    func testMirroirTestRunLeavesTheCompiledFileByteForByte() throws {
+    func testPocketTestRunLeavesTheCompiledFileByteForByte() throws {
         let skill = try write("flow.yaml", "name: Flow\nsteps:\n  - home\n")
         try saveCompiled(for: skill, width: 0, height: 0)
         let before = CompiledSkillIO.sha256(data: try compiledBytes(for: skill))

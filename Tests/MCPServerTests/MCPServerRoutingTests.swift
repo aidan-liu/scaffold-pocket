@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class MCPServerRoutingTests: XCTestCase {
 
@@ -51,8 +52,8 @@ final class MCPServerRoutingTests: XCTestCase {
         guard case .object(let serverInfo) = result["serverInfo"] else {
             return XCTFail("Expected serverInfo object")
         }
-        XCTAssertEqual(serverInfo["name"], .string("mirroir-mcp"))
-        XCTAssertEqual(serverInfo["version"], .string(MirroirVersion.current))
+        XCTAssertEqual(serverInfo["name"], .string("scaffold-pocket"))
+        XCTAssertEqual(serverInfo["version"], .string(PocketVersion.current))
 
         guard case .object(let capabilities) = result["capabilities"] else {
             return XCTFail("Expected capabilities object")

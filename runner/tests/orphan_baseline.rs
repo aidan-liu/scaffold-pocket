@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 //! Orphan iOS-baseline regression suite.
 //!
-//! Each test drives the built `mirroir-run` binary against a sample whose
+//! Each test drives the built `pocket-run` binary against a sample whose
 //! `baselines/` directory either is or is not read by the scenarios it declares.
 
 mod common;
@@ -119,8 +120,8 @@ fn a_baseline_named_by_an_unselected_tier_still_runs_the_other_tier() -> Result<
             "version: 1\nname: parity\nsteps:\n",
             "  - cross_surface:\n",
             "      response_files:\n",
-            "        - \"${MIRROIR_SAMPLE_DIR}/baselines/parity.web.txt\"\n",
-            "        - \"${MIRROIR_SAMPLE_DIR}/baselines/parity.ios.txt\"\n",
+            "        - \"${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/parity.web.txt\"\n",
+            "        - \"${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/parity.ios.txt\"\n",
             "      min_similarity: 0.5\n",
         ),
     )?;

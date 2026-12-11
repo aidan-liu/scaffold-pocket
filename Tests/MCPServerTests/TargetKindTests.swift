@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Each target kind registers exactly one name, with the profile that name maps to.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TargetKindTests: XCTestCase {
 
@@ -45,7 +46,7 @@ final class TargetKindTests: XCTestCase {
     func testAGenericWindowEntryIsToldToBecomeMacOSApp() {
         let message = TargetKind.unknownTypeMessage(type: "generic-window", name: "claude")
         XCTAssertEqual(message, "target 'claude' is skipped: its type 'generic-window' is unknown. "
-            + "Change its \"type\" to \"macos-app\" in targets.json, then restart mirroir-mcp.")
+            + "Change its \"type\" to \"macos-app\" in targets.json, then restart scaffold-pocket.")
     }
 
     func testAnyOtherUnknownTypeIsGivenTheAcceptedTypes() {

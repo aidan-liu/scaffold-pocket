@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 extension SkillFileLoaderTests {
 
@@ -159,11 +160,11 @@ extension SkillFileLoaderTests {
     // MARK: - ${VAR} placeholders
 
     func testCompiledLabelPlaceholdersResolveOnlyWhenLoadingToRun() throws {
-        setenv("MIRROIR_LOADER_TEST_USER", "alice", 1)
-        defer { unsetenv("MIRROIR_LOADER_TEST_USER") }
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_USER", "alice", 1)
+        defer { unsetenv("SCAFFOLD_POCKET_LOADER_TEST_USER") }
         let md = try write("login.md", loginMd)
         try saveCompiled(for: md, steps: [
-            CompiledStep(index: 0, type: "type", label: "${MIRROIR_LOADER_TEST_USER}",
+            CompiledStep(index: 0, type: "type", label: "${SCAFFOLD_POCKET_LOADER_TEST_USER}",
                          hints: .passthrough()),
         ])
 
@@ -171,18 +172,18 @@ extension SkillFileLoaderTests {
         let placeholders = try SkillFileLoader.load(filePath: md, substitutingEnv: false)
 
         XCTAssertEqual(toRun.steps.first?.labelValue, "alice")
-        XCTAssertEqual(placeholders.steps.first?.labelValue, "${MIRROIR_LOADER_TEST_USER}")
+        XCTAssertEqual(placeholders.steps.first?.labelValue, "${SCAFFOLD_POCKET_LOADER_TEST_USER}")
     }
 
     func testAPlaceholderValueKeepsItsOwnQuotesOnReplay() throws {
-        setenv("MIRROIR_LOADER_TEST_QUOTED", "'s3cret'", 1)
-        defer { unsetenv("MIRROIR_LOADER_TEST_QUOTED") }
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_QUOTED", "'s3cret'", 1)
+        defer { unsetenv("SCAFFOLD_POCKET_LOADER_TEST_QUOTED") }
         let md = try write("login.md", loginMd)
         try saveCompiled(for: md, steps: [
-            CompiledStep(index: 0, type: "type", label: "${MIRROIR_LOADER_TEST_QUOTED}",
+            CompiledStep(index: 0, type: "type", label: "${SCAFFOLD_POCKET_LOADER_TEST_QUOTED}",
                          hints: .passthrough()),
             CompiledStep(index: 1, type: "drag",
-                         label: "{ from: \"${MIRROIR_LOADER_TEST_QUOTED}\", to: \"Trash\" }",
+                         label: "{ from: \"${SCAFFOLD_POCKET_LOADER_TEST_QUOTED}\", to: \"Trash\" }",
                          hints: .passthrough()),
         ])
 
@@ -230,10 +231,10 @@ extension SkillFileLoaderTests {
     }
 
     func testCompilingKeepsPlaceholdersOutOfTheCompiledFile() throws {
-        setenv("MIRROIR_LOADER_TEST_SECRET", "hunter2", 1)
-        defer { unsetenv("MIRROIR_LOADER_TEST_SECRET") }
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_SECRET", "hunter2", 1)
+        defer { unsetenv("SCAFFOLD_POCKET_LOADER_TEST_SECRET") }
         let yaml = try write("secret.yaml",
-                             "name: Secret\nsteps:\n  - type: \"${MIRROIR_LOADER_TEST_SECRET}\"\n")
+                             "name: Secret\nsteps:\n  - type: \"${SCAFFOLD_POCKET_LOADER_TEST_SECRET}\"\n")
         let skill = try SkillFileLoader.load(filePath: yaml)
         XCTAssertEqual(skill.steps.first?.labelValue, "hunter2")
 
@@ -247,45 +248,45 @@ extension SkillFileLoaderTests {
             skill: skill, executor: executor, recordingDescriber: recording,
             filePath: yaml, windowWidth: 430, windowHeight: 942, orientation: "portrait"))
 
-        XCTAssertEqual(compiled.steps.first?.label, "${MIRROIR_LOADER_TEST_SECRET}")
+        XCTAssertEqual(compiled.steps.first?.label, "${SCAFFOLD_POCKET_LOADER_TEST_SECRET}")
     }
 
     func testARecordedValueGetsItsPlaceholderBackOnlyWhenWhole() {
-        setenv("MIRROIR_LOADER_TEST_PASS", "hunter2", 1)
-        defer { unsetenv("MIRROIR_LOADER_TEST_PASS") }
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_PASS", "hunter2", 1)
+        defer { unsetenv("SCAFFOLD_POCKET_LOADER_TEST_PASS") }
         let source = """
-            1. Type ${MIRROIR_LOADER_TEST_PASS} in Password
-            2. Turn Wi-Fi ${MIRROIR_LOADER_TEST_WIFI:-on}
-            3. Leave ${MIRROIR_LOADER_TEST_NOT_SET} alone
+            1. Type ${SCAFFOLD_POCKET_LOADER_TEST_PASS} in Password
+            2. Turn Wi-Fi ${SCAFFOLD_POCKET_LOADER_TEST_WIFI:-on}
+            3. Leave ${SCAFFOLD_POCKET_LOADER_TEST_NOT_SET} alone
             """
 
         XCTAssertEqual(EnvPlaceholders.placeholder(resolvingTo: "hunter2", in: source),
-                       "${MIRROIR_LOADER_TEST_PASS}")
+                       "${SCAFFOLD_POCKET_LOADER_TEST_PASS}")
         // A default is written in the skill itself: labels equal to it stay as they are.
         XCTAssertNil(EnvPlaceholders.placeholder(resolvingTo: "on", in: source))
         // A value inside a longer label is left alone: "Done" must not become D${...}e.
         XCTAssertNil(EnvPlaceholders.placeholder(resolvingTo: "Done", in: source))
-        XCTAssertNil(EnvPlaceholders.placeholder(resolvingTo: "${MIRROIR_LOADER_TEST_NOT_SET}",
+        XCTAssertNil(EnvPlaceholders.placeholder(resolvingTo: "${SCAFFOLD_POCKET_LOADER_TEST_NOT_SET}",
                                                in: source))
     }
 
     func testQuotedAndStructuredLabelsGetTheirPlaceholdersFieldByField() {
-        setenv("MIRROIR_LOADER_TEST_PASS", "hunter2", 1)
-        setenv("MIRROIR_LOADER_TEST_USER", "jane", 1)
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_PASS", "hunter2", 1)
+        setenv("SCAFFOLD_POCKET_LOADER_TEST_USER", "jane", 1)
         defer {
-            unsetenv("MIRROIR_LOADER_TEST_PASS")
-            unsetenv("MIRROIR_LOADER_TEST_USER")
+            unsetenv("SCAFFOLD_POCKET_LOADER_TEST_PASS")
+            unsetenv("SCAFFOLD_POCKET_LOADER_TEST_USER")
         }
-        let source = "Type ${MIRROIR_LOADER_TEST_PASS}, wait for ${MIRROIR_LOADER_TEST_USER}"
+        let source = "Type ${SCAFFOLD_POCKET_LOADER_TEST_PASS}, wait for ${SCAFFOLD_POCKET_LOADER_TEST_USER}"
         func stored(_ type: String, _ label: String) -> String? {
             SkillParser.parseStep(key: type, rawValue: label)
                 .mappingValues { EnvPlaceholders.placeholder(resolvingTo: $0, in: source) ?? $0 }
                 .replayValue
         }
 
-        XCTAssertEqual(stored("type", "\"hunter2\""), "${MIRROIR_LOADER_TEST_PASS}")
+        XCTAssertEqual(stored("type", "\"hunter2\""), "${SCAFFOLD_POCKET_LOADER_TEST_PASS}")
         XCTAssertEqual(stored("wait_for", "\"jane\" timeout: 10"),
-                       "\"${MIRROIR_LOADER_TEST_USER}\" timeout: 10")
+                       "\"${SCAFFOLD_POCKET_LOADER_TEST_USER}\" timeout: 10")
         XCTAssertEqual(stored("tap", "Done"), "Done")
     }
 

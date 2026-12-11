@@ -9,15 +9,15 @@ The relay forwards TLS as it is. The certificate and its private key, the OAuth 
 ## What you need
 
 - A relay and its URL, and either an account on it or a one-time enrolment token from its operator.
-- A certificate on your Mac for the hostname the relay assigns you, in the same files public mode uses (`~/.mirroir-mcp/tls/`). The relay does not hold it and cannot issue it for you.
-- Nothing else: the device key is made in the Secure Enclave when the Mac has one, otherwise in software, and is kept in `~/.mirroir-mcp/relay/` in a file only you can read. With a Secure Enclave the file is useless on another Mac.
+- A certificate on your Mac for the hostname the relay assigns you, in the same files public mode uses (`~/.scaffold-pocket/tls/`). The relay does not hold it and cannot issue it for you.
+- Nothing else: the device key is made in the Secure Enclave when the Mac has one, otherwise in software, and is kept in `~/.scaffold-pocket/relay/` in a file only you can read. With a Secure Enclave the file is useless on another Mac.
 
 ## Enrol
 
 **With an account.**
 
 ```bash
-mirroir-mcp relay enroll --relay https://tunnel.relay.example
+scaffold-pocket relay enroll --relay https://tunnel.relay.example
 ```
 
 The command shows an address on the relay, a code and a fingerprint. Open the address, sign in, type the code, and check that the page shows the same fingerprint. The command then shows the account the relay names and asks you to type `yes`. The relay supplies that name; your Mac cannot check it.
@@ -27,12 +27,12 @@ If the relay is busy the command waits and tries again; the code stays good. If 
 **With a token.**
 
 ```bash
-printf '%s' '<token>' | mirroir-mcp relay enroll --relay https://tunnel.relay.example --token-stdin
+printf '%s' '<token>' | scaffold-pocket relay enroll --relay https://tunnel.relay.example --token-stdin
 ```
 
-The token can also come from `--token <token>` (it ends up in your shell history) or from the `MIRROIR_RELAY_TOKEN` environment variable. It is used once and is never written to disk or to a log.
+The token can also come from `--token <token>` (it ends up in your shell history) or from the `SCAFFOLD_POCKET_RELAY_TOKEN` environment variable. It is used once and is never written to disk or to a log.
 
-Enrolling makes this Mac's device key, proves it to the relay, and prints the hostname the relay assigned. The relay's URL and that hostname are stored in `~/.mirroir-mcp/relay/enrolment.json` (mode 0600; it holds no secret). `mirroir-mcp relay status` shows them, the device key's thumbprint, and what the tunnel last did; `mirroir-mcp doctor` checks the same.
+Enrolling makes this Mac's device key, proves it to the relay, and prints the hostname the relay assigned. The relay's URL and that hostname are stored in `~/.scaffold-pocket/relay/enrolment.json` (mode 0600; it holds no secret). `scaffold-pocket relay status` shows them, the device key's thumbprint, and what the tunnel last did; `scaffold-pocket doctor` checks the same.
 
 | Option | Does |
 |---|---|
@@ -44,14 +44,14 @@ Enrolling makes this Mac's device key, proves it to the relay, and prints the ho
 ## Serve
 
 ```bash
-mirroir-mcp serve --relay --public-url https://<assigned hostname>
+scaffold-pocket serve --relay --public-url https://<assigned hostname>
 ```
 
 `--relay` (or `"serveRelay": true` in `settings.json`) needs public mode, and the public URL's host must be the assigned hostname; `serve` refuses to start otherwise and says which one it expected. `--relay-ca-file <path>` (`relayCAFile`) overrides the CA file given at enrolment.
 
-`mirroir-mcp install-agent` takes `--relay` and `--relay-ca-file` too, beside the public mode flags, and writes them into the agent.
+`scaffold-pocket install-agent` takes `--relay` and `--relay-ca-file` too, beside the public mode flags, and writes them into the agent.
 
-Clients then use `https://<assigned hostname>/mcp` exactly as in public mode. The tunnel reconnects by itself, with a growing delay, and `~/.mirroir-mcp/debug.log` has one `relay` line each time it comes up, goes down or stops for good (a revoked device, a second Mac using the same key, a relay that speaks another protocol version). When the tunnel stops, `serve` keeps serving its other listeners.
+Clients then use `https://<assigned hostname>/mcp` exactly as in public mode. The tunnel reconnects by itself, with a growing delay, and `~/.scaffold-pocket/debug.log` has one `relay` line each time it comes up, goes down or stops for good (a revoked device, a second Mac using the same key, a relay that speaks another protocol version). When the tunnel stops, `serve` keeps serving its other listeners.
 
 A relay certificate that does not validate (expired, unknown authority, wrong name) is the one cause with its own rule, the certificate back-off. A running `serve` sends nothing to that relay, tries again every 150 to 300 seconds for as long as it runs, and brings the tunnel up by itself once the certificate validates. The log, `relay status` and `doctor` say so once when it begins and once when it ends, not at every attempt. `relay enroll` does not wait: it fails at once with the certificate error. Only the relay's own certificate is in this rule: a reset, a timeout, a relay that asks this Mac for a client certificate or rejects one, or any other TLS failure gets the ordinary growing delay.
 
@@ -60,4 +60,4 @@ A relay certificate that does not validate (expired, unknown authority, wrong na
 - **Each client keeps its own address.** The tunnel tells the public listener which address the relay saw for each client, so the per-address limits and the log count relayed clients one by one. Only the tunnel can do that: the same claim from any other connection is a refused connection.
 - **The public listener still binds every interface**, on `--public-port`. A relay makes the inbound port unnecessary; your firewall or router decides whether it is reachable.
 - **The connection to the relay is TLS 1.3**, checked against the system roots (and `--ca-file`). There is no option to skip that check. A certificate that fails it gets no HELLO, no token and no key material.
-- **To remove it:** delete `~/.mirroir-mcp/relay/` and revoke the device on the relay's site, or ask its operator. `uninstall-mirroir.sh` removes the directory too.
+- **To remove it:** delete `~/.scaffold-pocket/relay/` and revoke the device on the relay's site, or ask its operator. `uninstall-scaffold-pocket.sh` removes the directory too.

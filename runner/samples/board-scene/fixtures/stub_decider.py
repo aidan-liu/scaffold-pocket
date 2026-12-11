@@ -5,7 +5,7 @@
 
 Usage: stub_decider.py MODE
 
-mirroir-mcp runs the decider once per frame with no shell, writes one JSON
+scaffold-pocket runs the decider once per frame with no shell, writes one JSON
 object (run_id, frame, reading, ocr, controls) to its stdin and reads one
 action from its stdout. MODE picks the action:
 
@@ -15,7 +15,7 @@ action from its stdout. MODE picks the action:
     broken  no output, exit 1                            -> decider_failed
 
 Modes keep the action out of argv: the decider line is split on whitespace and
-quoted into mirroir-mcp's flat step line, where a JSON literal would not survive.
+quoted into scaffold-pocket's flat step line, where a JSON literal would not survive.
 """
 
 import json

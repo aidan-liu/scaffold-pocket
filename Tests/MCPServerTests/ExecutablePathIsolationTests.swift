@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,12 +18,12 @@
 // ABOUTME: The decisions are pure; the re-exec itself is exercised by two live servers on a Mac.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ExecutablePathIsolationTests: XCTestCase {
 
-    private let runDirectory = URL(fileURLWithPath: "/tmp/mirroir-run")
-    private let binary = "/opt/homebrew/bin/mirroir-mcp"
+    private let runDirectory = URL(fileURLWithPath: "/tmp/pocket-run")
+    private let binary = "/opt/homebrew/bin/scaffold-pocket"
 
     func testAProcessRunningAloneKeepsItsPath() {
         let live = [ExecutablePathIsolation.RunningProcess(pid: 10, path: binary),
@@ -38,7 +39,7 @@ final class ExecutablePathIsolationTests: XCTestCase {
                     ExecutablePathIsolation.RunningProcess(pid: 42, path: binary)]
         let path = ExecutablePathIsolation.isolatedPath(
             ownPID: 42, ownPath: binary, live: live, runDirectory: runDirectory)
-        XCTAssertEqual(path?.path, "/tmp/mirroir-run/42/mirroir-mcp")
+        XCTAssertEqual(path?.path, "/tmp/pocket-run/42/scaffold-pocket")
     }
 
     func testOnlyDirectoriesOfDeadProcessesAreStale() {

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 //! Silent-pass regression suite.
 //!
-//! Each test drives the built `mirroir-run` binary against a scenario that
+//! Each test drives the built `pocket-run` binary against a scenario that
 //! used to exit 0 while evaluating nothing, and asserts the runner now refuses
 //! to call it a pass.
 
@@ -177,7 +178,7 @@ fn a_launch_outside_an_ios_block_fails_beside_a_passing_check() -> Result<(), St
     Ok(())
 }
 
-/// Plant a `.mirroir/` plan whose only entry lives under `plan.nice_to_pass`,
+/// Plant a `.pocket/` plan whose only entry lives under `plan.nice_to_pass`,
 /// optionally with a `default_set:` line. The entry is a local sample whose
 /// directory exists but carries no `SAMPLE.md`, so selecting it fails loudly
 /// on the manifest rather than on composition.
@@ -185,10 +186,10 @@ fn plant_nice_to_pass_only_plan(
     sandbox: &Sandbox,
     default_set: Option<&str>,
 ) -> Result<String, String> {
-    sandbox.write(".mirroir/samples/demo/scenarios/.keep", "")?;
+    sandbox.write(".pocket/samples/demo/scenarios/.keep", "")?;
     let default_line = default_set.map_or_else(String::new, |set| format!("default_set: {set}\n"));
     sandbox.write(
-        ".mirroir/mirroir.yaml",
+        ".pocket/pocket.yaml",
         &format!(
             concat!(
                 "version: 1\n",
@@ -277,10 +278,10 @@ fn default_set_all_selects_the_entry_the_bare_run_filtered_out() -> Result<(), S
 #[test]
 fn a_set_filtered_entry_is_reported_as_skipped_not_dropped() -> Result<(), String> {
     let sandbox = Sandbox::new()?;
-    sandbox.write(".mirroir/samples/core/scenarios/.keep", "")?;
-    sandbox.write(".mirroir/samples/extra/scenarios/.keep", "")?;
+    sandbox.write(".pocket/samples/core/scenarios/.keep", "")?;
+    sandbox.write(".pocket/samples/extra/scenarios/.keep", "")?;
     let config = sandbox.write(
-        ".mirroir/mirroir.yaml",
+        ".pocket/pocket.yaml",
         concat!(
             "version: 1\n",
             "plan:\n",
@@ -307,7 +308,7 @@ fn a_set_filtered_entry_is_reported_as_skipped_not_dropped() -> Result<(), Strin
         ));
     }
 
-    let report_path = sandbox.path().join("mirroir-run-report.json");
+    let report_path = sandbox.path().join("pocket-run-report.json");
     let report = fs::read_to_string(&report_path).map_err(|e| format!("read run report: {e}"))?;
     if !report.contains("\"skipped\": 1") {
         return Err(format!(
@@ -339,11 +340,11 @@ fn a_set_that_selects_no_scenario_inside_the_sample_is_not_a_pass() -> Result<()
     let sandbox = Sandbox::new()?;
     let config = plant_nice_to_pass_only_plan(&sandbox, Some("nice_to_pass"))?;
     sandbox.write(
-        ".mirroir/samples/demo/scenarios/smoke.yaml",
+        ".pocket/samples/demo/scenarios/smoke.yaml",
         "version: 1\nname: declared pass\nsteps:\n  - report: pass\n",
     )?;
     sandbox.write(
-        ".mirroir/samples/demo/SAMPLE.md",
+        ".pocket/samples/demo/SAMPLE.md",
         concat!(
             "# Demo\n\n",
             "```yaml\n",
@@ -374,7 +375,7 @@ fn a_set_that_selects_no_scenario_inside_the_sample_is_not_a_pass() -> Result<()
         ));
     }
 
-    let report_path = sandbox.path().join("mirroir-run-report.json");
+    let report_path = sandbox.path().join("pocket-run-report.json");
     let report = fs::read_to_string(&report_path).map_err(|e| format!("read run report: {e}"))?;
     if report.contains("\"passed\": 1") {
         return Err(format!(
@@ -391,11 +392,11 @@ fn plant_must_pass_plan(sandbox: &Sandbox, entries: &[(&str, bool)]) -> Result<S
     let mut plan = String::from("version: 1\nplan:\n  must_pass:\n");
     for (name, skip) in entries {
         sandbox.write(
-            &format!(".mirroir/samples/{name}/scenarios/smoke.yaml"),
+            &format!(".pocket/samples/{name}/scenarios/smoke.yaml"),
             "version: 1\nname: declared pass\nsteps:\n  - report: pass\n",
         )?;
         sandbox.write(
-            &format!(".mirroir/samples/{name}/SAMPLE.md"),
+            &format!(".pocket/samples/{name}/SAMPLE.md"),
             concat!(
                 "# Sample\n\n",
                 "```yaml\n",
@@ -418,7 +419,7 @@ fn plant_must_pass_plan(sandbox: &Sandbox, entries: &[(&str, bool)]) -> Result<S
             plan.push_str("      skip: true\n");
         }
     }
-    sandbox.write(".mirroir/mirroir.yaml", &plan)
+    sandbox.write(".pocket/pocket.yaml", &plan)
 }
 
 /// The selection guard counts entries a set *selects*, and an entry marked
@@ -446,7 +447,7 @@ fn a_plan_whose_every_selected_entry_is_skipped_is_not_a_pass() -> Result<(), St
         ));
     }
 
-    let report_path = sandbox.path().join("mirroir-run-report.json");
+    let report_path = sandbox.path().join("pocket-run-report.json");
     let report = fs::read_to_string(&report_path).map_err(|e| format!("read run report: {e}"))?;
     if !report.contains("\"skipped\": 1") {
         return Err(format!(

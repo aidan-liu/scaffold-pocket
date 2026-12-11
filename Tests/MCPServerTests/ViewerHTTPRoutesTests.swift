@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: 404, GET only, /rfb taken by the upgrade alone, the hand-off of each verdict, and the page's response headers.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ViewerHTTPRoutesTests: XCTestCase {
 
@@ -46,7 +47,7 @@ final class ViewerHTTPRoutesTests: XCTestCase {
     private var socketHeaders: [String: String] {
         ["origin": "http://127.0.0.1:\(port)", "upgrade": "websocket", "connection": "Upgrade",
          "sec-websocket-version": "13", "sec-websocket-key": "dGhlIHNhbXBsZSBub25jZQ==",
-         "sec-websocket-protocol": "mirroir.rfb, mirroir.token.\(token)"]
+         "sec-websocket-protocol": "pocket.rfb, pocket.token.\(token)"]
     }
 
     private func refusedStatus(_ upgrade: HTTPUpgrade?) -> Int? {
@@ -112,7 +113,7 @@ final class ViewerHTTPRoutesTests: XCTestCase {
         headers["origin"] = nil
         XCTAssertEqual(refusedStatus(responder.upgrade(request("GET", "/rfb", headers: headers))), 403)
         headers = socketHeaders
-        headers["sec-websocket-protocol"] = "mirroir.rfb, mirroir.token.\(String(repeating: "00", count: 32))"
+        headers["sec-websocket-protocol"] = "pocket.rfb, pocket.token.\(String(repeating: "00", count: 32))"
         XCTAssertEqual(refusedStatus(responder.upgrade(request("GET", "/rfb", headers: headers))), 401)
         headers = socketHeaders
         headers["upgrade"] = nil

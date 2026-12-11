@@ -1,42 +1,29 @@
-# mirroir-mcp
+# scaffold-pocket
 
-**An MCP server that drives a real iPhone through macOS iPhone Mirroring**: tap, swipe, type,
-read the screen by OCR, and record and replay skills. A Swift package (the MCP server and its
-CLI, `Sources/`), a Rust scenario runner (`runner/`, mirroir-run), the npm installer (`npm/`)
-and the website (`website/`). See [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+**Scaffold Pocket: an MCP server that drives a real iPhone through macOS iPhone Mirroring**: tap,
+swipe, type, read the screen by OCR, and record and replay skills. A Swift package (the MCP server
+and its CLI, `Sources/`), a Rust scenario runner (`runner/`, pocket-run) and the npm installer
+(`npm/`, not published). See [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Scaffold Pocket is a product of Scaffold LLC, forked from
+[mirroir-mcp](https://github.com/jfarcand/mirroir-mcp) 0.55.0 (Apache 2.0). Keep `LICENSE` and
+`NOTICE`, keep each file's Async-IO copyright line, and add the line
+`Modified 2026 by Scaffold LLC for Scaffold Pocket.` under it in any file you change. Never use
+the name or logo of the upstream project for this one. Anything public (pushing, releases,
+listings) needs the owner's OK.
 
 ## Project map
 
-- `Sources/` — Swift targets: the `mirroir-mcp` server and CLI, `HelperLib` (types shared with
+- `Sources/` — Swift targets: the `scaffold-pocket` server and CLI, `HelperLib` (types shared with
   the tests), `FakeMirroring` (the stand-in for the iPhone that CI drives).
 - `Tests/` — XCTest and swift-testing suites, run by `scripts/unit-tests.sh`.
-- `runner/` — Cargo workspace of mirroir-run, which replays scenarios on Linux CI.
+- `runner/` — Cargo workspace of pocket-run, which replays scenarios on Linux CI.
 - `.asyncio/` — git submodule of the public `Async-IO/build-config`: the shared hooks, the
   validation and the limitation-register gates (`.asyncio/vendor/llm-registre`).
-
-This is the public floor. The maintainer's rules, skills and subagents live in the private
-`Async-IO/savoir`, cloned (git-ignored) at `.savoir/`, imported at the end of this file;
-`.claude/skills` and `.claude/agents` point into it. An outside contributor works under this
-floor and CONTRIBUTING.md alone.
-
-## Before anything else
-
-No `PRIVATE-RULES-LOADED:` line in your context means the private rules did not load (no
-clone, or one made after this session started: imports load before hooks). If you have access
-to `Async-IO/savoir`, get them, then read and follow them as if they were this file:
-
-```bash
-git submodule update --init --recursive    # .asyncio carries savoir.sh
-bash .asyncio/ci/savoir.sh sync            # clones or refreshes .savoir/
-```
-
-Then read `.savoir/mirroir-mcp/AGENTS.md`. On the web, attach `Async-IO/savoir` too: `savoir.sh`
-clones the attached `../savoir`. If that fails, tell the user and work under this floor.
 
 ## Rules that always hold
 
 - Never `--no-verify`: the hooks enforce the commit format, the headers and the register gates.
-- No AI attribution in commit messages, pull request bodies or code comments.
 - Never rewrite commit authorship; keep the configured git identity.
 - Never commit a secret, token or credential: they live in the git-ignored `.envrc`.
 
@@ -109,7 +96,7 @@ A compiled skill is a `.compiled.json` written next to its source (`check-about.
 
 ```bash
 git submodule update --init --recursive   # .asyncio: hooks, validation, the llm-registre gates
-bash .asyncio/ci/bootstrap-repo.sh        # core.hooksPath=.asyncio/hooks, submodule.recurse, .savoir/ sync
+bash .asyncio/ci/bootstrap-repo.sh        # core.hooksPath=.asyncio/hooks, submodule.recurse
 brew install ripgrep                      # required by the register gates
 ```
 
@@ -134,9 +121,9 @@ This project uses **Swift Package Manager** (SPM) exclusively. The `Package.swif
 
 ## Rust Workspace: `runner/`
 
-The `runner/` subdirectory holds **mirroir-run**, a Rust binary that replays
-mirroir YAML scenarios against web (Playwright), generic process, and HTTP
-targets. It exists so mirroir scenarios can run on Linux CI without macOS-only
+The `runner/` subdirectory holds **pocket-run**, a Rust binary that replays
+Scaffold Pocket YAML scenarios against web (Playwright), generic process, and HTTP
+targets. It exists so Scaffold Pocket scenarios can run on Linux CI without macOS-only
 AppKit dependencies; the private rules link its design spec.
 
 ### Toolchain
@@ -234,7 +221,7 @@ Apply the pattern whose trigger condition matches your situation:
 | Two input formats producing related models | **Separate Parsers per Format**: one parser per format, each emitting the model that format supports | `SkillParser` (YAML) → `SkillDefinition`/`[SkillStep]`; `SkillMdParser` (SKILL.md) → `SkillHeader` + markdown body |
 | Generator building structured output from data | **Pipeline with Composable Stages**: generator delegates filtering/formatting to enum-namespace helpers | `SkillMdGenerator` uses `LandmarkPicker` + `ActionStepFormatter` |
 | CLI subcommand | **Command Enum**: `enum XxxCommand` with `static func run(arguments:) -> Int32` | `DoctorCommand`, `MigrateCommand`, `CompileCommand` |
-| Types shared across `mirroir-mcp` and test targets | **HelperLib target**: value types, enums, utilities in `Sources/HelperLib/` | `EnvConfig`, `MCPProtocol`, `PermissionPolicy` |
+| Types shared across `scaffold-pocket` and test targets | **HelperLib target**: value types, enums, utilities in `Sources/HelperLib/` | `EnvConfig`, `MCPProtocol`, `PermissionPolicy` |
 
 ### Decision Sequence for New Code
 
@@ -251,7 +238,7 @@ When creating a new type or file, walk this checklist in order:
 - NEVER put business logic directly inside a tool registration handler. The handler parses args and delegates.
 - NEVER define a new protocol outside the protocol files, unless it is internal to a single file. System-boundary protocols go in one file per boundary family: `WindowProtocols.swift` (target window and session), `InputProtocols.swift` (input), `CaptureProtocols.swift` (capture, OCR, describers) and `Protocols.swift` (outside services: vision model, scene picker, HTTP). A family that outgrows its file, or a boundary that fits none, gets its own `<Family>Protocols.swift`. Exploration-domain protocols (strategy, explorer, navigation graph, backtracking, lifecycle, advising) go in `ExplorationProtocols.swift`.
 - NEVER add a new SPM target without discussing with ChefFamille first.
-- NEVER put types used only by `mirroir-mcp` into `HelperLib`. HelperLib is for cross-target shared types only.
+- NEVER put types used only by `scaffold-pocket` into `HelperLib`. HelperLib is for cross-target shared types only.
 
 # Writing code
 
@@ -261,7 +248,7 @@ When creating a new type or file, walk this checklist in order:
 - When modifying code, match the style and formatting of surrounding code, even if it differs from standard style guides. Consistency within a file is more important than strict adherence to external standards.
 - NEVER make code changes that aren't directly related to the task you're currently assigned. If you notice something that should be fixed but is unrelated to your current task, document it in a new issue instead of fixing it immediately.
 - NEVER remove code comments unless you can prove that they are actively false. Comments are important documentation and should be preserved even if they seem redundant or unnecessary to you.
-- Every Swift and Rust file opens with the Async-IO Apache 2.0 license block, the same block Atmosphere uses: `/*`, ` * Copyright 2026 Async-IO.org`, the Apache 2.0 notice, ` */`. Copy it from any existing file or from CONTRIBUTING.md ("File Headers"). mirroir is developed by Async-IO (https://async-io.live); never write a personal name or email as the copyright holder. The pre-commit hook rejects a staged Swift or Rust file without it (Package.swift excepted, since `swift-tools-version` must be its first line).
+- Every Swift and Rust file opens with the Async-IO Apache 2.0 license block, the same block Atmosphere uses: `/*`, ` * Copyright 2026 Async-IO.org`, the Apache 2.0 notice, ` */`. Copy it from any existing file or from CONTRIBUTING.md ("File Headers"). Scaffold Pocket is developed by Async-IO (https://async-io.live); never write a personal name or email as the copyright holder. The pre-commit hook rejects a staged Swift or Rust file without it (Package.swift excepted, since `swift-tools-version` must be its first line).
 - All code files should start with a brief 2 line comment explaining what the file does, right after the license block. Each line of the comment should start with the string "ABOUTME: " to make it easy to grep for.
 - When writing comments, avoid referring to temporal context about refactors or recent changes. Comments should be evergreen and describe the code as it is, not how it evolved or was recently changed.
 - When fixing a bug, a compile error or any other issue, don't throw the existing implementation away and rewrite it; get explicit permission first.
@@ -296,7 +283,7 @@ Run after each code change to catch errors fast:
 swift build
 
 # 2. Run ONLY tests related to your changes. The script runs them under a
-#    throwaway home, so your own ~/.mirroir-mcp and settings.json cannot change
+#    throwaway home, so your own ~/.scaffold-pocket and settings.json cannot change
 #    a result; options after the runner name go to `swift test`.
 scripts/unit-tests.sh xctest --filter <TestClassName>/<testMethodName>
 # Example: scripts/unit-tests.sh xctest --filter HelperLibTests.EnvConfigReadNumberTests
@@ -416,5 +403,3 @@ Mocks are permitted ONLY in test code for:
 
 ### Rationale
 Skipped/ignored tests become forgotten tech debt. A red CI that gets ignored is worse than no CI at all.
-
-@.savoir/mirroir-mcp/AGENTS.md

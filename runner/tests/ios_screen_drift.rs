@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,13 +15,13 @@
  * the License.
  */
 // ABOUTME: iOS screen drift → accept end to end: an ios block's screens against its `<scenario>.compiled.json`.
-// ABOUTME: A stub mirroir-mcp replays byte-exact Swift reports; the runner compares, records, and accepts.
+// ABOUTME: A stub scaffold-pocket replays byte-exact Swift reports; the runner compares, records, and accepts.
 
 //! The fixtures under `tests/fixtures/compiled/` are written by the Swift
 //! `CompiledDriftContractTests`: the scenario, the compiled reference a
 //! passing run of it records, and two reports — one whose screens match the
 //! reference, one where the tap landed on London instead of Cupertino. A stub
-//! `mirroir-mcp` named by `MIRROIR_MCP_BIN` hands back the chosen report and,
+//! `scaffold-pocket` named by `SCAFFOLD_POCKET_BIN` hands back the chosen report and,
 //! when asked to record, writes the chosen compiled skill. macOS-only: an ios
 //! block is refused by host elsewhere.
 
@@ -42,18 +43,18 @@ const SCENARIO: &str = "scenarios/world-clock.ios.yaml";
 /// The reference the runner looks for next to [`SCENARIO`].
 const REFERENCE: &str = "scenarios/world-clock.ios.compiled.json";
 
-/// A `mirroir-mcp test` that records its argv, writes `$MIRROIR_TEST_REPORT`
+/// A `scaffold-pocket test` that records its argv, writes `$SCAFFOLD_POCKET_TEST_REPORT`
 /// to `--report-json`, and — when handed `--compiled-out` — writes
-/// `$MIRROIR_TEST_COMPILED` there, as Swift does after a pass.
+/// `$SCAFFOLD_POCKET_TEST_COMPILED` there, as Swift does after a pass.
 const STUB: &str = concat!(
     "#!/bin/sh\n",
     "PATH=/bin:/usr/bin\n",
     "export PATH\n",
-    "echo \"$@\" > \"$MIRROIR_TEST_ARGS\"\n",
-    "cat \"$MIRROIR_TEST_REPORT\" > \"$3\"\n",
+    "echo \"$@\" > \"$SCAFFOLD_POCKET_TEST_ARGS\"\n",
+    "cat \"$SCAFFOLD_POCKET_TEST_REPORT\" > \"$3\"\n",
     "while [ $# -gt 0 ]; do\n",
-    "  if [ \"$1\" = --compiled-out ] && [ -n \"$MIRROIR_TEST_COMPILED\" ]; then\n",
-    "    cp \"$MIRROIR_TEST_COMPILED\" \"$2\"\n",
+    "  if [ \"$1\" = --compiled-out ] && [ -n \"$SCAFFOLD_POCKET_TEST_COMPILED\" ]; then\n",
+    "    cp \"$SCAFFOLD_POCKET_TEST_COMPILED\" \"$2\"\n",
     "  fi\n",
     "  shift\n",
     "done\n",
@@ -82,7 +83,7 @@ impl Case {
         if with_reference {
             sandbox.write(REFERENCE, &read(&fixture("world-clock.ios.compiled.json"))?)?;
         }
-        let stub = sandbox.stub_bin("mirroir-mcp", STUB)?;
+        let stub = sandbox.stub_bin("scaffold-pocket", STUB)?;
         Ok(Self {
             sandbox,
             scenario,
@@ -97,7 +98,7 @@ impl Case {
     fn args_path(&self) -> String {
         self.sandbox
             .path()
-            .join("mirroir-mcp.args")
+            .join("scaffold-pocket.args")
             .display()
             .to_string()
     }
@@ -115,10 +116,10 @@ impl Case {
     fn run(&self, accept: bool, report: &str, compiled: &str) -> Result<Run, String> {
         let args_path = self.args_path();
         let env = [
-            ("MIRROIR_MCP_BIN", self.stub.as_str()),
-            ("MIRROIR_TEST_REPORT", report),
-            ("MIRROIR_TEST_COMPILED", compiled),
-            ("MIRROIR_TEST_ARGS", args_path.as_str()),
+            ("SCAFFOLD_POCKET_BIN", self.stub.as_str()),
+            ("SCAFFOLD_POCKET_TEST_REPORT", report),
+            ("SCAFFOLD_POCKET_TEST_COMPILED", compiled),
+            ("SCAFFOLD_POCKET_TEST_ARGS", args_path.as_str()),
         ];
         if accept {
             self.sandbox
@@ -131,7 +132,7 @@ impl Case {
 }
 
 /// Every screen matches the reference: a pass, no candidate, and nothing is
-/// re-recorded — mirroir-mcp is not asked to record.
+/// re-recorded — scaffold-pocket is not asked to record.
 #[test]
 fn matching_screens_pass_without_recording() -> Result<(), String> {
     let case = Case::new(true)?;
@@ -207,7 +208,7 @@ fn an_edited_scenario_makes_its_reference_a_candidate() -> Result<(), String> {
     Ok(())
 }
 
-/// No reference yet: mirroir-mcp is asked to record one from the scenario,
+/// No reference yet: scaffold-pocket is asked to record one from the scenario,
 /// and the green run writes it next to the scenario.
 #[test]
 fn a_first_green_run_records_the_reference() -> Result<(), String> {
@@ -224,10 +225,10 @@ fn a_first_green_run_records_the_reference() -> Result<(), String> {
     let args = case.handed_args()?;
     let source = format!("--compiled-source {}", case.scenario);
     if !args.contains("--compiled-out ") || !args.contains(&source) {
-        return Err(format!("mirroir-mcp was not asked to record: {args}"));
+        return Err(format!("scaffold-pocket was not asked to record: {args}"));
     }
     if read(&case.reference().display().to_string())? != read(&compiled)? {
-        return Err("the recorded reference is not what mirroir-mcp wrote".to_owned());
+        return Err("the recorded reference is not what scaffold-pocket wrote".to_owned());
     }
     Ok(())
 }
@@ -255,7 +256,7 @@ fn a_pass_that_records_nothing_fails() -> Result<(), String> {
     Ok(())
 }
 
-/// `accept` over a drifted screen: mirroir-mcp is asked to record even though
+/// `accept` over a drifted screen: scaffold-pocket is asked to record even though
 /// a reference exists, and the reviewed screens replace it.
 #[test]
 fn accept_rerecords_the_reference_from_the_drifted_run() -> Result<(), String> {
@@ -268,7 +269,7 @@ fn accept_rerecords_the_reference_from_the_drifted_run() -> Result<(), String> {
     }
     let args = case.handed_args()?;
     if !args.contains("--compiled-out ") {
-        return Err(format!("accept did not ask mirroir-mcp to record: {args}"));
+        return Err(format!("accept did not ask scaffold-pocket to record: {args}"));
     }
     if read(&case.reference().display().to_string())? != accepted {
         return Err("accept did not replace the reference".to_owned());

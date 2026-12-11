@@ -1,11 +1,11 @@
-# ABOUTME: Provisions Node, the ms-playwright browser cache, and @playwright/test under $MIRROIR_PLAYWRIGHT_HOME.
+# ABOUTME: Provisions Node, the ms-playwright browser cache, and @playwright/test under $SCAFFOLD_POCKET_PLAYWRIGHT_HOME.
 # ABOUTME: One definition for every lane that drives a browser, so the provisioning cannot drift between them.
 name: Setup Playwright
 description: >
   Install Node, restore the ms-playwright browser cache, and install
-  @playwright/test plus the requested browsers into $MIRROIR_PLAYWRIGHT_HOME —
-  the directory mirroir-run symlinks node_modules/ from into every compiled
-  Playwright workspace. The calling job must set MIRROIR_PLAYWRIGHT_HOME.
+  @playwright/test plus the requested browsers into $SCAFFOLD_POCKET_PLAYWRIGHT_HOME —
+  the directory pocket-run symlinks node_modules/ from into every compiled
+  Playwright workspace. The calling job must set SCAFFOLD_POCKET_PLAYWRIGHT_HOME.
 
 inputs:
   browsers:
@@ -50,12 +50,12 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        if [ -z "${MIRROIR_PLAYWRIGHT_HOME:-}" ]; then
-          echo "::error::MIRROIR_PLAYWRIGHT_HOME is unset; the calling job must set it"
+        if [ -z "${SCAFFOLD_POCKET_PLAYWRIGHT_HOME:-}" ]; then
+          echo "::error::SCAFFOLD_POCKET_PLAYWRIGHT_HOME is unset; the calling job must set it"
           exit 1
         fi
-        mkdir -p "$MIRROIR_PLAYWRIGHT_HOME"
-        cd "$MIRROIR_PLAYWRIGHT_HOME"
+        mkdir -p "$SCAFFOLD_POCKET_PLAYWRIGHT_HOME"
+        cd "$SCAFFOLD_POCKET_PLAYWRIGHT_HOME"
         npm init -y > /dev/null
         npm install --no-save --silent @playwright/test
         # `playwright install` honors the cached browsers dir; it skips the

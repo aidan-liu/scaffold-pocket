@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,13 +14,13 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for the `mirroir-mcp serve` command line and for the loop that runs tool calls one at a time.
+// ABOUTME: Tests for the `scaffold-pocket serve` command line and for the loop that runs tool calls one at a time.
 // ABOUTME: Parsing only; the listener and the endpoint have their own suites.
 
 import XCTest
 import HelperLib
 import os
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ServeCommandTests: XCTestCase {
 
@@ -27,7 +28,7 @@ final class ServeCommandTests: XCTestCase {
         let config = try ServeCommand.parseArguments([])
         XCTAssertEqual(config.port, 8765)
         XCTAssertEqual(config.tokenFile, ServeToken.defaultPath)
-        XCTAssertTrue(ServeToken.defaultPath.hasSuffix("/.mirroir-mcp/serve-token"))
+        XCTAssertTrue(ServeToken.defaultPath.hasSuffix("/.scaffold-pocket/serve-token"))
         XCTAssertEqual(config.allowedOrigins, [], "no browser origin is accepted unless named")
     }
 
@@ -73,8 +74,8 @@ final class ServeCommandTests: XCTestCase {
         XCTAssertEqual(publicMode.keyPath, "/k.pem")
         let defaults = try XCTUnwrap(try ServeCommand.parseArguments(["--public-url", "https://a.example"]).publicMode)
         XCTAssertEqual(defaults.port, 443)
-        XCTAssertTrue(defaults.certificatePath.hasSuffix("/.mirroir-mcp/tls/fullchain.pem"))
-        XCTAssertTrue(defaults.keyPath.hasSuffix("/.mirroir-mcp/tls/privkey.pem"))
+        XCTAssertTrue(defaults.certificatePath.hasSuffix("/.scaffold-pocket/tls/fullchain.pem"))
+        XCTAssertTrue(defaults.keyPath.hasSuffix("/.scaffold-pocket/tls/privkey.pem"))
         XCTAssertThrowsError(try ServeCommand.parseArguments(["--public-url", "https://a.example/mcp"]))
         XCTAssertThrowsError(try ServeCommand.parseArguments(["--public-url"]))
     }

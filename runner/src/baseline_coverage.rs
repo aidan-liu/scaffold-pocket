@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -36,7 +37,7 @@ const BASELINES_DIR: &str = "baselines";
 
 /// Suffix marking an iOS surface capture. A run writes one only through a
 /// `cross_surface:` step's `surface: ios` capture, from its `ios` block's final
-/// screen; mirroir-mcp's `generate_skill` emits scenarios and never writes one.
+/// screen; scaffold-pocket's `generate_skill` emits scenarios and never writes one.
 /// A `.ios.txt` committed to a sample — a stand-in for a device capture, or a
 /// leftover of a capture no scenario declares any more — is refreshed by
 /// nothing, so the single thing that gives it an effect is a `cross_surface:`
@@ -182,8 +183,8 @@ struct ComparedFiles {
 /// the run's `selected` list drives.
 ///
 /// The scenarios are loaded through [`load_scenario_with_extras`] with the
-/// same `MIRROIR_SAMPLE_DIR` extra [`crate::replay::run_scenario_with_context`]
-/// passes, so a `${MIRROIR_SAMPLE_DIR}/baselines/…` entry resolves here exactly
+/// same `SCAFFOLD_POCKET_SAMPLE_DIR` extra [`crate::replay::run_scenario_with_context`]
+/// passes, so a `${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/…` entry resolves here exactly
 /// as it will when the step runs.
 ///
 /// Only top-level steps count: a `cross_surface:` nested in a `condition:`
@@ -195,7 +196,7 @@ fn compared_files(
     declared: &[&Path],
     selected: &[PathBuf],
 ) -> Result<ComparedFiles> {
-    let extras = [("MIRROIR_SAMPLE_DIR", sample_dir.display().to_string())];
+    let extras = [("SCAFFOLD_POCKET_SAMPLE_DIR", sample_dir.display().to_string())];
     let running: HashSet<&Path> = selected.iter().map(PathBuf::as_path).collect();
     let mut compared = ComparedFiles {
         by_declared: HashSet::new(),
@@ -284,8 +285,8 @@ mod tests {
                 "steps:\n",
                 "  - cross_surface:\n",
                 "      response_files:\n",
-                "        - \"${MIRROIR_SAMPLE_DIR}/baselines/referenced.web.txt\"\n",
-                "        - \"${MIRROIR_SAMPLE_DIR}/baselines/referenced.ios.txt\"\n",
+                "        - \"${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/referenced.web.txt\"\n",
+                "        - \"${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/referenced.ios.txt\"\n",
                 "      min_similarity: 0.5\n",
             ),
         )?;

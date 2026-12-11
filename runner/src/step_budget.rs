@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -32,7 +33,7 @@ pub const DEFAULT_STEP_TIMEOUT_MS: u64 = 30_000;
 const CLOSING_ALLOWANCES: u32 = 1;
 
 /// How long a block of `steps` may run before it is killed: an `ios` block's
-/// `mirroir-mcp test`, or a web block's Playwright test.
+/// `scaffold-pocket test`, or a web block's Playwright test.
 ///
 /// Each step earns `allowance`, or its own declared ceiling when that is
 /// longer — a `wait_for:` timeout, a `measure:` `max_seconds`. A `scroll_to:`
@@ -51,7 +52,7 @@ pub fn block_budget(steps: &[SkillStep], allowance: Duration) -> Duration {
 
 /// What one step earns: its own declared ceiling, never less than `allowance`.
 ///
-/// A `scene:` earns its `max_seconds` plus one allowance: mirroir-mcp stops
+/// A `scene:` earns its `max_seconds` plus one allowance: scaffold-pocket stops
 /// the scene inside its budget and still has to settle, read the frame back,
 /// and write the evidence, so a killed block never takes the scene's report
 /// and evidence with it.

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import AppKit
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// The locator exists so a long-lived server never hands a dead PID to the AX
 /// APIs (issue #34). These tests pin the two halves of that contract: nothing is
@@ -30,7 +31,7 @@ final class RunningAppLocatorTests: XCTestCase {
 
     func testUnknownBundleIDReturnsNil() {
         XCTAssertNil(
-            RunningAppLocator.byBundleID("com.jfarcand.mirroir.test.no-such-app"),
+            RunningAppLocator.byBundleID("com.jfarcand.pocket.test.no-such-app"),
             "A bundle ID that is not running must not resolve to a process")
     }
 

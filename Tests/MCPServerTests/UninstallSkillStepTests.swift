@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,18 +14,18 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Runs the agent-skill step of uninstall-mirroir.sh against a throwaway home.
-// ABOUTME: Every directory `skill --install` writes is removed; a skill mirroir did not write is kept.
+// ABOUTME: Runs the agent-skill step of uninstall-scaffold-pocket.sh against a throwaway home.
+// ABOUTME: Every directory `skill --install` writes is removed; a skill Scaffold Pocket did not write is kept.
 
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class UninstallSkillStepTests: XCTestCase {
 
     private static let scriptURL = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("uninstall-mirroir.sh")
+        .appendingPathComponent("uninstall-scaffold-pocket.sh")
     private static let stepStart = "# --- Step 3:"
     private static let stepEnd = "# --- Step 4:"
 
@@ -98,7 +99,7 @@ final class UninstallSkillStepTests: XCTestCase {
         }
     }
 
-    func testKeepsASkillMirroirDidNotWrite() throws {
+    func testKeepsASkillPocketDidNotWrite() throws {
         let environment = ["HOME": home.path, "PATH": "/usr/bin:/bin"]
         let directories = SkillCommand.installDirectories(environment: environment)
         for directory in directories {

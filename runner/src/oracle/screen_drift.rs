@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -27,7 +28,7 @@ use crate::oracle::thresholds::DriftPolicy;
 use crate::parser::compiled::{CompiledSkill, DeviceInfo, ScreenFingerprint};
 use crate::parser::drift_thresholds::DriftMetric;
 
-/// The key `mirroir-mcp test` files the screen read before step 0 under.
+/// The key `scaffold-pocket test` files the screen read before step 0 under.
 pub const START_SCREEN: &str = "start";
 
 /// The step kind that binds the block to a device and acts on nothing.
@@ -158,7 +159,7 @@ pub fn compare_screens(policy: &DriftPolicy, check: ScreenCheck<'_>) -> Result<V
 
 /// Why this run's window cannot stand in for the reference's: a different
 /// size or orientation lays the same screen out differently. Nil when they
-/// match, or when the run reported no window — mirroir-mcp files one beside
+/// match, or when the run reported no window — scaffold-pocket files one beside
 /// any screen it read, so a run without one has no screen either and every
 /// recorded screen is already a `screen_unobserved` finding.
 fn device_change(recorded: &DeviceInfo, observed: Option<&DeviceInfo>) -> Option<String> {
@@ -252,7 +253,7 @@ mod tests {
 
     fn screens(report: &str) -> StdResult<BTreeMap<String, ScreenFingerprint>, Box<dyn StdError>> {
         Ok(
-            parse_report_body(ReportEngine::MirroirMcp, "r.json", report)?
+            parse_report_body(ReportEngine::ScaffoldPocket, "r.json", report)?
                 .captures
                 .screens,
         )

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@
 // ABOUTME: An enrolment ends by itself after ordinary failed dials, and a refused certificate is reported with the reason it was refused for.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RelaySystemRootsDialTests: XCTestCase {
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Schema + (de)serializer for `.mirroir/mirroir.lock` — exact archetype resolutions.
+// ABOUTME: Schema + (de)serializer for `.pocket/pocket.lock` — exact archetype resolutions.
 // ABOUTME: Path-independent (no install_path field); install path is computed at resolve time.
 
 use jiff::Timestamp;
@@ -22,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Result, RunnerError};
 use crate::parser::version::{self, ArtifactKind, SchemaVersion};
 
-/// Top-level lockfile shape — the data persisted to `<repo>/.mirroir/mirroir.lock`.
+/// Top-level lockfile shape — the data persisted to `<repo>/.pocket/pocket.lock`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Lockfile {
     /// Schema version, gated by [`ArtifactKind::Lockfile`]; a fresh lockfile
@@ -30,7 +31,7 @@ pub struct Lockfile {
     pub version: SchemaVersion,
     /// UTC timestamp recorded when the lockfile was last regenerated.
     pub generated_at: Timestamp,
-    /// Human-readable producer (`"mirroir-run 0.2.0"` etc.).
+    /// Human-readable producer (`"pocket-run 0.2.0"` etc.).
     pub generated_by: String,
     /// Per-archetype resolution records. Ordered by `ref` for deterministic diffs.
     pub archetypes: Vec<LockedArchetype>,
@@ -39,7 +40,7 @@ pub struct Lockfile {
 /// One row of the lockfile — maps a friendly ref to an exact resolution.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LockedArchetype {
-    /// Friendly reference as it appears in `mirroir.yaml`
+    /// Friendly reference as it appears in `pocket.yaml`
     /// (e.g., `mirroir-skills/atmosphere/ai-console@v1` or `./archetypes/foo`).
     #[serde(rename = "ref")]
     pub reference: String,
@@ -73,9 +74,9 @@ pub struct ResolvedRecord {
 pub enum LockedOrigin {
     /// Pack-installed from a git repo.
     Pack,
-    /// Project-local — lives in `<repo>/.mirroir/<path>`.
+    /// Project-local — lives in `<repo>/.pocket/<path>`.
     ProjectLocal,
-    /// User-global — lives in `~/.mirroir/archetypes/<name>/<version>/`.
+    /// User-global — lives in `~/.pocket/archetypes/<name>/<version>/`.
     UserGlobal,
 }
 
@@ -121,7 +122,7 @@ pub fn serialize_lockfile(lockfile: &Lockfile) -> Result<String> {
         .archetypes
         .sort_by(|a, b| a.reference.cmp(&b.reference));
     serde_norway::to_string(&canonical).map_err(|source| RunnerError::YamlParse {
-        file: "mirroir.lock (serialize)".to_owned(),
+        file: "pocket.lock (serialize)".to_owned(),
         source,
     })
 }
@@ -140,7 +141,7 @@ mod tests {
         Ok(Lockfile {
             version: ArtifactKind::Lockfile.current(),
             generated_at: ts,
-            generated_by: "mirroir-run 0.2.0".to_owned(),
+            generated_by: "pocket-run 0.2.0".to_owned(),
             archetypes: vec![
                 LockedArchetype {
                     reference: "mirroir-skills/atmosphere/ai-console@v1".to_owned(),

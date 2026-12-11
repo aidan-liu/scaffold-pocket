@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,13 +14,13 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Translates mirroir's friendly key / modifier / swipe names into Playwright equivalents.
+// ABOUTME: Translates Scaffold Pocket's friendly key / modifier / swipe names into Playwright equivalents.
 // ABOUTME: Pure string mapping — no emission, no I/O, so the tables stay readable next to each other.
 
 /// Wheel delta, in CSS pixels, one `swipe:` step scrolls by.
 const SWIPE_DELTA_PX: i32 = 300;
 
-/// Build a Playwright key-press string like `"Control+Shift+KeyA"`. Mirroir
+/// Build a Playwright key-press string like `"Control+Shift+KeyA"`. Scaffold Pocket
 /// uses friendly names ("return", "escape", "command"); map them to the
 /// equivalents Playwright's keyboard understands.
 #[must_use]

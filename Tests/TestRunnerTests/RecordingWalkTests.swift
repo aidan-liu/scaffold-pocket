@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests the record path's recording → .mirroir/ scenario transform (RecordingWalk + emitter).
+// ABOUTME: Tests the record path's recording → .pocket/ scenario transform (RecordingWalk + emitter).
 // ABOUTME: Emits the checked-in Calculator fixtures into a temp root so they stay in step with the code.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RecordingWalkTests: XCTestCase {
 
@@ -26,7 +27,7 @@ final class RecordingWalkTests: XCTestCase {
 
     override func setUpWithError() throws {
         scratch = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-recording-walk-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-recording-walk-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
     }
 
@@ -42,7 +43,7 @@ final class RecordingWalkTests: XCTestCase {
             .path
     }
 
-    private var root: URL { scratch.appendingPathComponent("consumer/.mirroir") }
+    private var root: URL { scratch.appendingPathComponent("consumer/.pocket") }
 
     /// A drift-defaults layer of the tests' own, so the emit never depends on
     /// a mirroir-skills checkout.
@@ -53,8 +54,8 @@ final class RecordingWalkTests: XCTestCase {
         return [path.path]
     }
 
-    private func emit(_ recording: Recording) throws -> MirroirAppTreeEmitter.EmitResult {
-        try MirroirAppTreeEmitter.emit(
+    private func emit(_ recording: Recording) throws -> PocketAppTreeEmitter.EmitResult {
+        try PocketAppTreeEmitter.emit(
             appName: recording.appName, flows: [RecordingWalk.flow(from: recording)],
             root: root, driftDefaultsCandidates: try driftDefaults())
     }
@@ -98,7 +99,7 @@ final class RecordingWalkTests: XCTestCase {
     func testFixmeFixtureIsRefusedAndWritesNothing() throws {
         let recording = try Recording.load(path: Self.fixturePath("calculator-fixme"))
         XCTAssertThrowsError(try emit(recording)) { error in
-            guard case MirroirAppTreeEmitter.EmitError.noReplayableFlow(let app, let dropped) = error else {
+            guard case PocketAppTreeEmitter.EmitError.noReplayableFlow(let app, let dropped) = error else {
                 return XCTFail("expected noReplayableFlow, got \(error)")
             }
             XCTAssertEqual(app, "Calculator")

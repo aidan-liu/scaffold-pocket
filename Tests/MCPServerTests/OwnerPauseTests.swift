@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OwnerPauseTests: XCTestCase {
 
@@ -67,7 +68,7 @@ final class OwnerPauseTests: XCTestCase {
         XCTAssertNil(OwnerPause.refusal(tool: "tap", state: nil))
         let text = OwnerPause.refusal(tool: "tap", state: state) ?? ""
         XCTAssertTrue(text.contains("(\"on a call\")"), text)
-        XCTAssertTrue(text.contains("mirroir-mcp resume"), text)
+        XCTAssertTrue(text.contains("scaffold-pocket resume"), text)
         XCTAssertTrue(text.hasSuffix(AgentInstruction.ownerResumes), "the agent is told never to lift it: \(text)")
         XCTAssertFalse(text.contains("permissions"), "a pause is not a permission: \(text)")
     }
@@ -135,8 +136,8 @@ final class OwnerPauseTests: XCTestCase {
         let policy = PermissionPolicy(skipPermissions: true, config: nil)
         let server = MCPServer(policy: policy, transport: .stdio)
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: describer)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerInfoTools(server: server, registry: registry, updateNotice: { nil },
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerInfoTools(server: server, registry: registry, updateNotice: { nil },
                                      inputGrants: { [] },
                                      makeTextRecognizer: StubTextRecognizer.readingTheProbe)
         return server

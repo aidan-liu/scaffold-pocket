@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,12 +14,12 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests the emit's .mirroir/drift-defaults.yaml seeding — copy when absent, keep when present.
+// ABOUTME: Tests the emit's .pocket/drift-defaults.yaml seeding — copy when absent, keep when present.
 // ABOUTME: With no mirroir-skills copy anywhere the emit is refused before writing, never with invented values.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DriftDefaultsSeederTests: XCTestCase {
 
@@ -30,7 +31,7 @@ final class DriftDefaultsSeederTests: XCTestCase {
 
     override func setUpWithError() throws {
         scratch = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-drift-seed-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-drift-seed-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
     }
 
@@ -38,7 +39,7 @@ final class DriftDefaultsSeederTests: XCTestCase {
         try FileManager.default.removeItem(at: scratch)
     }
 
-    private var root: URL { scratch.appendingPathComponent("consumer/.mirroir") }
+    private var root: URL { scratch.appendingPathComponent("consumer/.pocket") }
 
     private var layer: URL { root.appendingPathComponent(DriftDefaultsSeeder.fileName) }
 
@@ -51,7 +52,7 @@ final class DriftDefaultsSeederTests: XCTestCase {
         return path.path
     }
 
-    private func flows() -> [MirroirAppTreeEmitter.Flow] {
+    private func flows() -> [PocketAppTreeEmitter.Flow] {
         let labels = ["Alarms", "Add Alarm", "World Clock"]
         let screens = [
             ExploredScreen(
@@ -75,7 +76,7 @@ final class DriftDefaultsSeederTests: XCTestCase {
         let first = try skillsCopy("first")
         _ = try skillsCopy("second", body: "version: 1\njudge_score_swing: { max_delta: 0.5 }\n")
 
-        let result = try MirroirAppTreeEmitter.emit(
+        let result = try PocketAppTreeEmitter.emit(
             appName: "Clock", flows: flows(), root: root,
             driftDefaultsCandidates: [missing, first, scratch.appendingPathComponent(
                 "skills/second/\(DriftDefaultsSeeder.fileName)").path])
@@ -90,7 +91,7 @@ final class DriftDefaultsSeederTests: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try owned.write(to: layer, atomically: true, encoding: .utf8)
 
-        let result = try MirroirAppTreeEmitter.emit(
+        let result = try PocketAppTreeEmitter.emit(
             appName: "Clock", flows: flows(), root: root,
             driftDefaultsCandidates: [try skillsCopy("repo")])
 
@@ -104,7 +105,7 @@ final class DriftDefaultsSeederTests: XCTestCase {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try owned.write(to: layer, atomically: true, encoding: .utf8)
 
-        let result = try MirroirAppTreeEmitter.emit(
+        let result = try PocketAppTreeEmitter.emit(
             appName: "Clock", flows: flows(), root: root, driftDefaultsCandidates: [])
 
         XCTAssertEqual(result.driftDefaultsNote, "kept existing \(DriftDefaultsSeeder.fileName)")
@@ -118,10 +119,10 @@ final class DriftDefaultsSeederTests: XCTestCase {
             scratch.appendingPathComponent("skills/two/\(DriftDefaultsSeeder.fileName)").path,
         ]
 
-        XCTAssertThrowsError(try MirroirAppTreeEmitter.emit(
+        XCTAssertThrowsError(try PocketAppTreeEmitter.emit(
             appName: "Clock", flows: flows(), root: root, driftDefaultsCandidates: searched)
         ) { error in
-            XCTAssertEqual(error as? MirroirAppTreeEmitter.EmitError,
+            XCTAssertEqual(error as? PocketAppTreeEmitter.EmitError,
                            .driftDefaultsMissing(searched: searched))
             let message = (error as? LocalizedError)?.errorDescription ?? ""
             for path in searched {

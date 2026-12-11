@@ -1,4 +1,4 @@
-# CI for runner/ (mirroir-run Rust binary). Four per-push lanes:
+# CI for runner/ (pocket-run Rust binary). Four per-push lanes:
 #   - runner-fast      : fmt + clippy + test + diff-text smoke on linux + macos.
 #   - runner-smoke     : process + http + web + cross_surface end-to-end (no Ollama).
 #   - runner-full-loop : the thirteen-phase acceptance test for the whole loop,
@@ -56,7 +56,7 @@ jobs:
       contents: read
     timeout-minutes: 15
     env:
-      MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
+      SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -91,23 +91,23 @@ jobs:
 
       - name: cargo build --release (smoke)
         working-directory: runner
-        run: cargo build --release --bin mirroir-run
+        run: cargo build --release --bin pocket-run
 
       - name: --validate sample scenarios (sanity)
         working-directory: runner
         run: |
           for f in samples/mega-sample/scenarios/*.yaml; do
             echo "::group::validate $f"
-            ./target/release/mirroir-run --validate "$f"
+            ./target/release/pocket-run --validate "$f"
             echo "::endgroup::"
           done
 
       - name: --diff-text MATCH path
         working-directory: runner
         run: |
-          echo "Hello world from mirroir" > /tmp/diff-a.txt
-          echo "Hello world from mirroir" > /tmp/diff-b.txt
-          ./target/release/mirroir-run --diff-text /tmp/diff-a.txt /tmp/diff-b.txt
+          echo "Hello world from Scaffold Pocket" > /tmp/diff-a.txt
+          echo "Hello world from Scaffold Pocket" > /tmp/diff-b.txt
+          ./target/release/pocket-run --diff-text /tmp/diff-a.txt /tmp/diff-b.txt
 
       # DRIFT has its own exit code (65) so a lane can tell "the semantics
       # moved" from "something broke" (1). Pinning the code here keeps that
@@ -117,7 +117,7 @@ jobs:
         run: |
           echo "Completely unrelated text from a parallel universe" > /tmp/diff-c.txt
           set +e
-          ./target/release/mirroir-run --diff-text /tmp/diff-a.txt /tmp/diff-c.txt
+          ./target/release/pocket-run --diff-text /tmp/diff-a.txt /tmp/diff-c.txt
           status=$?
           set -e
           if [ "$status" != "65" ]; then
@@ -157,15 +157,15 @@ jobs:
 
       - name: cargo build --release
         working-directory: runner
-        run: cargo build --release --bin mirroir-run
+        run: cargo build --release --bin pocket-run
 
       - name: --diff-text MATCH path
         working-directory: runner
         shell: bash
         run: |
-          echo "Hello world from mirroir" > "$RUNNER_TEMP/diff-a.txt"
-          echo "Hello world from mirroir" > "$RUNNER_TEMP/diff-b.txt"
-          ./target/release/mirroir-run.exe --diff-text "$RUNNER_TEMP/diff-a.txt" "$RUNNER_TEMP/diff-b.txt"
+          echo "Hello world from Scaffold Pocket" > "$RUNNER_TEMP/diff-a.txt"
+          echo "Hello world from Scaffold Pocket" > "$RUNNER_TEMP/diff-b.txt"
+          ./target/release/pocket-run.exe --diff-text "$RUNNER_TEMP/diff-a.txt" "$RUNNER_TEMP/diff-b.txt"
 
   runner-smoke:
     name: process + http + web + cross_surface smoke (${{ matrix.os }})
@@ -179,8 +179,8 @@ jobs:
       contents: read
     timeout-minutes: 15
     env:
-      MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-      MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
+      SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+      SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -204,7 +204,7 @@ jobs:
 
       - name: Build release binary
         working-directory: runner
-        run: cargo build --release --bin mirroir-run
+        run: cargo build --release --bin pocket-run
 
       - name: Verify python3 available (used by smoke http server)
         run: python3 --version
@@ -226,7 +226,7 @@ jobs:
                 expect_body_contains: ["Directory listing"]
             - kill: { id: server, grace_s: 2 }
           EOF
-          ./target/release/mirroir-run --run-scenario /tmp/smoke-process-http.yaml
+          ./target/release/pocket-run --run-scenario /tmp/smoke-process-http.yaml
 
       - name: --run-scenario with cross_surface (pairwise equivalence)
         working-directory: runner
@@ -244,7 +244,7 @@ jobs:
                   - "/tmp/cs/ios.txt"
                 min_similarity: 0.5
           EOF
-          ./target/release/mirroir-run --run-scenario /tmp/cs-pass.yaml
+          ./target/release/pocket-run --run-scenario /tmp/cs-pass.yaml
 
       - name: --run-scenario with cross_surface mismatch (expected exit 1)
         working-directory: runner
@@ -261,7 +261,7 @@ jobs:
                 min_similarity: 0.5
           EOF
           set +e
-          ./target/release/mirroir-run --run-scenario /tmp/cs-fail.yaml
+          ./target/release/pocket-run --run-scenario /tmp/cs-fail.yaml
           status=$?
           set -e
           if [ "$status" != "1" ]; then
@@ -277,12 +277,12 @@ jobs:
           # signs in through Playwright. There is no way to ask the runner to
           # skip the web block, so a lane without Node fails here instead of
           # reporting a green run over assertions that never executed.
-          ./target/release/mirroir-run --sample samples/web-fixture
+          ./target/release/pocket-run --sample samples/web-fixture
 
       - name: --emit playwright writes the workspace a run executes
         working-directory: runner
         run: |
-          ./target/release/mirroir-run --emit playwright samples/web-fixture --scenarios all
+          ./target/release/pocket-run --emit playwright samples/web-fixture --scenarios all
           for f in target/playwright/web-fixture/login/login.spec.ts \
                    target/playwright/web-fixture/login/playwright.config.ts \
                    target/playwright/web-fixture/order-summary/order-summary.spec.ts; do
@@ -291,7 +291,7 @@ jobs:
               exit 1
             fi
           done
-          grep -q "AUTO-GENERATED by mirroir-run" target/playwright/web-fixture/login/login.spec.ts
+          grep -q "AUTO-GENERATED by pocket-run" target/playwright/web-fixture/login/login.spec.ts
           grep -q "retain-on-failure" target/playwright/web-fixture/login/playwright.config.ts
           echo "--emit playwright wrote both scenario workspaces"
 
@@ -303,9 +303,9 @@ jobs:
           # only thing that catches it. wrong-selector: a locator naming nothing
           # must fail by name AND leave its trace on disk.
           set +e
-          ./target/release/mirroir-run --run-scenario samples/web-fixture/scenarios/console-error.yaml
+          ./target/release/pocket-run --run-scenario samples/web-fixture/scenarios/console-error.yaml
           console_status=$?
-          ./target/release/mirroir-run --run-scenario samples/web-fixture/scenarios/wrong-selector.yaml
+          ./target/release/pocket-run --run-scenario samples/web-fixture/scenarios/wrong-selector.yaml
           selector_status=$?
           set -e
           if [ "$console_status" != "1" ]; then
@@ -343,11 +343,11 @@ jobs:
       contents: read
     timeout-minutes: 25
     env:
-      MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-      MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
+      SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+      SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
       # This is the lane that owes the loop. If its browser setup ever breaks,
       # the test must go red rather than announce a skip and pass.
-      MIRROIR_E2E_REQUIRED: "1"
+      SCAFFOLD_POCKET_E2E_REQUIRED: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -412,8 +412,8 @@ jobs:
       contents: read
     timeout-minutes: 30
     env:
-      MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-      MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
+      SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+      SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
       OLLAMA_JUDGE_MODEL: qwen2.5:0.5b
     steps:
       - name: Checkout
@@ -491,12 +491,12 @@ jobs:
 
       - name: Build release binary
         working-directory: runner
-        run: cargo build --release --bin mirroir-run
+        run: cargo build --release --bin pocket-run
 
       - name: Run mega-sample (Playwright + Ollama judge + drift + cross-surface)
         working-directory: runner
         run: |
-          ./target/release/mirroir-run --sample samples/mega-sample
+          ./target/release/pocket-run --sample samples/mega-sample
 
       - name: Tail Ollama log on failure
         if: failure()
@@ -524,8 +524,8 @@ jobs:
       contents: read
     timeout-minutes: 45
     env:
-      MIRROIR_SKILLS: ${{ github.workspace }}/../mirroir-skills
-      MIRROIR_PLAYWRIGHT_HOME: /tmp/mirroir-pw
+      SCAFFOLD_POCKET_SKILLS: ${{ github.workspace }}/../mirroir-skills
+      SCAFFOLD_POCKET_PLAYWRIGHT_HOME: /tmp/pocket-pw
       OLLAMA_JUDGE_MODEL: qwen2.5:0.5b
     steps:
       - name: Checkout
@@ -595,7 +595,7 @@ jobs:
 
       - name: Build release binary
         working-directory: runner
-        run: cargo build --release --bin mirroir-run
+        run: cargo build --release --bin pocket-run
 
       - name: Run mega-sample with three browsers
         working-directory: runner
@@ -606,7 +606,7 @@ jobs:
           sed -i.bak 's/browsers: \[chrome\]/browsers: [chrome, firefox, webkit]/' \
             samples/mega-sample/scenarios/web-cross-browser.yaml
           rm -f samples/mega-sample/scenarios/web-cross-browser.yaml.bak
-          ./target/release/mirroir-run --sample samples/mega-sample
+          ./target/release/pocket-run --sample samples/mega-sample
 
       - name: Stop Ollama daemon
         if: always()

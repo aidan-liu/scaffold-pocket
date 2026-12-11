@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -57,8 +58,8 @@ public struct DrivingRules: Codable, Sendable, Equatable {
     }
 }
 
-/// JSON-decodable permission configuration loaded from ~/.mirroir-mcp/permissions.json.
-/// The loader checks project-local (<cwd>/.mirroir-mcp/) first, then global (~/.mirroir-mcp/).
+/// JSON-decodable permission configuration loaded from ~/.scaffold-pocket/permissions.json.
+/// The loader checks project-local (<cwd>/.scaffold-pocket/) first, then global (~/.scaffold-pocket/).
 public struct PermissionConfig: Codable, Sendable {
     /// Whitelist of mutating tools to allow (case-insensitive).
     public var allow: [String]?
@@ -111,7 +112,7 @@ public struct PermissionPolicy: Sendable {
     public let drivingSource: @Sendable () -> DrivingRules?
 
     /// Base directory name for config files (both global and project-local).
-    public static let configDirName = ".mirroir-mcp"
+    public static let configDirName = ".scaffold-pocket"
 
     /// Path to the global config directory.
     public static var globalConfigDir: String {
@@ -124,7 +125,7 @@ public struct PermissionPolicy: Sendable {
     }
 
     /// Display path for error messages (shows the global config path with tilde).
-    public static let configPath = "~/.mirroir-mcp/permissions.json"
+    public static let configPath = "~/.scaffold-pocket/permissions.json"
 
     /// Tools that are always visible and allowed (observation-only, no side effects).
     public static let readonlyTools: Set<String> = ToolTraits.tools { $0.readOnly }
@@ -132,7 +133,7 @@ public struct PermissionPolicy: Sendable {
     /// Tools that mutate iPhone state and require explicit permission.
     public static let mutatingTools: Set<String> = ToolTraits.tools { !$0.readOnly }
 
-    /// Mutating tools that only move around the iPhone's UI or mirroir's own
+    /// Mutating tools that only move around the iPhone's UI or Scaffold Pocket's own
     /// session: they open, close or reveal screens, but never change data in an
     /// app or on the device. Every other mutating tool can: a tap or a typed
     /// line may delete, send or buy, depending on what is on screen.
@@ -344,13 +345,13 @@ public struct PermissionPolicy: Sendable {
         [localConfigDir + "/skills", globalConfigDir + "/skills"]
     }
 
-    /// Environment variable naming a mirroir-skills checkout. `mirroir-run`
-    /// sets it on every `mirroir-mcp test` it spawns, whose working directory
+    /// Environment variable naming a mirroir-skills checkout. `pocket-run`
+    /// sets it on every `scaffold-pocket test` it spawns, whose working directory
     /// is the runner's scratch workspace, where no cwd-relative path resolves.
-    public static let skillsCheckoutVariable = "MIRROIR_SKILLS"
+    public static let skillsCheckoutVariable = "SCAFFOLD_POCKET_SKILLS"
 
     /// The mirroir-skills checkouts the pattern loaders read, in resolution
-    /// order: `$MIRROIR_SKILLS` when set, the project-local then global skill
+    /// order: `$SCAFFOLD_POCKET_SKILLS` when set, the project-local then global skill
     /// directories, then a `mirroir-skills` sibling of the working directory.
     public static var skillsCheckouts: [String] {
         let environment = ProcessInfo.processInfo.environment[skillsCheckoutVariable]

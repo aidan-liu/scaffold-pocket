@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Compile a scenario into ONE Playwright `.spec.ts` + emit playwright.config.ts.
-// ABOUTME: Runner-side steps are emitted as comments; their captures ride out on the mirroir-captures attachment.
+// ABOUTME: Runner-side steps are emitted as comments; their captures ride out on the pocket-captures attachment.
 
 use std::fmt::Write as _;
 use std::time::Duration;

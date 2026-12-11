@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -96,7 +97,7 @@ fn contiguous_web_block_validates_and_compiles_to_one_spec() -> Result<(), Strin
         "// step (handled outside Playwright): spawn",
         "// step (handled outside Playwright): http",
         "// step (handled outside Playwright): assert_log_clean",
-        "await test.info().attach('mirroir-captures'",
+        "await test.info().attach('pocket-captures'",
     ] {
         if !spec.contains(fragment) {
             return Err(format!("compiled spec is missing `{fragment}`\n{spec}"));
@@ -106,7 +107,7 @@ fn contiguous_web_block_validates_and_compiles_to_one_spec() -> Result<(), Strin
 }
 
 /// A `judge:` in the contiguous shape gets its response from the page, and the
-/// only channel out of the page is the `mirroir-captures` attachment: the
+/// only channel out of the page is the `pocket-captures` attachment: the
 /// scrape happens at the judge step's own position in the flow and is filed
 /// under that step's index. No file is written, and none is read —
 /// `tests/captures.rs` drives the same shape end-to-end and asserts the oracle
@@ -157,7 +158,7 @@ fn judge_response_compiles_into_the_captures_attachment_not_a_file() -> Result<(
     // The judge sits at step index 4; its scrape is filed under that key.
     for fragment in [
         "_captures.judge[\"4\"] = await _by(page, \"[data-test=welcome]\").innerText();",
-        "await test.info().attach('mirroir-captures', { body: JSON.stringify(_captures), contentType: 'application/json' });",
+        "await test.info().attach('pocket-captures', { body: JSON.stringify(_captures), contentType: 'application/json' });",
     ] {
         if !spec.contains(fragment) {
             return Err(format!("compiled spec is missing `{fragment}`\n{spec}"));

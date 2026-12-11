@@ -71,7 +71,7 @@ sample's, so they run standalone:
 
 ```bash
 cd runner
-mirroir-run --run-scenario samples/web-fixture/scenarios/wrong-selector.yaml   # exits 1
+pocket-run --run-scenario samples/web-fixture/scenarios/wrong-selector.yaml   # exits 1
 ```
 
 The spawn's `cwd` is relative to `runner/`; run them from there.
@@ -115,7 +115,7 @@ A pair below the threshold is a **failure** — exit 1, no `.harness/drift-log.m
 row — not the DRIFT verdict the drift pair above produces. Drift is one surface
 moving against its own recorded baseline; this is two live surfaces disagreeing.
 
-`mirroir-run accept` re-records `parity.web.txt` from the live page and warns
+`pocket-run accept` re-records `parity.web.txt` from the live page and warns
 that it left `parity.ios.txt` alone — so accepting a reworded page does **not**
 close the gate. The next ordinary run refuses again, and the only thing that
 closes it is re-capturing the iOS surface on a device. `tests/cross_surface_gate.rs`

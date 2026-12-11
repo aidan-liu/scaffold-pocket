@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -87,7 +88,7 @@ pub const fn is_web(step: &SkillStep) -> bool {
 /// A web block runs the steps Playwright compiles. An iOS block runs those
 /// same interaction verbs plus the device-level ones only a phone has —
 /// `launch:`, `home:`, `shake:`, `reset_app:`, `set_network:`, and the
-/// `scene:` vision loop mirroir-mcp drives — which the plan refuses outside an
+/// `scene:` vision loop scaffold-pocket drives — which the plan refuses outside an
 /// iOS block (`DeviceStepOutsideIosBlock` before the
 /// block opens, `BlockNotContiguous` after it ends).
 #[must_use]
@@ -120,7 +121,7 @@ pub const fn is_annotation(step: &SkillStep) -> bool {
     matches!(step_surface(step), StepSurface::Annotation)
 }
 
-/// Step kinds only a model can evaluate. `mirroir-mcp test` has no model, so
+/// Step kinds only a model can evaluate. `scaffold-pocket test` has no model, so
 /// it reports each one not evaluated and fails the skill holding it; an `ios`
 /// block therefore refuses them at plan time. Swift's
 /// `SkillParser.aiOnlyStepTypes` holds the same list: both sides are pinned to

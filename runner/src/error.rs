@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Structured error type for the mirroir-run binary — typed variants only, no untyped errors.
+// ABOUTME: Structured error type for the pocket-run binary — typed variants only, no untyped errors.
 // ABOUTME: Every fallible operation returns Result<T, RunnerError> built from thiserror variants.
 
 use std::error::Error as StdError;
@@ -32,14 +33,14 @@ use crate::http_error::HttpError;
 use crate::interrupt::InterruptSignal;
 use crate::ios_error::IosError;
 use crate::maestro::error::MaestroError;
-use crate::mirroir::error::MirroirError;
+use crate::pocket::error::PocketError;
 use crate::oracle::error::OracleError;
 use crate::parser::step::TargetKind;
 use crate::parser::version::{ArtifactKind, SchemaVersion};
 use crate::scene_error::SceneError;
 use crate::target::process_error::ProcessError;
 
-/// `Result` alias used throughout the `mirroir-run` binary.
+/// `Result` alias used throughout the `pocket-run` binary.
 ///
 /// All fallible operations propagate [`RunnerError`] via `?`. No untyped error macros
 /// and no catch-all result alias: an underlying failure rides as a `#[source]`,
@@ -132,14 +133,14 @@ pub enum RunnerError {
         keys: Vec<String>,
     },
 
-    /// `mirroir-run accept` was invoked in a CI environment.
+    /// `pocket-run accept` was invoked in a CI environment.
     ///
     /// Accept re-records every baseline from what the run observed — it is a
     /// person saying the new output is correct. A CI job that could do that
     /// would bless its own regressions, so the refusal is structural rather
     /// than a documented convention.
     #[error(
-        "`mirroir-run accept` refuses to run in CI ({variable} is set): accepting a baseline is a human review, and a job that accepts its own drift reports green forever"
+        "`pocket-run accept` refuses to run in CI ({variable} is set): accepting a baseline is a human review, and a job that accepts its own drift reports green forever"
     )]
     AcceptRefusedInCi {
         /// The CI environment variable that was found set.
@@ -194,7 +195,7 @@ pub enum RunnerError {
     },
 
     /// A `condition:` step: nothing here evaluates `if_visible` — not the
-    /// runner, not Playwright, not `mirroir-mcp test` (it is AI-only there).
+    /// runner, not Playwright, not `scaffold-pocket test` (it is AI-only there).
     /// As a hook it would run neither branch and let the scenario pass on its
     /// other steps, so the plan refuses it.
     #[error(
@@ -231,7 +232,7 @@ pub enum RunnerError {
     /// work; the invocation filtered all of it out, so nothing would replay
     /// and there is nothing to call a pass.
     #[error(
-        "sample `{sample_dir}`: scenario set `{selected}` selected 0 of the SAMPLE.md's {total} scenarios; they are declared under: {populated}. Name a set that covers them — `--scenarios` on the command line, or `default_set:` in mirroir.yaml"
+        "sample `{sample_dir}`: scenario set `{selected}` selected 0 of the SAMPLE.md's {total} scenarios; they are declared under: {populated}. Name a set that covers them — `--scenarios` on the command line, or `default_set:` in pocket.yaml"
     )]
     SampleSetMatchedNothing {
         /// Directory whose `SAMPLE.md` was read.
@@ -276,7 +277,7 @@ pub enum RunnerError {
     },
 
     /// A device step sits outside the block its surface opened. Each block
-    /// compiles to exactly one invocation — Playwright for `web`, mirroir-mcp
+    /// compiles to exactly one invocation — Playwright for `web`, scaffold-pocket
     /// for `ios` — so a second run of device steps would execute out of the
     /// order the file reads, in a fresh session.
     #[error(
@@ -296,12 +297,12 @@ pub enum RunnerError {
     },
 
     /// A `target:` step names a surface this binary has no executor for.
-    /// `web` runs through Playwright and `ios` through mirroir-mcp; `macos`
-    /// windows are driven by `mirroir-mcp test` directly, and `process` /
+    /// `web` runs through Playwright and `ios` through scaffold-pocket; `macos`
+    /// windows are driven by `scaffold-pocket test` directly, and `process` /
     /// `http` work is carried by the steps themselves rather than by a
     /// surface declaration.
     #[error(
-        "step {index} declares `target: {{ kind: {kind} }}`, which mirroir-run has no executor for. `web` blocks run through Playwright and `ios` blocks through mirroir-mcp; a `macos` window is driven by `mirroir-mcp test` directly, and subprocess and REST work needs no `target:` at all, because `spawn:`, `kill:` and `http:` steps dispatch in Rust on their own"
+        "step {index} declares `target: {{ kind: {kind} }}`, which pocket-run has no executor for. `web` blocks run through Playwright and `ios` blocks through scaffold-pocket; a `macos` window is driven by `scaffold-pocket test` directly, and subprocess and REST work needs no `target:` at all, because `spawn:`, `kill:` and `http:` steps dispatch in Rust on their own"
     )]
     NoExecutorForTargetKind {
         /// Index of the `target:` step, as the file reads.
@@ -310,11 +311,11 @@ pub enum RunnerError {
         kind: TargetKind,
     },
 
-    /// An `ios` block runs through mirroir-mcp, which drives iPhone Mirroring
+    /// An `ios` block runs through scaffold-pocket, which drives iPhone Mirroring
     /// — a macOS application. On any other host the block cannot run, and it
     /// is refused rather than skipped: a skipped block is a silent pass.
     #[error(
-        "step {index} declares `target: {{ kind: ios }}`, which runs through mirroir-mcp and iPhone Mirroring on a macOS host; this host is not macOS"
+        "step {index} declares `target: {{ kind: ios }}`, which runs through scaffold-pocket and iPhone Mirroring on a macOS host; this host is not macOS"
     )]
     IosNeedsMacosHost {
         /// Index of the `target:` step, as the file reads.
@@ -378,8 +379,8 @@ pub enum RunnerError {
     },
 
     /// A `measure:` step ran inside the web block but the invocation's
-    /// `mirroir-captures` attachment carried no timing for it.
-    #[error("measure `{name}` recorded no timing in the `mirroir-captures` attachment")]
+    /// `pocket-captures` attachment carried no timing for it.
+    #[error("measure `{name}` recorded no timing in the `pocket-captures` attachment")]
     MeasureNotCaptured {
         /// The measure step's `name`.
         name: String,
@@ -394,7 +395,7 @@ pub enum RunnerError {
     #[error(transparent)]
     CrossSurface(#[from] CrossSurfaceError),
 
-    /// An `ios` block that could not be written in mirroir-mcp's dialect or run.
+    /// An `ios` block that could not be written in scaffold-pocket's dialect or run.
     #[error(transparent)]
     Ios(#[from] IosError),
 
@@ -407,8 +408,8 @@ pub enum RunnerError {
     #[error(transparent)]
     Http(#[from] HttpError),
 
-    /// A `mirroir-run import maestro` failure — a flow that cannot be read,
-    /// or commands with no mirroir equivalent.
+    /// A `pocket-run import maestro` failure — a flow that cannot be read,
+    /// or commands with no Scaffold Pocket equivalent.
     #[error(transparent)]
     Maestro(#[from] MaestroError),
 
@@ -420,15 +421,15 @@ pub enum RunnerError {
     #[error(transparent)]
     Playwright(#[from] PlaywrightError),
 
-    /// A reporter document — Playwright's or mirroir-mcp's — that could not be
+    /// A reporter document — Playwright's or scaffold-pocket's — that could not be
     /// ingested, or that recorded failures.
     #[error(transparent)]
     Report(#[from] ReportError),
 
-    /// A `.mirroir/` pipeline failure — config discovery, archetype
+    /// A `.pocket/` pipeline failure — config discovery, archetype
     /// resolution, lockfile freshness, compose, or plan aggregation.
     #[error(transparent)]
-    Mirroir(#[from] MirroirError),
+    Pocket(#[from] PocketError),
 
     /// A `scene:` step that failed, ran out of budget, or went unreported.
     #[error(transparent)]

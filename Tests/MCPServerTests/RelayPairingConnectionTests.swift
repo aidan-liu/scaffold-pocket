@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RelayPairingConnectionTests: XCTestCase {
 
@@ -99,7 +100,7 @@ final class RelayPairingConnectionTests: XCTestCase {
         let (server, client) = try start { _ in
             .json(400, RelayPairingConnectionTests.pending, headers: ["Set-Cookie": "sid=1; Path=/; Secure"])
         }
-        let form = Data("client_id=mirroir-connector&device_name=studio+%28Mac+mini%29".utf8)
+        let form = Data("client_id=pocket-connector&device_name=studio+%28Mac+mini%29".utf8)
         _ = try reply(client.post(.deviceAuthorization, form: form))
         _ = try reply(client.post(.token, form: form))
         let requests = server.requests

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,14 +14,14 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Checks that `mirroir-mcp test` accepts every command line mirroir-run builds for an ios block.
+// ABOUTME: Checks that `scaffold-pocket test` accepts every command line pocket-run builds for an ios block.
 // ABOUTME: Both sides read one checked-in file, so a flag renamed in Swift or in Rust fails that side's suite.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
-/// mirroir-run spawns `mirroir-mcp test` with flags it builds in Rust
+/// pocket-run spawns `scaffold-pocket test` with flags it builds in Rust
 /// (runner/src/target/ios.rs). The runner's own test pins what it builds to
 /// this file; these tests pin what the Swift parser makes of it.
 final class RunnerInvocationContractTests: XCTestCase {
@@ -34,7 +35,7 @@ final class RunnerInvocationContractTests: XCTestCase {
     private func contract() throws -> Contract {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("runner/src/target/fixtures/mirroir-mcp-test-invocation.json")
+            .appendingPathComponent("runner/src/target/fixtures/scaffold-pocket-test-invocation.json")
         return try JSONDecoder().decode(Contract.self, from: Data(contentsOf: url))
     }
 

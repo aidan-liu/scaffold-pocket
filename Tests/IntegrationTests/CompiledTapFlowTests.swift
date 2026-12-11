@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Tests that compiled tap skills execute correctly against FakeMirroring with interactive navigation.
 /// Compiles a multi-step tap+assert skill, then replays it and verifies each step succeeds.
@@ -154,7 +155,7 @@ final class CompiledTapFlowTests: XCTestCase {
         StepExecutorConfig(
             waitForTimeoutSeconds: 10,
             settlingDelayMs: 500,
-            screenshotDir: NSTemporaryDirectory() + "mirroir-tap-flow",
+            screenshotDir: NSTemporaryDirectory() + "pocket-tap-flow",
             dryRun: false
         )
     }

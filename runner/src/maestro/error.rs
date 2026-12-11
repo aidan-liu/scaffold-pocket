@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Structured errors for `mirroir-run import maestro` — reading flows, unsupported commands, cycles, writes.
+// ABOUTME: Structured errors for `pocket-run import maestro` — reading flows, unsupported commands, cycles, writes.
 // ABOUTME: Converts into RunnerError via #[from]; an unsupported command is listed with its file, line and reason.
 
 use std::fmt;
@@ -45,7 +46,7 @@ impl fmt::Display for Location {
     }
 }
 
-/// One Maestro command, selector or header key with no faithful mirroir
+/// One Maestro command, selector or header key with no faithful Scaffold Pocket
 /// equivalent.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnsupportedItem {
@@ -53,7 +54,7 @@ pub struct UnsupportedItem {
     pub location: Location,
     /// The Maestro command name (or header key) as the flow spells it.
     pub command: String,
-    /// Why mirroir cannot run it as written.
+    /// Why Scaffold Pocket cannot run it as written.
     pub reason: String,
 }
 
@@ -95,10 +96,10 @@ pub enum MaestroError {
         reason: String,
     },
 
-    /// One or more commands have no faithful mirroir equivalent. Nothing was
+    /// One or more commands have no faithful Scaffold Pocket equivalent. Nothing was
     /// written: dropping them would import a different test than the flow reads.
     #[error(
-        "{} Maestro item(s) have no mirroir equivalent; nothing was written (pass --skip-unsupported to import without them, each recorded as a comment):\n{}",
+        "{} Maestro item(s) have no Scaffold Pocket equivalent; nothing was written (pass --skip-unsupported to import without them, each recorded as a comment):\n{}",
         items.len(),
         render_items(items)
     )]
@@ -143,10 +144,10 @@ pub enum MaestroError {
         reason: String,
     },
 
-    /// Checking an imported command against mirroir-mcp's dialect failed for
+    /// Checking an imported command against scaffold-pocket's dialect failed for
     /// a reason other than the dialect itself (a decider path, an encoding
     /// failure): the importer cannot tell whether the command is expressible.
-    #[error("checking a command of {} against mirroir-mcp's dialect failed", flow.display())]
+    #[error("checking a command of {} against scaffold-pocket's dialect failed", flow.display())]
     DialectCheck {
         /// The flow being imported.
         flow: PathBuf,

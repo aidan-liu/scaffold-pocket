@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Stands in for the scene's vision model, which is paid and non-deterministic:
 /// it names the same control on every frame, with a fixed token cost.
@@ -101,7 +102,7 @@ final class SceneLoopIntegrationTests: XCTestCase {
             now: { CFAbsoluteTimeGetCurrent() }, sleep: { usleep($0) },
             settleMs: 500, imageWidth: 400, callTimeoutSeconds: 30))
         let evidence = SceneEvidenceWriter(
-            baseDir: NSTemporaryDirectory() + "mirroir-scene-integration-\(UUID().uuidString)",
+            baseDir: NSTemporaryDirectory() + "pocket-scene-integration-\(UUID().uuidString)",
             skillName: "scene-frames-reach", stepIndex: 0)
         return loop.run(
             header: try header(),

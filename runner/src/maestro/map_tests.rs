@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Unit tests for the Maestro → mirroir mapping table — every mapped command, and the refusals.
+// ABOUTME: Unit tests for the Maestro → Scaffold Pocket mapping table — every mapped command, and the refusals.
 // ABOUTME: Expected steps are written as scenario YAML and parsed by the runner's own parser, so both sides use one grammar.
 
 use std::error::Error as StdError;

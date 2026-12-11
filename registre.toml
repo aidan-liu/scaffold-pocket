@@ -1,22 +1,20 @@
 # ABOUTME: llm-registre configuration — where this repo's limitation issues are filed
 # ABOUTME: The tracker is PRIVATE because this repo is public (see .asyncio/vendor/llm-registre/README.md)
 
-# jfarcand/mirroir-carnet is the private register for the mirroir product
-# (this repo now, mirroir-skills once it adopts the gates). This repo is
-# PUBLIC: a limitation issue states precisely where a capability or defence
-# is incomplete, so it never goes on this repo's own tracker.
-tracker = "jfarcand/mirroir-carnet"
+# Scaffold Pocket has no limitation register yet; the gates' file checks below
+# still apply. A register must be a private repository, because this one is public.
+tracker = "aidan-liu/scaffold-pocket-register"
 
-# The title prefix carnet.sh puts on every entry this repo files ("[mirroir-mcp] …"). The
-# label stays the repo name (iphone-mirroir-mcp), read from origin.
-project = "mirroir-mcp"
+# The title prefix carnet.sh puts on every entry this repo files ("[scaffold-pocket] …"). The
+# label stays the repo name (scaffold-pocket), read from origin.
+project = "scaffold-pocket"
 
-# Swift MCP server + Rust runner + the npm installer and website glue.
+# Swift MCP server + Rust runner + the npm installer.
 extensions = "swift,rs,ts,tsx,js,mjs"
 
 # The register's scope, declared once: CI and the pre-push validation call the
 # gate with no directories so both read this line.
-scan_dirs = "Sources,runner/src,npm,scripts,website/src"
+scan_dirs = "Sources,runner/src,npm,scripts"
 
 # Every dark-launched feature must be ledgered, so an unarmed phase always
 # carries a review date.

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: their 401 challenges, and how /mcp and the viewer's /rfb upgrade carry the credential to the gate.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A stand-in for the token store, which is the authorization boundary: it
 /// knows a fixed set of tokens, each bound to one resource, so the gate's
@@ -38,7 +39,7 @@ private final class FixedTokenVerifier: AccessTokenVerifying, @unchecked Sendabl
 final class AccessGateTests: XCTestCase {
 
     private let serveToken = String(repeating: "ab", count: 32)
-    private let accessToken = "mirroir_at_" + String(repeating: "Zz-_", count: 11)
+    private let accessToken = "pocket_at_" + String(repeating: "Zz-_", count: 11)
     private let mcpResource = ResourceIdentifier("https://phone.example.com/mcp")
     private let rfbResource = ResourceIdentifier("https://phone.example.com/rfb")
     private let metadataURL = URL(string: "https://phone.example.com/.well-known/oauth-protected-resource/mcp")
@@ -81,7 +82,7 @@ final class AccessGateTests: XCTestCase {
 
     func testTheOAuthGateRefusesAnUnknownTokenAndAnotherResourcesToken() throws {
         let invalid = AccessVerdict.refused(challenge: challenge + ", error=\"invalid_token\"")
-        XCTAssertEqual(try oauthGate(for: try XCTUnwrap(mcpResource)).admit(bearer: "mirroir_at_unknown"), invalid)
+        XCTAssertEqual(try oauthGate(for: try XCTUnwrap(mcpResource)).admit(bearer: "pocket_at_unknown"), invalid)
         XCTAssertEqual(try oauthGate(for: try XCTUnwrap(rfbResource)).admit(bearer: accessToken), invalid,
                        "a token issued for /mcp is not good for /rfb")
         XCTAssertEqual(try oauthGate(for: try XCTUnwrap(mcpResource)).admit(bearer: serveToken), invalid,
@@ -143,13 +144,13 @@ final class AccessGateTests: XCTestCase {
 
     func testTheTokenEntryIsExtractedWholeForTheGateToJudge() {
         let prefix = ViewerUpgradeCheck.tokenPrefix
-        XCTAssertEqual(ViewerUpgradeCheck.presentedToken(["mirroir.rfb", prefix + "aB9-_"]), "aB9-_")
+        XCTAssertEqual(ViewerUpgradeCheck.presentedToken(["pocket.rfb", prefix + "aB9-_"]), "aB9-_")
         XCTAssertEqual(ViewerUpgradeCheck.presentedToken([prefix + serveToken]), serveToken)
         XCTAssertEqual(ViewerUpgradeCheck.presentedToken([prefix + "a.b~c+d"]), "a.b~c+d",
                        "every subprotocol-name character reaches the gate")
         XCTAssertEqual(ViewerUpgradeCheck.presentedToken([prefix + "first", prefix + "second"]), "first")
         XCTAssertEqual(ViewerUpgradeCheck.presentedToken([prefix]), "")
-        XCTAssertNil(ViewerUpgradeCheck.presentedToken(["mirroir.rfb"]))
+        XCTAssertNil(ViewerUpgradeCheck.presentedToken(["pocket.rfb"]))
     }
 
     func testAServeTokenWithAnyTokenCharacterStillOpensTheViewer() {

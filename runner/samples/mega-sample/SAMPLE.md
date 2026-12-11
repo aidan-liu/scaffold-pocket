@@ -1,4 +1,4 @@
-# Mega sample — exercises every mirroir-run primitive end-to-end
+# Mega sample — exercises every pocket-run primitive end-to-end
 
 This sample's SAMPLE.md drives:
 - session-scoped boot (python http.server lives across scenarios)

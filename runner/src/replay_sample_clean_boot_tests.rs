@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -60,7 +61,7 @@ fn write_sample(dir: &Path, scenarios: &[(&str, bool)]) -> TestResult {
             ""
         };
         let scenario = format!(
-            "version: 1\nname: {name}\n{clean_key}steps:\n  - http:\n      method: GET\n      url: \"file://${{MIRROIR_SAMPLE_DIR}}/fixture.txt\"\n      expect_body_contains: [\"ready\"]\n"
+            "version: 1\nname: {name}\n{clean_key}steps:\n  - http:\n      method: GET\n      url: \"file://${{SCAFFOLD_POCKET_SAMPLE_DIR}}/fixture.txt\"\n      expect_body_contains: [\"ready\"]\n"
         );
         fs::write(dir.join("scenarios").join(format!("{name}.yaml")), scenario)?;
     }

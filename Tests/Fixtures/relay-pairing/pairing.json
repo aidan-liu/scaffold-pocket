@@ -6,10 +6,10 @@
   "jwk_thumbprint_sha256_hex": "0cebf1bc9880748a95588905b79843b42ba75cb174055e3e246bf87fe00b4a6d",
   "fingerprint": "0ceb-f1bc-9880-748a",
   "device_name": "studio (Mac mini)",
-  "device_authorization_request_body": "client_id=mirroir-connector&device_public_key=BGD-1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p-2eQP-EAi4vJmkGunpVii8ZPLxsgwtfp9Rd6PClNRGIpk&device_name=studio+%28Mac+mini%29",
+  "device_authorization_request_body": "client_id=pocket-connector&device_public_key=BGD-1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p-2eQP-EAi4vJmkGunpVii8ZPLxsgwtfp9Rd6PClNRGIpk&device_name=studio+%28Mac+mini%29",
   "device_code": "mrd1_wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8",
   "user_code_display": "WDJB-MJHT",
-  "token_request_body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=mrd1_wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8&client_id=mirroir-connector",
+  "token_request_body": "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=mrd1_wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8&client_id=pocket-connector",
   "enrolment_token": "mre1_dGVzdC1vbmx5LWVucm9sbWVudC10b2tlbi0wMDAwMDAwMQ",
   "rate_limited_response_body": "{\"error\":\"rate_limited\"}",
   "temporarily_unavailable_response_body": "{\"error\":\"temporarily_unavailable\"}"

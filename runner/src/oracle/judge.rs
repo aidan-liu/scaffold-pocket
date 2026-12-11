@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -75,7 +76,7 @@ pub async fn run_judge(
 
     let http = tls::client_builder()?
         .timeout(Duration::from_secs(u64::from(profile.timeout_s)))
-        .user_agent(format!("mirroir-run/{}", env!("CARGO_PKG_VERSION")))
+        .user_agent(format!("pocket-run/{}", env!("CARGO_PKG_VERSION")))
         .build()
         .map_err(|source| OracleError::Transport {
             url: url.clone(),

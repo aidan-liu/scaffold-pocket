@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Byte layouts are written out by hand from rfbproto so a shared misreading in builder and parser cannot pass.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RFBMessagesTests: XCTestCase {
 
@@ -105,7 +106,7 @@ final class RFBMessagesTests: XCTestCase {
         .setPixelFormat(RFBPixelFormat(bitsPerPixel: 16, depth: 16, bigEndian: true, trueColour: true,
                                        redMax: 31, greenMax: 63, blueMax: 31,
                                        redShift: 11, greenShift: 5, blueShift: 0)),
-        .setEncodings([RFBEncoding.tight, RFBEncoding.hextile, RFBEncoding.raw, -23, -308, RFBEncoding.mirroirStatus]),
+        .setEncodings([RFBEncoding.tight, RFBEncoding.hextile, RFBEncoding.raw, -23, -308, RFBEncoding.pocketStatus]),
         .setEncodings([]),
         .framebufferUpdateRequest(incremental: true, rect: RFBRect(x: 10, y: 20, width: 300, height: 400)),
         .framebufferUpdateRequest(incremental: false, rect: RFBRect(x: 0, y: 0, width: 65_535, height: 1)),

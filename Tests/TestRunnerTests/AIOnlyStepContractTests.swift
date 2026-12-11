@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,14 +14,14 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Pins the AI-only step seam between mirroir-mcp and mirroir-run to shared fixtures in runner/.
+// ABOUTME: Pins the AI-only step seam between scaffold-pocket and pocket-run to shared fixtures in runner/.
 // ABOUTME: The AI-only kinds list, and the byte-exact report a skill with a not-evaluated step produces.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
-/// mirroir-run refuses an AI-only step inside an `ios` block and reads the
-/// report `mirroir-mcp test` writes. Both depend on what Swift calls AI-only
+/// pocket-run refuses an AI-only step inside an `ios` block and reads the
+/// report `scaffold-pocket test` writes. Both depend on what Swift calls AI-only
 /// and how it reports one, so each is pinned to a file the Rust tests read too.
 final class AIOnlyStepContractTests: XCTestCase {
 
@@ -55,7 +56,7 @@ final class AIOnlyStepContractTests: XCTestCase {
             results: [result], screenCaptures: [0: "Alarmes Aucune alarme\n"], captureKey: "ios")
         let actual = String(decoding: data, as: UTF8.self)
         let expected = try String(
-            contentsOf: runnerFixture("mirroir-mcp-report-not-evaluated.json"), encoding: .utf8)
+            contentsOf: runnerFixture("scaffold-pocket-report-not-evaluated.json"), encoding: .utf8)
         XCTAssertEqual(actual, expected, "writer output drifted from the runner fixture:\n\(actual)")
     }
 

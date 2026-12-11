@@ -1,0 +1,30 @@
+{
+  "name": "scaffold-pocket",
+  "displayName": "Scaffold Pocket",
+  "version": "0.1.0",
+  "description": "Drive a real iPhone through macOS iPhone Mirroring: describe_screen (OCR), tap, swipe, type, launch apps, and author replayable skills. Requires macOS 15+ on Apple Silicon with iPhone Mirroring paired.",
+  "author": {
+    "name": "Scaffold LLC",
+    "url": "https://scaffold-ai.tech"
+  },
+  "homepage": "https://github.com/aidan-liu/scaffold-pocket",
+  "documentationUrl": "https://github.com/aidan-liu/scaffold-pocket#readme",
+  "supportUrl": "https://github.com/aidan-liu/scaffold-pocket/issues",
+  "privacyPolicyUrl": "https://github.com/aidan-liu/scaffold-pocket/blob/main/docs/privacy.md",
+  "repository": "https://github.com/aidan-liu/scaffold-pocket",
+  "license": "Apache-2.0",
+  "keywords": [
+    "iphone",
+    "ios",
+    "iphone-mirroring",
+    "mobile-testing",
+    "automation",
+    "mcp"
+  ],
+  "mcpServers": {
+    "scaffold-pocket": {
+      "command": "scaffold-pocket",
+      "args": []
+    }
+  }
+}

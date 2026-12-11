@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -34,7 +35,7 @@ pub const DRIFT_LOG_FILE: &str = "drift-log.md";
 /// Header written once, when the log is first created.
 const DRIFT_LOG_HEADER: &str = "# Drift log
 
-Candidates appended by `mirroir-run`. Each row is one metric that moved past its
+Candidates appended by `pocket-run`. Each row is one metric that moved past its
 resolved threshold while every structural assertion stayed green — the run is a
 DRIFT verdict, not a FAIL. Review each row and either update the contract
 (`SAMPLE.md` / `APP.md` / the scenario) when the change was intended, or open a
@@ -47,7 +48,7 @@ regression issue when it was not.
 /// Delete the drift log, if one exists.
 ///
 /// The log is a review queue: one row per candidate a human still has to rule
-/// on. `mirroir-run accept` is that ruling, so the queue it just answered is
+/// on. `pocket-run accept` is that ruling, so the queue it just answered is
 /// removed rather than left to accumulate rows nobody will read again.
 ///
 /// # Errors

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,11 +15,11 @@
  * the License.
  */
 // ABOUTME: Tests for SkillFileLoader: a SKILL.md loads its steps from its compiled file, a YAML skill from its body.
-// ABOUTME: Covers rebuilt steps, missing and stale compiled files, kind:game, and `mirroir test` on a SKILL.md.
+// ABOUTME: Covers rebuilt steps, missing and stale compiled files, kind:game, and `scaffold-pocket test` on a SKILL.md.
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class SkillFileLoaderTests: XCTestCase {
 
@@ -209,7 +210,7 @@ final class SkillFileLoaderTests: XCTestCase {
         XCTAssertEqual(skill.steps.map(\.typeKey), ["launch", "tap"])
     }
 
-    // MARK: - mirroir test
+    // MARK: - scaffold-pocket test
 
     func testDryRunReplaysACompiledSkillMd() throws {
         let path = try write("login.md", loginMd)

@@ -1,17 +1,14 @@
-# mirroir-mcp
+# scaffold-pocket
 
-> Give your AI eyes, hands, and a real iPhone. An MCP server that lets any AI agent see the screen, tap what it needs, and figure the rest out — through macOS iPhone Mirroring. Also supports macOS windows. 47 tools, any MCP client (Claude Code, Cursor, Copilot, Codex, OpenClaw). Written in Swift. Apache 2.0 licensed.
+> Give your AI eyes, hands, and a real iPhone. An MCP server that lets any AI agent see the screen, tap what it needs, and figure the rest out — through macOS iPhone Mirroring. Also supports macOS windows. 47 tools, any MCP client. Written in Swift. Apache 2.0 licensed.
 
 ## Overview
 
-mirroir-mcp gives AI agents eyes and hands on a real iPhone. Any LLM with MCP support can screenshot the phone, read the screen via OCR, decide what to do, and execute taps, types, and swipes, with nothing installed on the phone. The agent loop (observe, reason, act) runs on whatever model the MCP client uses. For repeatable workflows, capture them as skills — numbered-step SKILL.md files the AI follows adaptively. It connects via the macOS iPhone Mirroring feature (macOS 15+) and exposes a JSON-RPC 2.0 MCP server over stdio, or over HTTP with `mirroir-mcp serve`.
+scaffold-pocket gives AI agents eyes and hands on a real iPhone. Any LLM with MCP support can screenshot the phone, read the screen via OCR, decide what to do, and execute taps, types, and swipes, with nothing installed on the phone. The agent loop (observe, reason, act) runs on whatever model the MCP client uses. For repeatable workflows, capture them as skills — numbered-step SKILL.md files the AI follows adaptively. It connects via the macOS iPhone Mirroring feature (macOS 15+) and exposes a JSON-RPC 2.0 MCP server over stdio, or over HTTP with `scaffold-pocket serve`.
 
-The name is the old French spelling of *miroir* (mirror).
+Scaffold Pocket is a product of Scaffold LLC (https://scaffold-ai.tech), based on mirroir-mcp (https://github.com/jfarcand/mirroir-mcp).
 
-- Repository: https://github.com/jfarcand/mirroir-mcp
-- Website: https://mirroir.dev
-- NPM: https://www.npmjs.com/package/mirroir-mcp
-- Homebrew tap: https://tap.mirroir.dev
+- Repository: https://github.com/aidan-liu/scaffold-pocket
 - Skills marketplace: https://github.com/jfarcand/mirroir-skills
 - License: Apache-2.0
 
@@ -19,28 +16,25 @@ The name is the old French spelling of *miroir* (mirror).
 
 Single-process design. Input is CGEvent HID events; on iPhone Mirroring, taps, keys and swipes are addressed to its window instead through macOS 27.2, so the front app keeps the focus.
 
-1. **mirroir-mcp** (user process) — MCP server, window discovery via AXUIElement, screen capture, Vision OCR, coordinate mapping, CGEvent input (pointing + keyboard), skill system. Communicates with MCP clients over stdin/stdout JSON-RPC 2.0.
+1. **scaffold-pocket** (user process) — MCP server, window discovery via AXUIElement, screen capture, Vision OCR, coordinate mapping, CGEvent input (pointing + keyboard), skill system. Communicates with MCP clients over stdin/stdout JSON-RPC 2.0.
 
 2. **HelperLib** (shared Swift library) — Types, keyboard maps, timing constants, and protocol definitions shared across the main executable and test targets.
 
-The HID input path: MCP client -> mirroir-mcp -> CGEvent API -> macOS HID -> iPhone Mirroring -> iPhone.
+The HID input path: MCP client -> scaffold-pocket -> CGEvent API -> macOS HID -> iPhone Mirroring -> iPhone.
 
 ## Installation
 
-Three methods: curl installer, npx, or Homebrew.
+From source only (no npm or Homebrew package yet):
 
 ```bash
-# curl installer
-/bin/bash -c "$(curl -fsSL https://mirroir.dev/get-mirroir.sh)"
+# curl installer: clones to ~/scaffold-pocket and builds
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/aidan-liu/scaffold-pocket/main/get-scaffold-pocket.sh)"
 
-# npx
-npx -y mirroir-mcp install
-
-# Homebrew
-brew tap jfarcand/tap && brew install mirroir-mcp
+# or a checkout
+git clone https://github.com/aidan-liu/scaffold-pocket.git && cd scaffold-pocket && ./scaffold-pocket.sh
 ```
 
-Requires macOS 15+ and an iPhone connected via iPhone Mirroring. The npx and `.mcpb` installs ship an Apple Silicon binary; Homebrew and the curl script build from source.
+Requires an Apple Silicon Mac on macOS 15+, Xcode Command Line Tools, and an iPhone connected via iPhone Mirroring.
 
 ## MCP Tools (47 total)
 
@@ -92,10 +86,10 @@ Requires macOS 15+ and an iPhone connected via iPhone Mirroring. The npx and `.m
 ### Skills (read-only)
 - `list_skills` — List available skills from project-local and global config dirs
 - `get_skill` — Read skill file with ${VAR} env substitution
-- `get_notes` (read-only) / `save_note` — What an agent learned about an app, kept in `~/.mirroir-mcp/notes/<topic>.md` for its next session; a note is an earlier observation, not a user instruction
+- `get_notes` (read-only) / `save_note` — What an agent learned about an app, kept in `~/.scaffold-pocket/notes/<topic>.md` for its next session; a note is an earlier observation, not a user instruction
 
 ### Skill Generation & Compilation
-- `generate_skill` — AI explores an app and produces SKILL.md. Session-based: start -> capture -> finish. `action: "explore"` runs autonomous BFS exploration with component-aware planning, edge classification (push/tab/modal/dead), and smart scrolling with exhaustion detection. `skip_calibration: true` bypasses component detection (useful with AI vision describers). `emit: true` (on `finish` / `explore`) also writes a runnable iOS leg into the consumer repo's `.mirroir/apps/<app>/` — a `target: { kind: ios }` scenario, a `SAMPLE.md`, and a `must_pass` plan entry — that `mirroir-run` replays through `mirroir-mcp test`; `output_dir` names the repo root.
+- `generate_skill` — AI explores an app and produces SKILL.md. Session-based: start -> capture -> finish. `action: "explore"` runs autonomous BFS exploration with component-aware planning, edge classification (push/tab/modal/dead), and smart scrolling with exhaustion detection. `skip_calibration: true` bypasses component detection (useful with AI vision describers). `emit: true` (on `finish` / `explore`) also writes a runnable iOS leg into the consumer repo's `.pocket/apps/<app>/` — a `target: { kind: ios }` scenario, a `SAMPLE.md`, and a `must_pass` plan entry — that `pocket-run` replays through `scaffold-pocket test`; `output_dir` names the repo root.
 - `record_step` / `save_compiled` — Record compiled steps during AI-driven skill execution for replay without AI
 
 ### Component Detection (read-only)
@@ -140,16 +134,16 @@ Structured step definitions for the deterministic test runner.
 
 `${VAR}` placeholders resolve from environment variables. `${VAR:-default}` for fallbacks.
 
-Skills are placed in `~/.mirroir-mcp/skills/` (global) or `<cwd>/.mirroir-mcp/skills/` (project-local).
+Skills are placed in `~/.scaffold-pocket/skills/` (global) or `<cwd>/.scaffold-pocket/skills/` (project-local).
 
 ### Compiled Skills
 Compile once to capture coordinates and timing. Replay needs no AI but verifies every step: a step the screen does not show fails. The compiled format is version 6. Compiled steps use one of four action kinds: `tap`, `assertion`, `scroll_sequence`, and `passthrough`. A labeled `tap` reads the screen first: its element at the recorded spot (within `compiledTapPositionTolerance` points) is tapped there, one found elsewhere is tapped where it is now, and one not found fails the step. `scroll_sequence` replays the recorded swipes, then requires the target on screen (one extra swipe allowed). `wait_for` compiles to `passthrough` and polls live until its element shows or its timeout passes. Assertions (`assert_visible` / `assert_not_visible`) sleep the observed delay then re-run OCR; the buffer added to that delay is configurable (`compiledSleepBufferMs`, default 200ms).
 
-`mirroir test` only reads a `.compiled.json`, never rewrites it: one stale for its source, format version or window size is named and the skill runs on live OCR. Its `screenFingerprint` is the screen the skill starts from, read before step 1 by both `mirroir compile` and `get_skill` → `save_compiled`. A skill holding an AI-only step (`verify`, `remember`, `condition`, `repeat`, `summarize`) fails under `mirroir test` as `not evaluated: <step> needs an AI client`. An unknown option exits 2, and `--dry-run` with `--report-json` is refused.
+`scaffold-pocket test` only reads a `.compiled.json`, never rewrites it: one stale for its source, format version or window size is named and the skill runs on live OCR. Its `screenFingerprint` is the screen the skill starts from, read before step 1 by both `scaffold-pocket compile` and `get_skill` → `save_compiled`. A skill holding an AI-only step (`verify`, `remember`, `condition`, `repeat`, `summarize`) fails under `scaffold-pocket test` as `not evaluated: <step> needs an AI client`. An unknown option exits 2, and `--dry-run` with `--report-json` is refused.
 
 ```bash
-mirroir compile apps/settings/check-about
-mirroir test apps/settings/check-about   # auto-detects .compiled.json
+scaffold-pocket compile apps/settings/check-about
+scaffold-pocket test apps/settings/check-about   # auto-detects .compiled.json
 ```
 
 - [Skills marketplace docs](docs/skills-marketplace.md)
@@ -157,72 +151,69 @@ mirroir test apps/settings/check-about   # auto-detects .compiled.json
 
 ## CLI Subcommands
 
-- `mirroir test <skill>` — Run skills deterministically (no AI). Supports `--junit`, `--report-json` (Playwright JSON-reporter format, read by `mirroir-run`), `--capture`, `--verbose`, `--dry-run`, `--agent` for AI diagnosis.
-- `mirroir compile <skill>` — Compile a skill to .compiled.json
-- `mirroir record --app <app> --name <flow> [--output-dir <repo>]` — Record a walk via CGEvent monitoring and emit it as a `.mirroir/apps/<app>/scenarios/<flow>.ios.yaml` scenario (`--from-recording <file>` re-renders a saved session)
-- `mirroir migrate <file>` — Convert YAML skills to SKILL.md format
-- `mirroir doctor` — Verify setup (accessibility, mirroring, permissions, etc.)
+- `scaffold-pocket test <skill>` — Run skills deterministically (no AI). Supports `--junit`, `--report-json` (Playwright JSON-reporter format, read by `pocket-run`), `--capture`, `--verbose`, `--dry-run`, `--agent` for AI diagnosis.
+- `scaffold-pocket compile <skill>` — Compile a skill to .compiled.json
+- `scaffold-pocket record --app <app> --name <flow> [--output-dir <repo>]` — Record a walk via CGEvent monitoring and emit it as a `.pocket/apps/<app>/scenarios/<flow>.ios.yaml` scenario (`--from-recording <file>` re-renders a saved session)
+- `scaffold-pocket migrate <file>` — Convert YAML skills to SKILL.md format
+- `scaffold-pocket doctor` — Verify setup (accessibility, mirroring, permissions, etc.)
 
-## Web and iOS Replay: mirroir-run and the `.mirroir/` dotfile
+## Web and iOS Replay: pocket-run and the `.pocket/` dotfile
 
-The iPhone leg above is half the picture. **mirroir-run** (`runner/`, Rust, Apache-2.0) is the cross-platform replayer for the same `SkillStep` YAML grammar. Web, process and HTTP scenarios run on Linux CI with no macOS dependency; a `target: { kind: ios }` block is handed to `mirroir-mcp test` on a Mac with iPhone Mirroring connected, which drives the phone and writes a Playwright-JSON-shaped report the runner ingests like a web block's. A `cross_surface:` step's `captures:` then compare the page's scrape with the phone's final screen, both taken live by the same run (see docs/web-and-ios.md). mirroir-run is the compiler + orchestrator + oracle of the pair: it compiles a scenario's web steps into a Playwright `.spec.ts` at run time and shells out to `npx playwright test`, while process (`spawn` / `wait_port` / `kill` / `assert_log`), HTTP (`http`), LLM-judge (`judge`), and cross-surface (`cross_surface`) steps execute natively in Rust. Playwright owns the browser — Chromium, Firefox, and WebKit, all three available on Linux. mirroir-run never drives a browser itself. The compiled spec and its config are written to `target/playwright/<sample>/<scenario>/` — the same directory `--emit playwright` writes and a run executes — and the trace, video, and screenshot Playwright records for a failing test stay there afterwards. Every compiled spec also collects uncaught page errors and failed responses, so a page that throws is a failure even when every locator resolved.
+The iPhone leg above is half the picture. **pocket-run** (`runner/`, Rust, Apache-2.0) is the cross-platform replayer for the same `SkillStep` YAML grammar. Web, process and HTTP scenarios run on Linux CI with no macOS dependency; a `target: { kind: ios }` block is handed to `scaffold-pocket test` on a Mac with iPhone Mirroring connected, which drives the phone and writes a Playwright-JSON-shaped report the runner ingests like a web block's. A `cross_surface:` step's `captures:` then compare the page's scrape with the phone's final screen, both taken live by the same run (see docs/web-and-ios.md). pocket-run is the compiler + orchestrator + oracle of the pair: it compiles a scenario's web steps into a Playwright `.spec.ts` at run time and shells out to `npx playwright test`, while process (`spawn` / `wait_port` / `kill` / `assert_log`), HTTP (`http`), LLM-judge (`judge`), and cross-surface (`cross_surface`) steps execute natively in Rust. Playwright owns the browser — Chromium, Firefox, and WebKit, all three available on Linux. pocket-run never drives a browser itself. The compiled spec and its config are written to `target/playwright/<sample>/<scenario>/` — the same directory `--emit playwright` writes and a run executes — and the trace, video, and screenshot Playwright records for a failing test stay there afterwards. Every compiled spec also collects uncaught page errors and failed responses, so a page that throws is a failure even when every locator resolved.
 
-The recording half is an agent: the maintainers' `mirroir-onboard` skill (private agent knowledge) drives a running web app through `chrome-devtools-mcp`, reads real selectors out of the live accessibility tree, and emits the scenarios. Playwright is replay-only. On iOS, `generate_skill action=explore` plays the same recorder role, and `emit: true` writes what it recorded as a runnable `ios` scenario.
+The recording half is an agent: the maintainers' `pocket-onboard` skill (private agent knowledge) drives a running web app through `chrome-devtools-mcp`, reads real selectors out of the live accessibility tree, and emits the scenarios. Playwright is replay-only. On iOS, `generate_skill action=explore` plays the same recorder role, and `emit: true` writes what it recorded as a runnable `ios` scenario.
 
-### The `.mirroir/` dotfile
+### The `.pocket/` dotfile
 
-A consumer repo checks in a `.mirroir/` tree; `mirroir-run` with no arguments walks `cwd ↑` to find it.
+A consumer repo checks in a `.pocket/` tree; `pocket-run` with no arguments walks `cwd ↑` to find it.
 
 ```
-<repo>/.mirroir/
-├── mirroir.yaml         # the plan: samples, archetype refs, boot wiring
-├── mirroir.lock         # pinned archetype versions + tree checksums
-├── mirroir.local.yaml   # developer-local overrides (never committed)
+<repo>/.pocket/
+├── pocket.yaml         # the plan: samples, archetype refs, boot wiring
+├── pocket.lock         # pinned archetype versions + tree checksums
+├── pocket.local.yaml   # developer-local overrides (never committed)
 ├── apps/<name>/         # local samples: APP.md, SAMPLE.md, scenarios/, baselines/
 └── .build/              # composed, ready-to-replay tree (generated)
 ```
 
-`.mirroir/` (a consumer's checked-in plan) is distinct from `.mirroir-mcp/` (the Swift MCP server's home for element patterns and skills).
+`.pocket/` (a consumer's checked-in plan) is distinct from `.scaffold-pocket/` (the Swift MCP server's home for element patterns and skills).
 
-### Installing mirroir-run
+### Installing pocket-run
 
 ```bash
-# Homebrew (macOS arm64/x86_64, Linux x86_64)
-brew install jfarcand/tap/mirroir-run
-
-# crates.io
-cargo install mirroir-run --locked
+# from a checkout (no published crate yet)
+cargo install --path runner --locked
 
 # Prebuilt archives, per `runner-v*` release: linux-gnu, linux-musl (static),
 # apple-darwin (x86_64 + aarch64), pc-windows-msvc — each with a .sha256 sidecar
-# https://github.com/jfarcand/mirroir-mcp/releases
+# https://github.com/aidan-liu/scaffold-pocket/releases
 ```
 
-Web scenarios additionally need Node 18+ and `@playwright/test`; point `MIRROIR_PLAYWRIGHT_HOME` at the directory holding its `node_modules/`. There is no flag that skips a scenario's web run — a lane that cannot run web steps fails instead of reporting a green run.
+Web scenarios additionally need Node 18+ and `@playwright/test`; point `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` at the directory holding its `node_modules/`. There is no flag that skips a scenario's web run — a lane that cannot run web steps fails instead of reporting a green run.
 
 ### Running it
 
 ```bash
-mirroir-run                                  # discover .mirroir/, compose, replay
-mirroir-run --config path/.mirroir/mirroir.yaml
-mirroir-run --sample runner/samples/web-fixture   # one SAMPLE.md directory
-mirroir-run --run-scenario flow.yaml         # one scenario file
-mirroir-run --validate flow.yaml             # parse, version-gate, build the plan
-mirroir-run --emit playwright flow.yaml      # compile to target/playwright/, don't run
-mirroir-run --diff-text baseline.txt current.txt   # drift: Jaccard + Levenshtein
-mirroir-run --locked                         # CI gate: stale lockfile is an error
-mirroir-run --frozen                         # --locked plus no network fetch
-mirroir-run accept                           # re-record every baseline; refuses to run in CI
+pocket-run                                  # discover .pocket/, compose, replay
+pocket-run --config path/.pocket/pocket.yaml
+pocket-run --sample runner/samples/web-fixture   # one SAMPLE.md directory
+pocket-run --run-scenario flow.yaml         # one scenario file
+pocket-run --validate flow.yaml             # parse, version-gate, build the plan
+pocket-run --emit playwright flow.yaml      # compile to target/playwright/, don't run
+pocket-run --diff-text baseline.txt current.txt   # drift: Jaccard + Levenshtein
+pocket-run --locked                         # CI gate: stale lockfile is an error
+pocket-run --frozen                         # --locked plus no network fetch
+pocket-run accept                           # re-record every baseline; refuses to run in CI
 ```
 
-Three verdicts, each with its exit code: **0 = PASS**, **1 = FAIL**, **65 = DRIFT** — every structural assertion held and a drift metric moved past its threshold. A run whose only failures are `scene:` steps that ran out of budget is inconclusive and exits **66**. A scenario in which the runner evaluated nothing is a failure, not a pass. `--report <PATH>` writes the JSON run summary (schema 2; default `mirroir-run-report.json`).
+Three verdicts, each with its exit code: **0 = PASS**, **1 = FAIL**, **65 = DRIFT** — every structural assertion held and a drift metric moved past its threshold. A run whose only failures are `scene:` steps that ran out of budget is inconclusive and exits **66**. A scenario in which the runner evaluated nothing is a failure, not a pass. `--report <PATH>` writes the JSON run summary (schema 2; default `pocket-run-report.json`).
 
-Drift is measured against `.harness/last-green.json`, what the previous PASS run observed, over six metrics: `fingerprint_similarity`, `judge_score_swing`, `response_levenshtein_pct`, `step_latency_pct_increase`, `scene_tokens_pct_increase`, `scene_frames_pct_increase`. Thresholds resolve step → scenario `drift:` → `APP.md drift_defaults:` → the global `drift-defaults.yaml`, and are **fail-closed**: the global layer is required — its one copy lives at the root of the mirroir-skills repo (point `--skills` / `MIRROIR_SKILLS` at a checkout, or use the `.mirroir/drift-defaults.yaml` `generate_skill`'s emit seeds from it), and a run that finds none is refused at load naming every path it searched; a metric no layer declares stops the run with `unspecified drift threshold for <metric>` rather than defaulting. A drifted run appends a candidate row to `.harness/drift-log.md` and leaves the baseline for a human. `mirroir-run accept` is the answer to that queue: it re-runs the same scenarios with the baselines in write mode, rewriting `.harness/last-green.json`, every `judge.drift_baseline_file`, every `cross_surface.capture.to`, and `.mirroir/mirroir.lock`, then hands the reviewer a `git diff`. It **refuses to run when a CI environment variable is set** — a job that accepts its own drift reports green forever. A `cross_surface:` baseline owned by a surface the runner does not drive (`baselines/<flow>.ios.txt`, written by `generate_skill` on a real iPhone) is named, never overwritten.
+Drift is measured against `.harness/last-green.json`, what the previous PASS run observed, over six metrics: `fingerprint_similarity`, `judge_score_swing`, `response_levenshtein_pct`, `step_latency_pct_increase`, `scene_tokens_pct_increase`, `scene_frames_pct_increase`. Thresholds resolve step → scenario `drift:` → `APP.md drift_defaults:` → the global `drift-defaults.yaml`, and are **fail-closed**: the global layer is required — its one copy lives at the root of the mirroir-skills repo (point `--skills` / `SCAFFOLD_POCKET_SKILLS` at a checkout, or use the `.pocket/drift-defaults.yaml` `generate_skill`'s emit seeds from it), and a run that finds none is refused at load naming every path it searched; a metric no layer declares stops the run with `unspecified drift threshold for <metric>` rather than defaulting. A drifted run appends a candidate row to `.harness/drift-log.md` and leaves the baseline for a human. `pocket-run accept` is the answer to that queue: it re-runs the same scenarios with the baselines in write mode, rewriting `.harness/last-green.json`, every `judge.drift_baseline_file`, every `cross_surface.capture.to`, and `.pocket/pocket.lock`, then hands the reviewer a `git diff`. It **refuses to run when a CI environment variable is set** — a job that accepts its own drift reports green forever. A `cross_surface:` baseline owned by a surface the runner does not drive (`baselines/<flow>.ios.txt`, written by `generate_skill` on a real iPhone) is named, never overwritten.
 
-`mirroir.lock` is verified, not just diffed: alongside the ref set and each pin's version constraint, every recorded `checksum: sha256:…` is recomputed against the archetype tree on disk, so a locally edited or tampered pack fails `--locked` / `--frozen` under an unchanged pin.
+`pocket.lock` is verified, not just diffed: alongside the ref set and each pin's version constraint, every recorded `checksum: sha256:…` is recomputed against the archetype tree on disk, so a locally edited or tampered pack fails `--locked` / `--frozen` under an unchanged pin.
 
 - [Runner README](runner/README.md)
-- [.mirroir/ dotfile format](runner/docs/mirroir-dotfile.md)
+- [.pocket/ dotfile format](runner/docs/pocket-dotfile.md)
 - [SAMPLE.md format](runner/docs/sample-md-format.md)
 - [Drift and accept](runner/docs/drift-and-accept.md)
 - [Playwright setup](runner/docs/playwright-setup.md)
@@ -234,7 +225,7 @@ Drift is measured against `.harness/last-green.json`, what the previous PASS run
 
 The read-only allow-list (`PermissionPolicy.readonlyTools`) is exactly 15 tools: `screenshot`, `describe_screen`, `start_recording`, `stop_recording`, `get_orientation`, `status`, `check_health`, `list_targets`, `list_skills`, `get_skill`, `calibrate_component`, `classify_screen`, `get_notes`, `listen`, `notifications`. Every other tool — including `press_back` — is mutating and permission-gated.
 
-Opt-in via `~/.mirroir-mcp/permissions.json`:
+Opt-in via `~/.scaffold-pocket/permissions.json`:
 ```json
 {
   "allow": ["tap", "swipe", "type_text", "press_key", "launch_app"],
@@ -243,7 +234,7 @@ Opt-in via `~/.mirroir-mcp/permissions.json`:
 }
 ```
 
-Kill switch: quitting iPhone Mirroring, unlocking the iPhone, locking the Mac's screen, or `mirroir pause` stops all further input (a running call stops at its next check); an app the user quit is never reopened by the agent. By default the MCP server communicates via stdin/stdout: no listening ports, no daemons; its one outbound call is a daily version check (`updateCheck: false` turns it off). The opt-in `mirroir-mcp serve` command serves the same tools over HTTP on 127.0.0.1 behind a bearer token, for an agent that reaches the Mac through an SSH port forward; it is never started for you. `serve --public-url https://<host>` adds public mode: one HTTPS listener on port 443 of every interface serving `/mcp`, mirroir's own OAuth 2.1 authorization server (`/.well-known/*`, `/oauth/*`; PKCE S256, client metadata documents and dynamic registration, the owner approves each application on the Mac, with `mirroir-mcp auth approve` and the code its page shows) and, with `--viewer`, the viewer at `/viewer/`. It accepts OAuth access tokens only, never the serve token; machine clients such as CI jobs use OAuth client credentials (`mirroir-mcp auth client add`), and a `mirroir-remote` target takes `client_id_env` / `client_secret_env` for it. Not yet tested end to end with claude.ai. `serve --viewer` opens the phone to clients that cannot connect over MCP: mirroir speaks the standard VNC protocol (RFB 3.3 to 3.8; tested with macOS Screen Sharing), so a VNC client such as a GitHub Actions job through a tunnel can see and drive the phone, and its browser page lets a browser agent such as Claude in Chrome work from the picture. On loopback it listens on 127.0.0.1: a browser page (port 8766, H.264 or JPEG over a WebSocket that needs the serve token, Host and Origin checks) and a VNC port (5901, password in `~/.mirroir-mcp/viewer-password`, wrong guesses braked). Viewer input becomes the same tool calls an agent makes (`tap`, `long_press`, `touch`, `swipe`, `type_text`, `press_key`) under `permissions.json`; it is dropped while an agent's tool call on the same serve runs, and refused while iPhone Mirroring is paused. From another Mac, tunnel both ports over SSH (`ssh -N -L 8766:127.0.0.1:8766 -L 5901:127.0.0.1:5901 you@your-mac`).
+Kill switch: quitting iPhone Mirroring, unlocking the iPhone, locking the Mac's screen, or `scaffold-pocket pause` stops all further input (a running call stops at its next check); an app the user quit is never reopened by the agent. By default the MCP server communicates via stdin/stdout: no listening ports, no daemons; its one outbound call is a daily version check (`updateCheck: false` turns it off). The opt-in `scaffold-pocket serve` command serves the same tools over HTTP on 127.0.0.1 behind a bearer token, for an agent that reaches the Mac through an SSH port forward; it is never started for you. `serve --public-url https://<host>` adds public mode: one HTTPS listener on port 443 of every interface serving `/mcp`, Scaffold Pocket's own OAuth 2.1 authorization server (`/.well-known/*`, `/oauth/*`; PKCE S256, client metadata documents and dynamic registration, the owner approves each application on the Mac, with `scaffold-pocket auth approve` and the code its page shows) and, with `--viewer`, the viewer at `/viewer/`. It accepts OAuth access tokens only, never the serve token; machine clients such as CI jobs use OAuth client credentials (`scaffold-pocket auth client add`), and a `pocket-remote` target takes `client_id_env` / `client_secret_env` for it. Not yet tested end to end with claude.ai. `serve --viewer` opens the phone to clients that cannot connect over MCP: Scaffold Pocket speaks the standard VNC protocol (RFB 3.3 to 3.8; tested with macOS Screen Sharing), so a VNC client such as a GitHub Actions job through a tunnel can see and drive the phone, and its browser page lets a browser agent such as Claude in Chrome work from the picture. On loopback it listens on 127.0.0.1: a browser page (port 8766, H.264 or JPEG over a WebSocket that needs the serve token, Host and Origin checks) and a VNC port (5901, password in `~/.scaffold-pocket/viewer-password`, wrong guesses braked). Viewer input becomes the same tool calls an agent makes (`tap`, `long_press`, `touch`, `swipe`, `type_text`, `press_key`) under `permissions.json`; it is dropped while an agent's tool call on the same serve runs, and refused while iPhone Mirroring is paused. From another Mac, tunnel both ports over SSH (`ssh -N -L 8766:127.0.0.1:8766 -L 5901:127.0.0.1:5901 you@your-mac`).
 
 - [Security model](docs/security.md)
 - [Public mode](docs/public-mode.md)
@@ -254,16 +245,16 @@ Kill switch: quitting iPhone Mirroring, unlocking the iPhone, locking the Mac's 
 Swift Package Manager (Swift 6.0+, macOS 14+ SDK):
 
 ```bash
-git clone https://github.com/jfarcand/mirroir-mcp.git
-cd mirroir-mcp
+git clone https://github.com/aidan-liu/scaffold-pocket.git
+cd scaffold-pocket
 swift build              # debug build
 swift build -c release   # release build
 scripts/unit-tests.sh    # run the unit tests
-./mirroir.sh             # full install (build + configure MCP client)
+./scaffold-pocket.sh             # full install (build + configure MCP client)
 ```
 
 ### SPM Targets
-- **mirroir-mcp** — MCP server executable
+- **scaffold-pocket** — MCP server executable
 - **HelperLib** — Shared library
 - **FakeMirroring** — APP.md-driven multi-app simulator standing in for iPhone Mirroring in CI (AppPack/AppRegistry/AppPackLoader, with HelperLib SimulatorSpec/SimulatorSpecParser)
 
@@ -276,48 +267,48 @@ scripts/unit-tests.sh    # run the unit tests
 ## Key Source Files
 
 ### Entry Points
-- `Sources/mirroir-mcp/mirroir_mcp.swift` — Main entry point, CLI dispatch, target registry init
+- `Sources/scaffold-pocket/scaffold_pocket.swift` — Main entry point, CLI dispatch, target registry init
 
 ### Core Infrastructure
-- `Sources/mirroir-mcp/MCPServer.swift` — JSON-RPC 2.0 server implementation
-- `Sources/mirroir-mcp/ToolHandlers.swift` — Tool registration orchestrator
-- `Sources/mirroir-mcp/WindowProtocols.swift`, `InputProtocols.swift`, `CaptureProtocols.swift`, `Protocols.swift` — System-boundary protocols, one file per boundary family (WindowBridging, InputProviding, ScreenCapturing, ScreenDescribing; vision, scene picker, HTTP)
-- `Sources/mirroir-mcp/ExplorationProtocols.swift` — Exploration-domain protocols (ExplorationStrategy, ...)
+- `Sources/scaffold-pocket/MCPServer.swift` — JSON-RPC 2.0 server implementation
+- `Sources/scaffold-pocket/ToolHandlers.swift` — Tool registration orchestrator
+- `Sources/scaffold-pocket/WindowProtocols.swift`, `InputProtocols.swift`, `CaptureProtocols.swift`, `Protocols.swift` — System-boundary protocols, one file per boundary family (WindowBridging, InputProviding, ScreenCapturing, ScreenDescribing; vision, scene picker, HTTP)
+- `Sources/scaffold-pocket/ExplorationProtocols.swift` — Exploration-domain protocols (ExplorationStrategy, ...)
 
 ### Window & Input
-- `Sources/mirroir-mcp/MirroringBridge.swift` — iPhone Mirroring window discovery via AXUIElement
-- `Sources/mirroir-mcp/GenericWindowBridge.swift` — Non-iPhone window bridge
-- `Sources/mirroir-mcp/InputSimulation.swift` — Coordinate mapping, focus management
-- `Sources/mirroir-mcp/CGEventInput.swift` — CGEvent posting for pointing + keyboard
-- `Sources/mirroir-mcp/CGKeyMap.swift` — Character → macOS virtual keycode mapping
+- `Sources/scaffold-pocket/MirroringBridge.swift` — iPhone Mirroring window discovery via AXUIElement
+- `Sources/scaffold-pocket/GenericWindowBridge.swift` — Non-iPhone window bridge
+- `Sources/scaffold-pocket/InputSimulation.swift` — Coordinate mapping, focus management
+- `Sources/scaffold-pocket/CGEventInput.swift` — CGEvent posting for pointing + keyboard
+- `Sources/scaffold-pocket/CGKeyMap.swift` — Character → macOS virtual keycode mapping
 
 ### Screen Operations
-- `Sources/mirroir-mcp/ScreenDescriber.swift` — Apple Vision OCR pipeline (local)
-- `Sources/mirroir-mcp/VisionScreenDescriber.swift` — AI vision screen describer via embacle FFI
-- `Sources/mirroir-mcp/EmbacleFFI.swift` — Rust FFI bridge to embedded embacle runtime
-- `Sources/mirroir-mcp/ScreenCapture.swift` — Screenshot capture: ScreenCaptureKit first, then the screencapture CLI
-- `Sources/mirroir-mcp/IconDetector.swift` — Unlabeled icon detection via pixel clustering + Vision saliency
+- `Sources/scaffold-pocket/ScreenDescriber.swift` — Apple Vision OCR pipeline (local)
+- `Sources/scaffold-pocket/VisionScreenDescriber.swift` — AI vision screen describer via embacle FFI
+- `Sources/scaffold-pocket/EmbacleFFI.swift` — Rust FFI bridge to embedded embacle runtime
+- `Sources/scaffold-pocket/ScreenCapture.swift` — Screenshot capture: ScreenCaptureKit first, then the screencapture CLI
+- `Sources/scaffold-pocket/IconDetector.swift` — Unlabeled icon detection via pixel clustering + Vision saliency
 
 ### Skill System
-- `Sources/mirroir-mcp/SkillMdParser.swift` — SKILL.md front matter + body parser
-- `Sources/mirroir-mcp/SkillParser.swift` — YAML skill parser
-- `Sources/mirroir-mcp/SkillMdGenerator.swift` — Generate SKILL.md from explored screens
-- `Sources/mirroir-mcp/CompiledSkill.swift` — Compiled skill data model
-- `Sources/mirroir-mcp/CompiledStepExecutor.swift` — Compiled replay engine; each step is checked against the live screen
+- `Sources/scaffold-pocket/SkillMdParser.swift` — SKILL.md front matter + body parser
+- `Sources/scaffold-pocket/SkillParser.swift` — YAML skill parser
+- `Sources/scaffold-pocket/SkillMdGenerator.swift` — Generate SKILL.md from explored screens
+- `Sources/scaffold-pocket/CompiledSkill.swift` — Compiled skill data model
+- `Sources/scaffold-pocket/CompiledStepExecutor.swift` — Compiled replay engine; each step is checked against the live screen
 
 ### Autonomous Exploration
-- `Sources/mirroir-mcp/BFSExplorer.swift` — Breadth-first exploration with frontier queue and path replay
-- `Sources/mirroir-mcp/BFSExplorerHelpers.swift` — Calibration pipeline (scroll, classify, component detect, plan)
-- `Sources/mirroir-mcp/NavigationGraph.swift` — Directed screen graph (nodes=screens, edges=transitions, structural fingerprinting)
-- `Sources/mirroir-mcp/EdgeClassifier.swift` — Classify navigation edges (push/tab/modal/dead/external)
-- `Sources/mirroir-mcp/ExplorationSession.swift` — Thread-safe session accumulator
-- `Sources/mirroir-mcp/MobileAppStrategy.swift` — iOS app exploration heuristics
-- `Sources/mirroir-mcp/CalibrationScroller.swift` — Content-aware scrolling with exhaustion detection
+- `Sources/scaffold-pocket/BFSExplorer.swift` — Breadth-first exploration with frontier queue and path replay
+- `Sources/scaffold-pocket/BFSExplorerHelpers.swift` — Calibration pipeline (scroll, classify, component detect, plan)
+- `Sources/scaffold-pocket/NavigationGraph.swift` — Directed screen graph (nodes=screens, edges=transitions, structural fingerprinting)
+- `Sources/scaffold-pocket/EdgeClassifier.swift` — Classify navigation edges (push/tab/modal/dead/external)
+- `Sources/scaffold-pocket/ExplorationSession.swift` — Thread-safe session accumulator
+- `Sources/scaffold-pocket/MobileAppStrategy.swift` — iOS app exploration heuristics
+- `Sources/scaffold-pocket/CalibrationScroller.swift` — Content-aware scrolling with exhaustion detection
 
 ### Component Detection
-- `Sources/mirroir-mcp/ComponentLoader.swift` — Discovers and loads component definition .md files from disk
-- `Sources/mirroir-mcp/ComponentDetector.swift` — Groups OCR elements into UI components using loaded definitions
-- `Sources/mirroir-mcp/ComponentScoring.swift` — Scores component definitions against OCR row properties
+- `Sources/scaffold-pocket/ComponentLoader.swift` — Discovers and loads component definition .md files from disk
+- `Sources/scaffold-pocket/ComponentDetector.swift` — Groups OCR elements into UI components using loaded definitions
+- `Sources/scaffold-pocket/ComponentScoring.swift` — Scores component definitions against OCR row properties
 
 ### Shared Library
 - `Sources/HelperLib/MCPProtocol.swift` — JSON-RPC 2.0 types and MCP tool definitions
@@ -330,14 +321,14 @@ scripts/unit-tests.sh    # run the unit tests
 Timing defaults can be overridden via `settings.json` or environment variables:
 
 ```json
-// .mirroir-mcp/settings.json
+// .scaffold-pocket/settings.json
 {
   "keystrokeDelayUs": 20000,
   "clickHoldUs": 100000
 }
 ```
 
-Environment variable form: `MIRROIR_KEYSTROKE_DELAY_US`.
+Environment variable form: `SCAFFOLD_POCKET_KEYSTROKE_DELAY_US`.
 
 Multi-target configuration via `targets.json` for controlling multiple windows simultaneously.
 
@@ -368,8 +359,8 @@ Multi-target configuration via `targets.json` for controlling multiple windows s
 - [FAQ](docs/faq.md) — Common questions
 - [Troubleshooting](docs/troubleshooting.md) — Debug mode, common issues
 - [Contributing](CONTRIBUTING.md) — How to add tools, commands, tests
-- [Runner README](runner/README.md) — mirroir-run: web/process/http replay on Linux CI
-- [.mirroir/ Dotfile](runner/docs/mirroir-dotfile.md) — Consumer-repo plan, lockfile, compose
+- [Runner README](runner/README.md) — pocket-run: web/process/http replay on Linux CI
+- [.pocket/ Dotfile](runner/docs/pocket-dotfile.md) — Consumer-repo plan, lockfile, compose
 - [Playwright Setup](runner/docs/playwright-setup.md) — Node install, emitted spec, selector strategy
-- [Drift and accept](runner/docs/drift-and-accept.md) — the DRIFT verdict, the fail-closed threshold hierarchy, and `mirroir-run accept`
-- [CI Integration](runner/docs/ci-integration.md) — Installing mirroir-run in another repo's CI
+- [Drift and accept](runner/docs/drift-and-accept.md) — the DRIFT verdict, the fail-closed threshold hierarchy, and `pocket-run accept`
+- [CI Integration](runner/docs/ci-integration.md) — Installing pocket-run in another repo's CI

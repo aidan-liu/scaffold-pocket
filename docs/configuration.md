@@ -1,6 +1,6 @@
 # Configuration
 
-All settings live in `settings.json` — project-local (`.mirroir-mcp/settings.json`) or global (`~/.mirroir-mcp/settings.json`). Project-local settings override global ones.
+All settings live in `settings.json` — project-local (`.scaffold-pocket/settings.json`) or global (`~/.scaffold-pocket/settings.json`). Project-local settings override global ones.
 
 ```json
 {
@@ -13,11 +13,11 @@ All settings live in `settings.json` — project-local (`.mirroir-mcp/settings.j
 }
 ```
 
-Every setting has a corresponding environment variable (e.g. `MIRROIR_SCREEN_DESCRIBER_MODE`, `MIRROIR_KEYSTROKE_DELAY_US`). Resolution order: project-local `settings.json` → global `settings.json` → environment variable → built-in default.
+Every setting has a corresponding environment variable (e.g. `SCAFFOLD_POCKET_SCREEN_DESCRIBER_MODE`, `SCAFFOLD_POCKET_KEYSTROKE_DELAY_US`). Resolution order: project-local `settings.json` → global `settings.json` → environment variable → built-in default.
 
-`MIRROIR_SETTINGS_FILE` names a single settings file to load instead of the project-local and global ones. A path where no file exists loads no settings at all, which is how the unit tests keep a developer's settings out.
+`SCAFFOLD_POCKET_SETTINGS_FILE` names a single settings file to load instead of the project-local and global ones. A path where no file exists loads no settings at all, which is how the unit tests keep a developer's settings out.
 
-Env-var names are derived from the camelCase key by inserting `_` before every uppercase letter and screaming-snake-casing the result. This means adjacent capitals in an acronym are each split: `openAITimeoutSeconds` → `MIRROIR_OPEN_A_I_TIMEOUT_SECONDS` and `defaultAIMaxTokens` → `MIRROIR_DEFAULT_A_I_MAX_TOKENS`. A handful of keys override this with a fixed env var (e.g. `keyboardLayout` → `IPHONE_KEYBOARD_LAYOUT`, `mirroringBundleID` → `MIRROIR_BUNDLE_ID`).
+Env-var names are derived from the camelCase key by inserting `_` before every uppercase letter and screaming-snake-casing the result. This means adjacent capitals in an acronym are each split: `openAITimeoutSeconds` → `SCAFFOLD_POCKET_OPEN_A_I_TIMEOUT_SECONDS` and `defaultAIMaxTokens` → `SCAFFOLD_POCKET_DEFAULT_A_I_MAX_TOKENS`. A handful of keys override this with a fixed env var (e.g. `keyboardLayout` → `IPHONE_KEYBOARD_LAYOUT`, `mirroringBundleID` → `SCAFFOLD_POCKET_BUNDLE_ID`).
 
 ## Screen Intelligence
 
@@ -33,7 +33,7 @@ Env-var names are derived from the camelCase key by inserting `_` before every u
 | `ocrReadTimeoutSeconds` | `15` | How long a tool waits for one Vision read in the server's own process. Past it, or while an earlier read is still running (Vision compiling its model, or a stuck compiler service), the frame is read in a fresh process at the `"fast"` level, which reads only English, French, German, Italian, Spanish and Portuguese; `describe_screen` then says so in `_meta` (`recognition_level=fast ocr_fallback=…`). The running read is left to finish, so the next reads are `"accurate"` again |
 | `ocrLanguageCorrection` | `true` | Enable language correction during OCR text recognition |
 | `ocrMinImageWidth` | `600` | Minimum screenshot pixel width before OCR. Images narrower than this are upscaled before text recognition to improve detection on small zoom modes |
-| `ocrLanguages` | your Mac's languages, then `en-US` | BCP-47 language codes for `VNRecognizeTextRequest.recognitionLanguages`. Unset, OCR reads your Mac's preferred languages plus English, so a Korean or Japanese Mac reads Korean or Japanese screens. Set it when the phone's language differs from the Mac's (e.g. `["ja-JP","en-US"]`). Codes are matched to the ones Vision lists (`fr` reads as `fr-FR`). Also configurable via `MIRROIR_OCR_LANGUAGES` env var (comma-separated) |
+| `ocrLanguages` | your Mac's languages, then `en-US` | BCP-47 language codes for `VNRecognizeTextRequest.recognitionLanguages`. Unset, OCR reads your Mac's preferred languages plus English, so a Korean or Japanese Mac reads Korean or Japanese screens. Set it when the phone's language differs from the Mac's (e.g. `["ja-JP","en-US"]`). Codes are matched to the ones Vision lists (`fr` reads as `fr-FR`). Also configurable via `SCAFFOLD_POCKET_OCR_LANGUAGES` env var (comma-separated) |
 | `describeScreenOmitScreenshot` | `false` | Omit the screenshot image from `describe_screen` responses to save context window space in long automation sessions |
 | `yoloModelURL` | `""` | URL to download a YOLO `.mlmodel` on first use |
 | `yoloModelSHA256` | `""` | SHA-256 the downloaded model must have; required for a download |
@@ -88,7 +88,7 @@ Env-var names are derived from the camelCase key by inserting `_` before every u
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `viewer` | `false` | Run the live viewer with `mirroir-mcp serve`, as `--viewer` does |
+| `viewer` | `false` | Run the live viewer with `scaffold-pocket serve`, as `--viewer` does |
 | `viewerPort` | `8766` | Loopback port of the viewer's page and WebSocket (`--viewer-port` overrides it) |
 | `vncPort` | `5901` | Loopback port for native VNC clients such as macOS Screen Sharing (`--vnc-port` overrides it) |
 | `viewerDragMode` | `handback` | How a viewer press-and-drag reaches the phone: `handback` borrows the Mac's front app and pointer for the drag and gives them back after; `scroll` sends the drag as one swipe when you let go, which never touches the Mac's front app (picker wheels need `handback`). A click, keys and the scroll wheel never take the front app in either mode |
@@ -97,14 +97,14 @@ Env-var names are derived from the camelCase key by inserting `_` before every u
 
 ## Serve public mode
 
-[Public mode](public-mode.md) of `mirroir-mcp serve`. Each has a flag of the same meaning, which wins over the setting.
+[Public mode](public-mode.md) of `scaffold-pocket serve`. Each has a flag of the same meaning, which wins over the setting.
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `servePublicURL` | `""` | The public URL, e.g. `https://phone.example.com`; set, it turns public mode on (`--public-url`) |
 | `servePublicPort` | `443` | Port of the public HTTPS listener, on every interface (`--public-port`) |
-| `serveTLSCertificate` | `~/.mirroir-mcp/tls/fullchain.pem` | Certificate chain the public listener serves (`--tls-cert`) |
-| `serveTLSKey` | `~/.mirroir-mcp/tls/privkey.pem` | Its EC private key, owned by you and mode 0600 (`--tls-key`) |
+| `serveTLSCertificate` | `~/.scaffold-pocket/tls/fullchain.pem` | Certificate chain the public listener serves (`--tls-cert`) |
+| `serveTLSKey` | `~/.scaffold-pocket/tls/privkey.pem` | Its EC private key, owned by you and mode 0600 (`--tls-key`) |
 | `servePublicHandshakeTimeoutSeconds` | `10` | Seconds a connection to the public listener has to finish its TLS handshake before it is closed |
 | `servePublicIdleTimeoutSeconds` | `15` | Seconds a connection to the public listener may stay silent while its request is awaited. A request that is whole, an event stream and the viewer's socket are not idle |
 | `servePublicMaxConnections` | `64` | Connections the public listener serves at once; one more is answered 503 |
@@ -142,26 +142,26 @@ Reaching public mode through a [relay](relay.md). Each has a `serve` flag of the
 
 | Setting | Default | Env Var | Description |
 |---------|---------|---------|-------------|
-| `mirroringBundleID` | `"com.apple.ScreenContinuity"` | `MIRROIR_BUNDLE_ID` | Bundle ID of the window to target. Override to point at a stand-in app (e.g. FakeMirroring) for local/CI runs |
-| `notificationCenterBundleID` | `"com.apple.notificationcenterui"` | `MIRROIR_NOTIFICATION_CENTER_BUNDLE_ID` | App that draws notification banners: a click waits while one covers the target, and `notifications` reads the banners from its Accessibility tree |
-| `iphoneNotificationStore` | `~/Library/Group Containers/group.com.apple.UserNotifications/Library/UserNotifications/Remote/default` | `MIRROIR_IPHONE_NOTIFICATION_STORE` | Folder where macOS keeps the iPhone's delivered notifications; a banner is listed only when its text is here |
-| `keepDisplayAwake` | `true` | `MIRROIR_KEEP_DISPLAY_AWAKE` | Keep the Mac's display awake (the assertion `caffeinate -d` holds: no display sleep, no screen saver) while a tool call, a `test`, `compile` or `record` run, or a screen recording is active. Synthetic input does not reset the idle timer, so without it the screen saver covers the mirror mid-run. Nothing is held between tool calls (run `caffeinate -d` for a run of many short calls), and a lock you trigger still wins |
-| `windowInput` | `"auto"` | `MIRROIR_WINDOW_INPUT` | How taps, keys and swipes reach iPhone Mirroring. `auto` sends them to its window, so your front app stays in front, on the macOS versions that was measured on (through macOS 27.2), and uses HID input, which brings iPhone Mirroring to the front, on later ones. `on` and `off` force the window path or HID input. `mirroir-mcp doctor` shows the path in use |
-| `debugLogging` | `false` | `MIRROIR_DEBUG` | Verbose logging, as `--debug` turns on. The Claude extension's **Debug logging** option sets the variable |
-| `grantPollUs` | `2000000` | `MIRROIR_GRANT_POLL_US` | How often `mirroir doctor --fix` starts a new process to see whether a permission is on |
-| `grantWaitUs` | `300000000` | `MIRROIR_GRANT_WAIT_US` | How long `mirroir doctor --fix` waits for each permission before moving on |
-| `activityLog` | `true` | `MIRROIR_ACTIVITY_LOG` | Record every tool call in `~/.mirroir-mcp/activity/<date>.jsonl`: time, tool, argument names, outcome, duration and server pid. Argument values (typed text, URLs, coordinates, the target name) and screen content are never written |
-| `activityLogRetentionDays` | `14` | `MIRROIR_ACTIVITY_LOG_RETENTION_DAYS` | Days of activity log kept; older days' files are deleted |
-| `debugLogMaxBytes` | `10485760` | `MIRROIR_DEBUG_LOG_MAX_BYTES` | Size of `~/.mirroir-mcp/debug.log`, in bytes, past which a starting server moves it to `debug.log.1`. The log is never truncated |
-| `updateCheck` | `true` | `MIRROIR_UPDATE_CHECK` | Ask the npm registry, at most once a day (two-second timeout, answer cached in `~/.mirroir-mcp/update-check.json`), whether a newer mirroir-mcp is published; `status` and `check_health` then say so. `mirroir doctor` asks the registry each time it runs, so it never repeats a day-old answer. Nothing else is sent. `false` turns it off |
-| `macSpotlightLaunch` | `false` | `MIRROIR_MAC_SPOTLIGHT_LAUNCH` | `true` makes `launch_app` on iPhone Mirroring first open the app from the Mac's Spotlight "From iPhone" row (macOS 27), showing the Spotlight panel and clicking on the Mac. `macSpotlightResultsTimeoutUs` (3000000) bounds the wait for that row and `macSpotlightOpenTimeoutUs` (5000000) the wait for the iPhone screen to change after the click. A launch with no such row (Apple's own apps, a name a Mac app also has) takes 2–6 s longer before the iPhone's Spotlight runs |
+| `mirroringBundleID` | `"com.apple.ScreenContinuity"` | `SCAFFOLD_POCKET_BUNDLE_ID` | Bundle ID of the window to target. Override to point at a stand-in app (e.g. FakeMirroring) for local/CI runs |
+| `notificationCenterBundleID` | `"com.apple.notificationcenterui"` | `SCAFFOLD_POCKET_NOTIFICATION_CENTER_BUNDLE_ID` | App that draws notification banners: a click waits while one covers the target, and `notifications` reads the banners from its Accessibility tree |
+| `iphoneNotificationStore` | `~/Library/Group Containers/group.com.apple.UserNotifications/Library/UserNotifications/Remote/default` | `SCAFFOLD_POCKET_IPHONE_NOTIFICATION_STORE` | Folder where macOS keeps the iPhone's delivered notifications; a banner is listed only when its text is here |
+| `keepDisplayAwake` | `true` | `SCAFFOLD_POCKET_KEEP_DISPLAY_AWAKE` | Keep the Mac's display awake (the assertion `caffeinate -d` holds: no display sleep, no screen saver) while a tool call, a `test`, `compile` or `record` run, or a screen recording is active. Synthetic input does not reset the idle timer, so without it the screen saver covers the mirror mid-run. Nothing is held between tool calls (run `caffeinate -d` for a run of many short calls), and a lock you trigger still wins |
+| `windowInput` | `"auto"` | `SCAFFOLD_POCKET_WINDOW_INPUT` | How taps, keys and swipes reach iPhone Mirroring. `auto` sends them to its window, so your front app stays in front, on the macOS versions that was measured on (through macOS 27.2), and uses HID input, which brings iPhone Mirroring to the front, on later ones. `on` and `off` force the window path or HID input. `scaffold-pocket doctor` shows the path in use |
+| `debugLogging` | `false` | `SCAFFOLD_POCKET_DEBUG` | Verbose logging, as `--debug` turns on. The Claude extension's **Debug logging** option sets the variable |
+| `grantPollUs` | `2000000` | `SCAFFOLD_POCKET_GRANT_POLL_US` | How often `scaffold-pocket doctor --fix` starts a new process to see whether a permission is on |
+| `grantWaitUs` | `300000000` | `SCAFFOLD_POCKET_GRANT_WAIT_US` | How long `scaffold-pocket doctor --fix` waits for each permission before moving on |
+| `activityLog` | `true` | `SCAFFOLD_POCKET_ACTIVITY_LOG` | Record every tool call in `~/.scaffold-pocket/activity/<date>.jsonl`: time, tool, argument names, outcome, duration and server pid. Argument values (typed text, URLs, coordinates, the target name) and screen content are never written |
+| `activityLogRetentionDays` | `14` | `SCAFFOLD_POCKET_ACTIVITY_LOG_RETENTION_DAYS` | Days of activity log kept; older days' files are deleted |
+| `debugLogMaxBytes` | `10485760` | `SCAFFOLD_POCKET_DEBUG_LOG_MAX_BYTES` | Size of `~/.scaffold-pocket/debug.log`, in bytes, past which a starting server moves it to `debug.log.1`. The log is never truncated |
+| `updateCheck` | `true` | `SCAFFOLD_POCKET_UPDATE_CHECK` | Ask the npm registry, at most once a day (two-second timeout, answer cached in `~/.scaffold-pocket/update-check.json`), whether a newer scaffold-pocket is published; `status` and `check_health` then say so. `scaffold-pocket doctor` asks the registry each time it runs, so it never repeats a day-old answer. Nothing else is sent. `false` turns it off |
+| `macSpotlightLaunch` | `false` | `SCAFFOLD_POCKET_MAC_SPOTLIGHT_LAUNCH` | `true` makes `launch_app` on iPhone Mirroring first open the app from the Mac's Spotlight "From iPhone" row (macOS 27), showing the Spotlight panel and clicking on the Mac. `macSpotlightResultsTimeoutUs` (3000000) bounds the wait for that row and `macSpotlightOpenTimeoutUs` (5000000) the wait for the iPhone screen to change after the click. A launch with no such row (Apple's own apps, a name a Mac app also has) takes 2–6 s longer before the iPhone's Spotlight runs |
 
 ## AI Provider Timeouts
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `openAITimeoutSeconds` | `30` | Timeout for OpenAI API requests |
-| `anthropicTimeoutSeconds` | derived (`450`) | Timeout for one Anthropic API request. Requests are non-streaming, so the deadline must cover a reply that uses the request's whole `max_tokens` budget. Unset, it is derived from the `max_tokens` the request sends (`anthropicMaxTokens` for the built-in agents, a profile's own `max_tokens` otherwise) at the Anthropic SDKs' planning rate of 128000 output tokens per hour: 16000 tokens -> 450 s, never below 30 s and never above 600 s. 600 s is the SDKs' ~10-minute non-streaming limit, past which an idle connection is dropped, so a budget above ~21000 tokens is unsupported: it needs streaming, which mirroir does not use. Set it only to pin a fixed deadline for every Anthropic request |
+| `anthropicTimeoutSeconds` | derived (`450`) | Timeout for one Anthropic API request. Requests are non-streaming, so the deadline must cover a reply that uses the request's whole `max_tokens` budget. Unset, it is derived from the `max_tokens` the request sends (`anthropicMaxTokens` for the built-in agents, a profile's own `max_tokens` otherwise) at the Anthropic SDKs' planning rate of 128000 output tokens per hour: 16000 tokens -> 450 s, never below 30 s and never above 600 s. 600 s is the SDKs' ~10-minute non-streaming limit, past which an idle connection is dropped, so a budget above ~21000 tokens is unsupported: it needs streaming, which Scaffold Pocket does not use. Set it only to pin a fixed deadline for every Anthropic request |
 | `ollamaTimeoutSeconds` | `120` | Timeout for Ollama API requests |
 | `embacleTimeoutSeconds` | `60` | Timeout for embacle FFI/API requests |
 | `commandTimeoutSeconds` | `60` | Timeout for command-based AI agent processes |
@@ -175,18 +175,18 @@ The AI system prompts are built into the binary. To replace one, drop a same-nam
 
 | File | Replaces |
 |------|----------|
-| `diagnosis.md` | The failure-diagnosis prompt sent with `mirroir test --agent` |
+| `diagnosis.md` | The failure-diagnosis prompt sent with `scaffold-pocket test --agent` |
 | `screen-describe.md` | The vision prompt used by AI vision mode (`describe_screen` via embacle). Keep its output contract: a JSON array of objects with `label`, `x`, `y`, and `type` |
 
 Prompt directories are searched in order, and the first non-empty file wins:
 
-1. `<cwd>/.mirroir-mcp/prompts/` (project-local)
-2. `~/.mirroir-mcp/prompts/` (global)
+1. `<cwd>/.scaffold-pocket/prompts/` (project-local)
+2. `~/.scaffold-pocket/prompts/` (global)
 3. The built-in prompt
 
 An agent profile's `system_prompt` key takes precedence over `diagnosis.md` for that agent.
 
-An override replaces the built-in prompt completely, so it also hides every later improvement to it. Older `mirroir.sh` installs copied both `diagnosis.md` and `screen-describe.md` into `~/.mirroir-mcp/prompts/`; unless you edited a copy yourself, delete it so the built-in prompt takes effect. `mirroir doctor` lists each active override file by path.
+An override replaces the built-in prompt completely, so it also hides every later improvement to it. Older `scaffold-pocket.sh` installs copied both `diagnosis.md` and `screen-describe.md` into `~/.scaffold-pocket/prompts/`; unless you edited a copy yourself, delete it so the built-in prompt takes effect. `scaffold-pocket doctor` lists each active override file by path.
 
 ## Patterns
 
@@ -196,7 +196,7 @@ Patterns are not configured via `settings.json` — they are file-based. See [Pa
 - **Screen patterns** (`patterns/screens/`) — archetype recipes matching element compositions to navigation models
 - **App patterns** (`patterns/apps/`) — APP.md files with `archetype`, obstacles, skip lists, and credentials
 
-Element patterns are discovered from both the project-local `.mirroir-mcp/skills/patterns/elements/` and the home `~/.mirroir-mcp/skills/patterns/elements/` directories, so a `git clone … ~/.mirroir-mcp/skills` install is picked up automatically. The MCP home directory `.mirroir-mcp/` is distinct from the runner consumer dotfile `.mirroir/`.
+Element patterns are discovered from both the project-local `.scaffold-pocket/skills/patterns/elements/` and the home `~/.scaffold-pocket/skills/patterns/elements/` directories, so a `git clone … ~/.scaffold-pocket/skills` install is picked up automatically. The MCP home directory `.scaffold-pocket/` is distinct from the runner consumer dotfile `.pocket/`.
 
 ## Advanced Tuning
 

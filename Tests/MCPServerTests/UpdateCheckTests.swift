@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class UpdateCheckTests: XCTestCase {
 
@@ -36,7 +37,7 @@ final class UpdateCheckTests: XCTestCase {
         XCTAssertNil(UpdateCheck.notice(current: "0.43.0", latest: "0.43.0"))
         XCTAssertNil(UpdateCheck.notice(current: "0.43.0", latest: nil))
         XCTAssertEqual(UpdateCheck.notice(current: "0.43.0", latest: "0.44.0"),
-                       "mirroir-mcp 0.44.0 is available (this is 0.43.0). Run `mirroir-mcp update` "
+                       "scaffold-pocket 0.44.0 is available (this is 0.43.0). Run `scaffold-pocket update` "
                        + "to see how to upgrade this install.")
     }
 
@@ -77,20 +78,20 @@ final class UpdateCheckTests: XCTestCase {
     }
 
     func testTheChannelIsReadFromTheBinaryPath() {
-        XCTAssertEqual(channel("/opt/homebrew/Cellar/mirroir-mcp/0.43.0/bin/mirroir-mcp"), .homebrew)
-        XCTAssertEqual(channel("/Users/a/.npm/_npx/6f1/node_modules/mirroir-mcp/bin/mirroir-mcp-native"), .npx)
-        XCTAssertEqual(channel("/Users/a/Library/Application Support/Claude/Claude Extensions/mirroir/server/mirroir-mcp"),
+        XCTAssertEqual(channel("/opt/homebrew/Cellar/scaffold-pocket/0.43.0/bin/scaffold-pocket"), .homebrew)
+        XCTAssertEqual(channel("/Users/a/.npm/_npx/6f1/node_modules/scaffold-pocket/bin/scaffold-pocket-native"), .npx)
+        XCTAssertEqual(channel("/Users/a/Library/Application Support/Claude/Claude Extensions/pocket/server/scaffold-pocket"),
                        .mcpBundle)
-        XCTAssertEqual(channel("/Users/a/mirroir-mcp/.build/release/mirroir-mcp", git: ["/Users/a/mirroir-mcp"]),
-                       .source(root: "/Users/a/mirroir-mcp"))
-        XCTAssertEqual(channel("/Users/a/elsewhere/.build/release/mirroir-mcp"), .unknown)
+        XCTAssertEqual(channel("/Users/a/scaffold-pocket/.build/release/scaffold-pocket", git: ["/Users/a/scaffold-pocket"]),
+                       .source(root: "/Users/a/scaffold-pocket"))
+        XCTAssertEqual(channel("/Users/a/elsewhere/.build/release/scaffold-pocket"), .unknown)
     }
 
     func testOnlyHomebrewAndSourceRunAnUpgrade() {
-        XCTAssertEqual(InstallChannel.homebrew.command, "brew upgrade mirroir-mcp")
-        XCTAssertEqual(InstallChannel.source(root: "/r").command, "git -C '/r' pull --ff-only && cd '/r' && ./mirroir.sh")
+        XCTAssertEqual(InstallChannel.homebrew.command, "brew upgrade scaffold-pocket")
+        XCTAssertEqual(InstallChannel.source(root: "/r").command, "git -C '/r' pull --ff-only && cd '/r' && ./scaffold-pocket.sh")
         XCTAssertNil(InstallChannel.npx.command)
-        XCTAssertTrue(InstallChannel.npx.advice.contains("mirroir-mcp@latest"))
+        XCTAssertTrue(InstallChannel.npx.advice.contains("scaffold-pocket@latest"))
     }
 
     func testACheckoutPathWithAQuoteStaysOneWord() throws {
@@ -113,7 +114,7 @@ final class UpdateCheckTests: XCTestCase {
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: true, config: nil), transport: .stdio)
         let capture = StubCapture()
         capture.captureResult = "base64data"
-        MirroirMCP.registerInfoTools(
+        ScaffoldPocket.registerInfoTools(
             server: server, registry: makeTestRegistry(bridge: StubBridge(), input: StubInput(), capture: capture),
             updateNotice: { notice }, inputGrants: { [] },
             makeTextRecognizer: StubTextRecognizer.readingTheProbe)
@@ -127,9 +128,9 @@ final class UpdateCheckTests: XCTestCase {
     }
 
     func testStatusAndCheckHealthCarryTheNotice() {
-        XCTAssertTrue(call("status", notice: "mirroir-mcp 9.0.0 is available").hasSuffix("mirroir-mcp 9.0.0 is available"))
-        XCTAssertTrue(call("check_health", notice: "mirroir-mcp 9.0.0 is available")
-            .contains("[WARN] mirroir-mcp 9.0.0 is available"))
+        XCTAssertTrue(call("status", notice: "scaffold-pocket 9.0.0 is available").hasSuffix("scaffold-pocket 9.0.0 is available"))
+        XCTAssertTrue(call("check_health", notice: "scaffold-pocket 9.0.0 is available")
+            .contains("[WARN] scaffold-pocket 9.0.0 is available"))
         XCTAssertFalse(call("status", notice: nil).contains("available"))
     }
 

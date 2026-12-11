@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Pins the command line mirroir-run hands to `mirroir-mcp test` to one checked-in file.
+// ABOUTME: Pins the command line pocket-run hands to `scaffold-pocket test` to one checked-in file.
 // ABOUTME: The Swift tests check their parser against the same file, so a flag renamed on either side fails that side's suite.
 
 use std::collections::BTreeMap;
@@ -26,14 +27,14 @@ use std::result::Result as StdResult;
 use serde::Deserialize;
 
 use super::ios::{
-    BLOCK_FILE, CompiledRecording, MIRROIR_SKILLS_ENV, REPORT_FILE, TEST_SUBCOMMAND, test_arguments,
+    BLOCK_FILE, CompiledRecording, SCAFFOLD_POCKET_SKILLS_ENV, REPORT_FILE, TEST_SUBCOMMAND, test_arguments,
 };
 use crate::target::ios::IOS_CAPTURE_KEY;
 
 type TestResult = StdResult<(), Box<dyn StdError>>;
 
 /// The contract both languages read.
-const CONTRACT: &str = include_str!("fixtures/mirroir-mcp-test-invocation.json");
+const CONTRACT: &str = include_str!("fixtures/scaffold-pocket-test-invocation.json");
 
 /// Invocation built for a block that only runs.
 const BLOCK: &str = "block";
@@ -44,7 +45,7 @@ const RECORDING_BLOCK: &str = "recording_block";
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct InvocationContract {
-    /// The word after `mirroir-mcp`.
+    /// The word after `scaffold-pocket`.
     subcommand: String,
     /// The environment variables the runner sets for the child.
     environment: Vec<String>,
@@ -98,7 +99,7 @@ fn the_recording_invocation_matches_the_contract() -> TestResult {
 fn the_subcommand_capture_key_and_environment_match_the_contract() -> TestResult {
     let contract = InvocationContract::load()?;
     assert_eq!(contract.subcommand, TEST_SUBCOMMAND);
-    assert_eq!(contract.environment, [MIRROIR_SKILLS_ENV]);
+    assert_eq!(contract.environment, [SCAFFOLD_POCKET_SKILLS_ENV]);
     let block = contract.expected(BLOCK)?;
     let capture = block
         .iter()

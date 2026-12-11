@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthApprovalEndpointTests: XCTestCase {
 
@@ -70,7 +71,7 @@ final class OAuthApprovalEndpointTests: XCTestCase {
         let response = authorize()
         XCTAssertEqual(response.status, 200)
         XCTAssertTrue(html(response).contains("<h1>Approve on your Mac</h1>"))
-        XCTAssertTrue(html(response).contains("run <code>mirroir-mcp auth approve</code> and then reload this page."))
+        XCTAssertTrue(html(response).contains("run <code>scaffold-pocket auth approve</code> and then reload this page."))
         XCTAssertTrue(html(response).contains("Nothing was sent to the application."))
         XCTAssertFalse(ApprovalPageText.asksForACode(html(response)), "nothing waits for a code")
         _ = try fixture.approvals.enter()
@@ -194,11 +195,11 @@ final class OAuthApprovalEndpointTests: XCTestCase {
                               "action="] {
                 XCTAssertFalse(text.contains(forbidden), "\(forbidden) in a page answered \(page.status)")
             }
-            // The only links are the footer's two, to a fixed address: nothing of a request is ever a link.
-            let links = text.components(separatedBy: "<a ").dropFirst()
+            // The only links are the footer's two, to fixed addresses: nothing of a request is ever a link.
+            let links = Array(text.components(separatedBy: "<a ").dropFirst())
             XCTAssertEqual(links.count, 2, "links in a page answered \(page.status)")
-            for link in links {
-                XCTAssertTrue(link.hasPrefix("href=\"\(OAuthPages.asyncIO)\">"), link)
+            for (link, address) in zip(links, [OAuthPages.scaffold, OAuthPages.support]) {
+                XCTAssertTrue(link.hasPrefix("href=\"\(address)\">"), link)
             }
             XCTAssertTrue(page.headers["Content-Security-Policy"]?.hasPrefix("default-src 'none'") ?? false)
             let hasForm = page == pending

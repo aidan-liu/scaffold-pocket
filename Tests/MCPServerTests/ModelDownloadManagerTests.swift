@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -20,7 +21,7 @@ import CryptoKit
 import Foundation
 import HelperLib
 import Testing
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 @Suite("ModelDownloadManager")
 struct ModelDownloadManagerTests {
@@ -28,7 +29,7 @@ struct ModelDownloadManagerTests {
     @Test("Models directory is under global config")
     func testModelsDirectoryPath() {
         let modelsDir = ModelDownloadManager.modelsDirectory
-        #expect(modelsDir.contains(".mirroir-mcp/models"))
+        #expect(modelsDir.contains(".scaffold-pocket/models"))
     }
 
     @Test("Resolve with non-existent explicit path returns nil")
@@ -43,7 +44,7 @@ struct ModelDownloadManagerTests {
     @Test("Find cached model returns nil for empty directory")
     func testFindCachedModelEmptyDir() throws {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("mirroir-test-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -54,7 +55,7 @@ struct ModelDownloadManagerTests {
     @Test("Find cached model returns mlmodelc directory")
     func testFindCachedModelReturnsMlmodelc() throws {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("mirroir-test-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -70,7 +71,7 @@ struct ModelDownloadManagerTests {
     @Test("Find cached model ignores non-mlmodelc files")
     func testFindCachedModelIgnoresOtherFiles() throws {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("mirroir-test-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -99,7 +100,7 @@ struct ModelDownloadManagerTests {
     @Test("Compile model fails gracefully for invalid input")
     func testCompileModelFailsGracefully() throws {
         let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("mirroir-test-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
 

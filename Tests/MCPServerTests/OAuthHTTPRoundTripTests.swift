@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: replay, revocation and the client-credentials flow, each followed by a request to the gated /mcp route.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Answers every redirect with the redirect itself, so the test reads `Location`.
 private final class NoRedirects: NSObject, URLSessionTaskDelegate {

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -21,7 +22,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::error::RunnerError;
-use crate::mirroir::error::MirroirError;
+use crate::pocket::error::PocketError;
 use crate::scene_error::SceneError;
 
 /// Exit code for a run in which every assertion held and nothing drifted.
@@ -60,7 +61,7 @@ impl RunnerError {
                 inconclusive,
                 ..
             }
-            | Self::Mirroir(MirroirError::PlanFailures {
+            | Self::Pocket(PocketError::PlanFailures {
                 failed,
                 inconclusive,
                 ..
@@ -224,7 +225,7 @@ mod tests {
     #[test]
     fn a_plan_is_inconclusive_only_when_every_failure_is() {
         let plan = |failed, inconclusive| {
-            RunnerError::Mirroir(MirroirError::PlanFailures {
+            RunnerError::Pocket(PocketError::PlanFailures {
                 failed,
                 inconclusive,
                 total: 4,

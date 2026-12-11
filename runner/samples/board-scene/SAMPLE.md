@@ -17,14 +17,14 @@ quality:
   screen position, `a1` bottom-left.
 - `fixtures/stub_vision.py` stands in for the vision model (test-only): run
   with `--reading` it always answers `{"reading": "stub", "rationale": "stub"}`.
-  Point `MIRROIR_SCENE_AGENT` at `ollama:scene-stub` and run it on port 11434.
+  Point `SCAFFOLD_POCKET_SCENE_AGENT` at `ollama:scene-stub` and run it on port 11434.
 - `fixtures/stub_decider.py MODE` stands in for the move picker (test-only):
   it drains the frame JSON on stdin and prints the MODE's action (`reach`,
   `wrong`, `wait`) or exits 1 (`broken`). It must be executable: the decider
   runs with no shell, its relative first word resolved against the scenario's
   directory.
-- The scene skill lives in `skills/`; `MIRROIR_SKILLS` must name a directory
-  holding it and the global `drift-defaults.yaml`. `MIRROIR_SCENE_DECIDER`
+- The scene skill lives in `skills/`; `SCAFFOLD_POCKET_SKILLS` must name a directory
+  holding it and the global `drift-defaults.yaml`. `SCAFFOLD_POCKET_SCENE_DECIDER`
   must be unset, or the `no-decider` case would find one.
 
 | Scenario | Decider | Expected |

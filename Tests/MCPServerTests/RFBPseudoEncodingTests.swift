@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Expected bytes are written out from rfbproto's tables, headers included.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RFBPseudoEncodingTests: XCTestCase {
 
@@ -38,22 +39,22 @@ final class RFBPseudoEncodingTests: XCTestCase {
         XCTAssertEqual(RFBEncoding.lastRect, -224)
         XCTAssertEqual(RFBEncoding.desktopName, -307)
         XCTAssertEqual(RFBEncoding.extendedDesktopSize, -308)
-        XCTAssertEqual(Array(withUnsafeBytes(of: RFBEncoding.mirroirStatus.bigEndian) { Array($0) }),
+        XCTAssertEqual(Array(withUnsafeBytes(of: RFBEncoding.pocketStatus.bigEndian) { Array($0) }),
                        Array("mirs".utf8))
-        XCTAssertEqual(RFBSecurityType.mirroirToken.rawValue, 77)
+        XCTAssertEqual(RFBSecurityType.pocketToken.rawValue, 77)
     }
 
     func testCapabilitiesFromSetEncodings() {
         let caps = RFBClientCapabilities(encodings: [
             RFBEncoding.openH264, RFBEncoding.tight, RFBEncoding.hextile, RFBEncoding.raw, -26, -30,
             RFBEncoding.desktopSize, RFBEncoding.extendedDesktopSize, RFBEncoding.desktopName,
-            RFBEncoding.lastRect, RFBEncoding.mirroirStatus, 16, -239,
+            RFBEncoding.lastRect, RFBEncoding.pocketStatus, 16, -239,
         ])
         XCTAssertEqual(caps.pixelEncodings, [RFBEncoding.tight, RFBEncoding.hextile, RFBEncoding.raw])
         XCTAssertEqual(caps.preferredPixelEncoding, RFBEncoding.tight)
         XCTAssertEqual(caps.jpegQuality, 6)
         XCTAssertTrue(caps.openH264 && caps.desktopSize && caps.extendedDesktopSize && caps.desktopName
-                      && caps.lastRect && caps.mirroirStatus && caps.acceptsResize)
+                      && caps.lastRect && caps.pocketStatus && caps.acceptsResize)
     }
 
     func testTightNeedsAJPEGQualityLevel() {
@@ -68,7 +69,7 @@ final class RFBPseudoEncodingTests: XCTestCase {
     func testDefaultCapabilitiesAreRawOnly() {
         let caps = RFBClientCapabilities()
         XCTAssertEqual(caps.preferredPixelEncoding, RFBEncoding.raw)
-        XCTAssertFalse(caps.acceptsResize || caps.mirroirStatus || caps.openH264)
+        XCTAssertFalse(caps.acceptsResize || caps.pocketStatus || caps.openH264)
     }
 
     func testDesktopSizeLayout() {
@@ -110,14 +111,14 @@ final class RFBPseudoEncodingTests: XCTestCase {
         XCTAssertEqual(wire(RFBPseudoRect.lastRect()), [0, 0, 0, 0, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0x20])
     }
 
-    func testMirroirStatusLayout() throws {
-        let status = RFBMirroirStatus(agentDriving: true, hostFocusBorrowed: false, dragMode: .handback,
+    func testPocketStatusLayout() throws {
+        let status = RFBPocketStatus(agentDriving: true, hostFocusBorrowed: false, dragMode: .handback,
                                       paused: false, inputRefusal: nil)
-        let bytes = wire(try RFBPseudoRect.mirroirStatus(status))
+        let bytes = wire(try RFBPseudoRect.pocketStatus(status))
         let json = #"{"agentDriving":true,"dragMode":"handback","hostFocusBorrowed":false,"paused":false}"#
         XCTAssertEqual(bytes, [0, 0, 0, 0, 0, 0, 0, 0, 0x6D, 0x69, 0x72, 0x73, 0, 0, 0, UInt8(json.utf8.count)]
                        + Array(json.utf8))
-        let decoded = try JSONDecoder().decode(RFBMirroirStatus.self, from: Data(bytes.dropFirst(16)))
+        let decoded = try JSONDecoder().decode(RFBPocketStatus.self, from: Data(bytes.dropFirst(16)))
         XCTAssertEqual(decoded, status)
     }
 

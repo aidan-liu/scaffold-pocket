@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class InlineStepRunnerTests: XCTestCase {
 
@@ -38,9 +39,9 @@ final class InlineStepRunnerTests: XCTestCase {
     private func makeServer(policy: PermissionPolicy) -> MCPServer {
         let server = MCPServer(policy: policy, transport: .stdio)
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: describer)
-        MirroirMCP.registerRunStepsTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerInputTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerRunStepsTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerInputTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
         return server
     }
 
@@ -115,7 +116,7 @@ final class InlineStepRunnerTests: XCTestCase {
 
     // MARK: - A tap the screen did not answer
 
-    /// jfarcand/mirroir-mcp#84: on macOS 27.3 every tap reported PASS while
+    /// aidan-liu/scaffold-pocket#84: on macOS 27.3 every tap reported PASS while
     /// the screen never moved. The reply now says when the read after a text
     /// tap matches the read it was found in.
     func testATextTapOnAnUnchangedScreenSaysSo() {

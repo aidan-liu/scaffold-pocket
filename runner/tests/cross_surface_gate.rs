@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -48,7 +49,7 @@
 //! reworded judge response produces. The two are asserted apart here so a
 //! change to either is visible.
 //!
-//! The browser leg is gated on `MIRROIR_PLAYWRIGHT_HOME`, the signal the
+//! The browser leg is gated on `SCAFFOLD_POCKET_PLAYWRIGHT_HOME`, the signal the
 //! repository's CI lanes already use for "Playwright is provisioned here",
 //! exactly as `e2e_full_loop.rs` gates its own.
 
@@ -117,7 +118,7 @@ struct ParityGate<'a> {
     scenario: PathBuf,
     /// `<sample>/baselines/` — where both halves of the gate live.
     baselines: PathBuf,
-    /// `$HOME` for the child, so a developer's own `~/.mirroir/` cannot decide
+    /// `$HOME` for the child, so a developer's own `~/.pocket/` cannot decide
     /// a threshold here.
     home: String,
     /// `PATH` for the child: the inherited one, which carries `npx`, `node`
@@ -154,12 +155,12 @@ impl<'a> ParityGate<'a> {
         })
     }
 
-    /// `mirroir-run --sample <dir>`.
+    /// `pocket-run --sample <dir>`.
     fn run(&self) -> Result<GateOutcome, String> {
         self.invoke(&["--sample", self.sample.as_str()], false)
     }
 
-    /// `mirroir-run accept --sample <dir>`, with the CI markers cleared the way
+    /// `pocket-run accept --sample <dir>`, with the CI markers cleared the way
     /// a human's shell has them cleared.
     fn accept(&self) -> Result<GateOutcome, String> {
         self.invoke(&["accept", "--sample", self.sample.as_str()], true)
@@ -169,7 +170,7 @@ impl<'a> ParityGate<'a> {
         let env: [(&str, &str); 4] = [
             ("HOME", self.home.as_str()),
             ("PATH", self.path.as_str()),
-            ("MIRROIR_PLAYWRIGHT_HOME", self.playwright_home.as_str()),
+            ("SCAFFOLD_POCKET_PLAYWRIGHT_HOME", self.playwright_home.as_str()),
             ("PLAYWRIGHT_BROWSERS_PATH", self.browsers_path.as_str()),
         ];
         let run = if outside_ci {
@@ -380,14 +381,14 @@ fn expect_ios_untouched(gate: &ParityGate<'_>, phase: &str) -> Result<(), String
 fn report_no_browser(reason: &str) -> Result<(), String> {
     let guidance = "The parity gate needs a browser. Provision one the way the\n\
          runner-full-loop CI lane does:\n\
-         \x20 export MIRROIR_PLAYWRIGHT_HOME=$HOME/.cache/mirroir-playwright\n\
-         \x20 mkdir -p \"$MIRROIR_PLAYWRIGHT_HOME\" && cd \"$MIRROIR_PLAYWRIGHT_HOME\"\n\
+         \x20 export SCAFFOLD_POCKET_PLAYWRIGHT_HOME=$HOME/.cache/pocket-playwright\n\
+         \x20 mkdir -p \"$SCAFFOLD_POCKET_PLAYWRIGHT_HOME\" && cd \"$SCAFFOLD_POCKET_PLAYWRIGHT_HOME\"\n\
          \x20 npm init -y && npm install @playwright/test && npx playwright install chromium";
-    // The lane that owes the loop sets MIRROIR_E2E_REQUIRED; there a missing
+    // The lane that owes the loop sets SCAFFOLD_POCKET_E2E_REQUIRED; there a missing
     // browser is a false green, so it goes red instead of quietly green.
-    if env::var_os("MIRROIR_E2E_REQUIRED").is_some() {
+    if env::var_os("SCAFFOLD_POCKET_E2E_REQUIRED").is_some() {
         return Err(format!(
-            "PARITY GATE: {reason}, but MIRROIR_E2E_REQUIRED is set. This lane must \
+            "PARITY GATE: {reason}, but SCAFFOLD_POCKET_E2E_REQUIRED is set. This lane must \
              exercise the gate, not skip it.\n{guidance}"
         ));
     }

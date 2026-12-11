@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RecordCommandArgumentsTests: XCTestCase {
 
@@ -115,7 +116,7 @@ final class RecordCommandArgumentsTests: XCTestCase {
     /// scenario — the emit refuses before touching the tree.
     func testFromRecordingFixmeFixtureExitsOneAndWritesNothing() throws {
         let repo = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mirroir-record-cli-\(UUID().uuidString)")
+            .appendingPathComponent("pocket-record-cli-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: repo, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: repo) }
 
@@ -126,7 +127,7 @@ final class RecordCommandArgumentsTests: XCTestCase {
 
         XCTAssertEqual(code, 1)
         XCTAssertFalse(FileManager.default.fileExists(
-            atPath: repo.appendingPathComponent(MirroirRootLocator.dirName).path))
+            atPath: repo.appendingPathComponent(PocketRootLocator.dirName).path))
     }
 
     func testFromRecordingMissingFileExitsOne() {

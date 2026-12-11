@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Also pins InvalidStepGate, which refuses a run holding a step the parser could not read.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TargetSelectorTests: XCTestCase {
 
@@ -56,8 +57,8 @@ final class TargetSelectorTests: XCTestCase {
         XCTAssertEqual(parseError("{ kind: ios, Clock }"), .malformedEntry(entry: "Clock"))
     }
 
-    /// Surfaces mirroir-run drives are refused by name here.
-    func testWebKindIsNotDrivenByMirroirMcp() {
+    /// Surfaces pocket-run drives are refused by name here.
+    func testWebKindIsNotDrivenByScaffoldPocket() {
         XCTAssertEqual(parseError("{ kind: web, url: \"http://x\" }"),
                        .kindNotDrivenHere(kind: "web"))
     }

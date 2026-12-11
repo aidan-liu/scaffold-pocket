@@ -1,6 +1,6 @@
 # Scenario grammar reference
 
-This document is the canonical reference for the YAML grammar `mirroir-run`
+This document is the canonical reference for the YAML grammar `pocket-run`
 parses. Every `SkillStep` variant is listed below with the YAML shape and its
 dispatch target (process / http / web / ios / oracle), or the plan-time
 refusal for a step no target can run. Which run path
@@ -45,7 +45,7 @@ run. Captured variables resolve in the runner-side steps — `spawn:`
 (`command`, `cwd`, `env` values), `kill:` (`cleanup`) and `http:` (`url`,
 `expect_body_contains`); a browser or `ios` step never sees them.
 
-In `--sample` mode the runner additionally exposes `${MIRROIR_SAMPLE_DIR}`
+In `--sample` mode the runner additionally exposes `${SCAFFOLD_POCKET_SAMPLE_DIR}`
 so scenarios can reference baseline files relative to the sample directory.
 
 `requires_clean_boot: true` matters only in a `boot_once` sample: the shared
@@ -62,7 +62,7 @@ declares fails the run by name rather than defaulting — see the README's
 ### Versioning
 
 Every artifact the runner loads carries a root `version:` — scenarios,
-`SAMPLE.md`, `mirroir.yaml`, `mirroir.local.yaml`, `mirroir.lock`,
+`SAMPLE.md`, `pocket.yaml`, `pocket.local.yaml`, `pocket.lock`,
 `archetype.md`, `drift-defaults.yaml`, `oracles/profiles.yaml`, the `APP.md`
 block read for `drift_defaults:`, `.harness/last-green.json`, and the compose
 cache's `.compose-manifest.json`. One seam gates them all
@@ -274,7 +274,7 @@ discard the first one's state.
     browsers: [chrome, firefox, webkit]             # default [chrome]
     url: "http://localhost:8081/"                   # initial navigation
 
-- target: { kind: ios, app: "Safari" }              # handed, as one block, to `mirroir-mcp test`
+- target: { kind: ios, app: "Safari" }              # handed, as one block, to `scaffold-pocket test`
 ```
 
 Each browser runs as its own Playwright project, and a failure names the
@@ -286,35 +286,35 @@ scenario that declares one and lists more than one browser is refused by name
 | `kind` | Engine | Where it runs |
 |---|---|---|
 | `web` | Playwright (`npx playwright test`) | any host |
-| `ios` | `mirroir-mcp test` against iPhone Mirroring | macOS only — refused by name elsewhere (`IosNeedsMacosHost`) |
-| `macos`, `process`, `http` | none — refused by name | a `macos` window is driven by `mirroir-mcp test` directly; subprocess and REST work needs no `target:`, its `spawn:` / `kill:` / `http:` steps dispatch in Rust |
+| `ios` | `scaffold-pocket test` against iPhone Mirroring | macOS only — refused by name elsewhere (`IosNeedsMacosHost`) |
+| `macos`, `process`, `http` | none — refused by name | a `macos` window is driven by `scaffold-pocket test` directly; subprocess and REST work needs no `target:`, its `spawn:` / `kill:` / `http:` steps dispatch in Rust |
 
 An `ios` block carries the interaction verbs a web block does plus the
 device-level ones only a phone has — `launch:`, `home:`, `shake:`,
-`reset_app:`, `set_network:`. The runner writes the block in mirroir-mcp's
-one-step-per-line dialect (`target/mirroir-ios/<scenario>/ios-block.yaml`) and
-reads back the Playwright-JSON-shaped report `mirroir-mcp test --report-json`
+`reset_app:`, `set_network:`. The runner writes the block in scaffold-pocket's
+one-step-per-line dialect (`target/pocket-ios/<scenario>/ios-block.yaml`) and
+reads back the Playwright-JSON-shaped report `scaffold-pocket test --report-json`
 writes, through the same ingest as a web block. A web-only option in an iOS
 block (`last:`, `into:`, `contains:`, a per-step `timeout_s:` on `tap:` or an
 assert) is refused by name (`IosError::NotExpressible`), never dropped. An
 AI-only step (`remember:`) between two steps of an `ios` block is refused at
-plan time (`IosError::AiOnlyStepInBlock`): `mirroir-mcp test` cannot evaluate
+plan time (`IosError::AiOnlyStepInBlock`): `scaffold-pocket test` cannot evaluate
 it and would fail the block on it. Place it after the block's last device step.
 The AI-only kinds are pinned on both sides by
 `src/target/fixtures/ai-only-step-kinds.json`.
-`mirroir-mcp` is found through `MIRROIR_MCP_BIN`, else `PATH`. The block runs
+`scaffold-pocket` is found through `SCAFFOLD_POCKET_BIN`, else `PATH`. The block runs
 from its scratch workspace, so the runner hands its `--skills` /
-`$MIRROIR_SKILLS` checkout to `mirroir-mcp test` as an absolute
-`MIRROIR_SKILLS`: the block's pattern loaders (text cleanup, screen recipes,
+`$SCAFFOLD_POCKET_SKILLS` checkout to `scaffold-pocket test` as an absolute
+`SCAFFOLD_POCKET_SKILLS`: the block's pattern loaders (text cleanup, screen recipes,
 APP.md) read the same checkout as the runner's threshold layers.
 
-Each `mirroir-mcp test` run is bounded. Every step of the block earns an
+Each `scaffold-pocket test` run is bounded. Every step of the block earns an
 allowance — 30 s by default, the same ceiling a web step gets — or its own
 longer ceiling (a `wait_for:` `timeout_s`, a `measure:` `max_seconds`, one
 allowance per `scroll_to:` attempt, a `scene:`'s `max_seconds` plus one
 allowance), and the final-screen capture earns one more. Past that budget the child's whole process group is killed and the block
 fails with `IosError::BlockTimeout`, naming the elapsed time, the budget and
-the stderr tail. `MIRROIR_IOS_STEP_ALLOWANCE_S` overrides the per-step
+the stderr tail. `SCAFFOLD_POCKET_IOS_STEP_ALLOWANCE_S` overrides the per-step
 allowance in whole seconds.
 
 ### `tap`, `type`, `wait_for`, `assert_visible`, `assert_not_visible`
@@ -352,7 +352,7 @@ writes into whatever holds focus (`page.locator(":focus")`).
 ```yaml
 - tap: "role=button[name=\"Send message\"]"          # role engine (preferred for real apps)
 - tap: "[name=\"email\"]"                            # raw CSS for inputs
-- type: "hello mirroir"                             # fills the element the tap above touched
+- type: "hello Scaffold Pocket"                             # fills the element the tap above touched
 - type: { text: "hello", into: "prompt-input", timeout_s: 5 }
 - tap: { label: "message-agent", last: true }       # the newest bubble, not a unique one
 - wait_for: { label: "text=claude-opus", timeout_s: 60 }  # text= = substring; survives version bumps
@@ -382,12 +382,12 @@ Every compiled spec also installs two browser-side invariants no scenario has
 to ask for: an uncaught exception (`pageerror`) or a failed response for a
 resource the page depends on (`document`, `script`, `stylesheet`, `fetch`,
 `xhr`) fails the test. They are the browser counterpart of `assert_log_clean`,
-and they ride out on the `mirroir-captures` attachment as `page_errors` and
+and they ride out on the `pocket-captures` attachment as `page_errors` and
 `failed_requests` so the failure carries the detail.
 
 ### `press_key`
 
-Key combos with mirroir-style modifier names (mapped to Playwright's
+Key combos with pocket-style modifier names (mapped to Playwright's
 `Meta+Shift+Enter` form at compile time).
 
 ```yaml
@@ -431,7 +431,7 @@ position — including after the `kill:` that tears the server down.
 
 Inside a web run it rides along and reaches the emitted spec as a comment at
 its own position. Inside an `ios` block it is refused at plan time
-(`IosError::AiOnlyStepInBlock`), because `mirroir-mcp test` cannot evaluate it.
+(`IosError::AiOnlyStepInBlock`), because `scaffold-pocket test` cannot evaluate it.
 Anywhere else the runner dispatches it and logs the note.
 Either way it asserts nothing, so a scenario whose only step is a note still
 fails with `ScenarioNothingEvaluated`.
@@ -440,7 +440,7 @@ fails with `ScenarioNothingEvaluated`.
 
 ## Device-level steps (inside an `ios` block)
 
-Inside an `ios` block these run on the phone, through `mirroir-mcp test`.
+Inside an `ios` block these run on the phone, through `scaffold-pocket test`.
 Anywhere else there is no device to drive, so the plan refuses the scenario
 before anything runs: a phone-only step before any `ios` block opens is
 `IosError::DeviceStepOutsideIosBlock`, and one after the `ios` block has ended
@@ -461,7 +461,7 @@ is `RunnerError::BlockNotContiguous`. Move the step inside the block, after its
 
 Times an action against a visibility outcome. Compiles into the scenario's
 Playwright spec: the action runs, the clock stops when `until` becomes visible,
-and the elapsed milliseconds ride out on the `mirroir-captures` attachment. The
+and the elapsed milliseconds ride out on the `pocket-captures` attachment. The
 Rust post-hook enforces `max_seconds` against that number
 (`MeasureBudgetExceeded`), and fails the scenario when the invocation recorded
 no timing at all (`MeasureNotCaptured`).
@@ -502,7 +502,7 @@ both.
 ## `scene`
 
 Runs a kind:game skill frame by frame under a hard budget. Only inside an
-`ios` block: `mirroir-mcp test` resolves the skill, shows each frame to the
+`ios` block: `scaffold-pocket test` resolves the skill, shows each frame to the
 vision model, posts the one touch it picks, and stops when the skill's success
 or fail predicate shows or the budget runs out. Every budget field is required
 and positive, and an unknown key is a parse error.
@@ -541,10 +541,10 @@ external program picks the move. That program is named by the scenario's
   The arguments cross as written.
 - The block line carries it double-quoted: `scene: { skill: "board-reach",
   max_frames: 4, max_tokens: 80000, max_seconds: 120, decider:
-  "/abs/scenarios/tools/sf.sh --depth 12" }`. mirroir-mcp unescapes nothing in
+  "/abs/scenarios/tools/sf.sh --depth 12" }`. scaffold-pocket unescapes nothing in
   a quoted value, so a decider holding `"`, `\` or a line break is refused
   (`IosError::NotExpressible`).
-- Without the key, mirroir-mcp falls back to `MIRROIR_SCENE_DECIDER`. A
+- Without the key, scaffold-pocket falls back to `SCAFFOLD_POCKET_SCENE_DECIDER`. A
   `decider: required` skill with neither, and a decider on a skill that does
   not require one, are refused before the block's first step.
 
@@ -609,7 +609,7 @@ Declare the scenario's verdict. All four forms are honored:
 ```
 
 The JSON report artifact is separate and always written: `--report` (default
-`mirroir-run-report.json`) carries the run summary regardless of this step.
+`pocket-run-report.json`) carries the run summary regardless of this step.
 
 ---
 
@@ -629,10 +629,10 @@ for the profile registry.
     pass_threshold_tolerance: 0.05                   # optional, in [0, 1) and below pass_threshold; effective = threshold - tolerance
     expected_signal: "summary covers transports"     # human-readable; not load-bearing
     response_text: "…"                               # optional: overrides the scrape
-    response_file: "${MIRROIR_SAMPLE_DIR}/captured.txt"   # optional: overrides the scrape; never with response_text
+    response_file: "${SCAFFOLD_POCKET_SAMPLE_DIR}/captured.txt"   # optional: overrides the scrape; never with response_text
     response_drift:                                  # optional; the innermost drift layer
       max_levenshtein_pct: 0.15                      # in [0, 1]; overrides response_levenshtein_pct for this step
-    drift_baseline_file: "${MIRROIR_SAMPLE_DIR}/baselines/judge.txt"   # optional; overrides last-green
+    drift_baseline_file: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/judge.txt"   # optional; overrides last-green
 ```
 
 The response comes from `response_text` or `response_file` — a step naming
@@ -640,7 +640,7 @@ both is refused when the scenario loads — and otherwise from the page. A
 threshold outside `[0, 1]`, or a tolerance that reaches the threshold (every
 score would pass), is refused the same way. A judge step placed after the scenario's web run compiles a
 scrape of `response_selector` at its own position in the flow; the text is
-filed under the step's index in the `mirroir-captures` attachment and read back
+filed under the step's index in the `pocket-captures` attachment and read back
 by the post-hook. A judge step with none of the three available fails with
 `OracleError::NoResponseSource` naming the selector it wanted.
 
@@ -651,7 +651,7 @@ FAIL; a score that held while the wording moved is a DRIFT, and the run
 continues so `kill:` and `assert_log_clean:` still execute.
 `drift_baseline_file` names the text this step drifts from instead of the
 store; `response_drift.max_levenshtein_pct` is the innermost layer of the
-threshold hierarchy for `response_levenshtein_pct`. Under `mirroir-run accept`
+threshold hierarchy for `response_levenshtein_pct`. Under `pocket-run accept`
 the baseline file is rewritten with what the run judged rather than read — see
 [drift-and-accept.md](drift-and-accept.md).
 
@@ -669,19 +669,19 @@ surface). Uses Jaccard fingerprint similarity over normalized token sets.
     captures:                                        # optional: files this run writes
       - surface: web                                 #   scraped from the page at this step
         selector: "[data-test=surface]"
-        to: "${MIRROIR_SAMPLE_DIR}/baselines/surface.web.txt"
+        to: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/surface.web.txt"
       - surface: ios                                 #   the ios block's final screen, by OCR
-        to: "${MIRROIR_SAMPLE_DIR}/baselines/surface.ios.txt"
+        to: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/surface.ios.txt"
     response_files:
-      - "${MIRROIR_SAMPLE_DIR}/baselines/surface.web.txt"
-      - "${MIRROIR_SAMPLE_DIR}/baselines/surface.ios.txt"
+      - "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/surface.web.txt"
+      - "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/surface.ios.txt"
     min_similarity: 0.5                              # required
 ```
 
 A **web** capture makes the compiled spec scrape `selector`'s text at the
-step's own position in the flow and file it in the `mirroir-captures`
+step's own position in the flow and file it in the `pocket-captures`
 attachment (the same channel `judge:` uses). An **ios** capture is the `ios`
-block's final screen: `mirroir-mcp test` OCRs it after the block's last step and
+block's final screen: `scaffold-pocket test` OCRs it after the block's last step and
 attaches it under the fixed key `ios`, and it takes no `selector`. The step
 writes each capture to its `to` before comparing, so both surfaces are produced
 by the run that checks them. Without `captures`, every `response_files` entry
@@ -713,7 +713,7 @@ A committed iOS file is named `<flow>.ios.txt`, flat under the sample's
 accounts for every `baselines/*.ios.txt` and refuses a sample committing one no
 scenario compares — see [sample-md-format.md](sample-md-format.md).
 
-`mirroir-run accept` rewrites every captured file and names each compared file
+`pocket-run accept` rewrites every captured file and names each compared file
 no capture writes, leaving it alone.
 
 Errors (`CrossSurfaceError`): `TooFewFiles`, `CaptureTargetNotListed`,
@@ -729,7 +729,7 @@ Errors (`CrossSurfaceError`): `TooFewFiles`, `CaptureTargetNotListed`,
 | `spawn`, `kill`, `wait_port`, `assert_log`, `assert_log_clean` | `target::process` (tokio) | Per-scenario `ProcessRegistry`; shared in `boot_once` mode |
 | `http` | `target::http` (reqwest) | One `HttpClient` per scenario |
 | `target` (kind=web), `tap`, `type`, `wait_for`, `assert_visible`, `assert_not_visible`, `screenshot`, `press_key`, `swipe`, `scroll_to`, `long_press`, `drag`, `open_url`, `measure` — inside a web block | `compile::playwright` + `compile::invoke` | One spec, one `npx playwright test` per web block |
-| `target` (kind=ios), the same interaction verbs, `launch`, `home`, `shake`, `reset_app`, `set_network`, `scene` — inside an ios block | `compile::mirroir_block` + `target::ios` | One `mirroir-mcp test` per ios block, macOS host only |
+| `target` (kind=ios), the same interaction verbs, `launch`, `home`, `shake`, `reset_app`, `set_network`, `scene` — inside an ios block | `compile::pocket_block` + `target::ios` | One `scaffold-pocket test` per ios block, macOS host only |
 | `remember` | annotation | Neither surface: a comment in the spec when it sits inside the web run, a logged note when it sits outside, refused inside an ios block. Never splits the run. |
 | `judge` | `oracle::judge` | OpenAI, Anthropic or Ollama client, per the profile's `api_target` |
 | `cross_surface` | `oracle::drift` | Jaccard over `Fingerprint` |

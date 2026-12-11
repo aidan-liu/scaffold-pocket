@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://mirroir.dev/sitemap-index.xml

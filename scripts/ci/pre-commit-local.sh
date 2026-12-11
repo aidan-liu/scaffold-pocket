@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ABOUTME: mirroir-mcp's own pre-commit checks, run by the shared .asyncio/hooks/pre-commit after its checks pass
+# ABOUTME: scaffold-pocket's own pre-commit checks, run by the shared .asyncio/hooks/pre-commit after its checks pass
 # ABOUTME: swift build when Swift is staged, then the MCP protocol and tool-schema probe when MCP files are staged
 #
 # The shared hook (Async-IO/build-config hooks/pre-commit) covers secrets, submodule
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 # The debug binary swift build leaves behind, which the MCP probe drives over stdio.
-BINARY=".build/debug/mirroir-mcp"
+BINARY=".build/debug/scaffold-pocket"
 # The newest (stateless) MCP revision server/discover must lead with.
 MODERN_PROTOCOL="2026-07-28"
 # The newest initialize-era revision initialize must negotiate.
@@ -61,7 +61,7 @@ assert discover['result']['supportedVersions'][0] == os.environ['MODERN'], \
     f'server/discover must lead with {os.environ[\"MODERN\"]}, got: {discover[\"result\"][\"supportedVersions\"]}'
 assert initialize['result']['protocolVersion'] == os.environ['INIT'], \
     f'initialize must negotiate {os.environ[\"INIT\"]}, got: {initialize[\"result\"][\"protocolVersion\"]}'
-assert initialize['result']['serverInfo']['name'] == 'mirroir-mcp'
+assert initialize['result']['serverInfo']['name'] == 'scaffold-pocket'
 assert initialize.get('jsonrpc') == '2.0'
 print('OK')
 " 2>&1 | grep -q "OK"; then
@@ -99,4 +99,4 @@ checks_passed=true
 check_swift_build || checks_passed=false
 check_mcp_compliance || checks_passed=false
 [ "$checks_passed" = true ] || exit 1
-echo "mirroir-mcp pre-commit checks passed"
+echo "scaffold-pocket pre-commit checks passed"

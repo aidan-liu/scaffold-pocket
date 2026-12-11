@@ -1,5 +1,5 @@
 #!/bin/bash
-# ABOUTME: Runs the unit tests under a throwaway home, so the developer's own ~/.mirroir-mcp and settings cannot change a result.
+# ABOUTME: Runs the unit tests under a throwaway home, so the developer's own ~/.scaffold-pocket and settings cannot change a result.
 # ABOUTME: Usage: scripts/unit-tests.sh [xctest|swift-testing|all] [swift test options]; each runner gets its own invocation; XCTest runs in parallel.
 
 set -euo pipefail
@@ -18,21 +18,21 @@ cd "$(dirname "$0")/.."
 # Build with the real home, so the compiler and package caches stay where they are.
 swift build --build-tests
 
-home="$(mktemp -d "${TMPDIR:-/tmp}/mirroir-unit-tests.XXXXXX")"
+home="$(mktemp -d "${TMPDIR:-/tmp}/pocket-unit-tests.XXXXXX")"
 trap 'rm -rf "$home"' EXIT
 
-# Foundation resolves ~ through this variable, so every ~/.mirroir-mcp lookup
+# Foundation resolves ~ through this variable, so every ~/.scaffold-pocket lookup
 # (settings, permissions, skills, graphs, the debug log) lands in the throwaway
 # home. The project-local settings.json is read through the working directory,
 # which must stay the package root, so it is replaced by naming a file that
 # does not exist.
 export CFFIXED_USER_HOME="$home"
-export MIRROIR_SETTINGS_FILE="$home/settings.json"
+export SCAFFOLD_POCKET_SETTINGS_FILE="$home/settings.json"
 
 # Apple Vision compiles its text model into ~/Library/Caches the first time a
 # process reads an image, about 45 s. Caches kept under .build pay that once per
 # checkout rather than once per run; they hold only what macOS frameworks cache,
-# nothing of mirroir's.
+# nothing of Scaffold Pocket's.
 mkdir -p .build/unit-test-caches "$home/Library"
 ln -s "$PWD/.build/unit-test-caches" "$home/Library/Caches"
 

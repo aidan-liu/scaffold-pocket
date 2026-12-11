@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,25 +14,25 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Runs the built mirroir-mcp binary and checks it marks a Vision cache folder named after its own build.
+// ABOUTME: Runs the built scaffold-pocket binary and checks it marks a Vision cache folder named after its own build.
 // ABOUTME: carnet#128: each build keeps its compiled text model apart, so builds never evict each other's.
 
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class VisionModelCacheIsolationIntegrationTests: XCTestCase {
 
-    /// The `mirroir-mcp` binary SwiftPM built next to this test bundle.
+    /// The `scaffold-pocket` binary SwiftPM built next to this test bundle.
     private var binary: URL {
-        Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("mirroir-mcp")
+        Bundle(for: Self.self).bundleURL.deletingLastPathComponent().appendingPathComponent("scaffold-pocket")
     }
 
     func testTheBinaryMarksTheCacheFolderOfItsOwnBuild() throws {
         let binaryPath = binary.path
-        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: binaryPath), "build mirroir-mcp first: \(binaryPath)")
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: binaryPath), "build scaffold-pocket first: \(binaryPath)")
         let buildID = try XCTUnwrap(Self.uuid(ofBinaryAt: binaryPath), "no LC_UUID in \(binaryPath)")
-        let name = VisionModelCacheIsolation.cacheName(executableName: "mirroir-mcp", buildID: buildID)
+        let name = VisionModelCacheIsolation.cacheName(executableName: "scaffold-pocket", buildID: buildID)
         let caches = try XCTUnwrap(FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first)
         let started = Date()
 

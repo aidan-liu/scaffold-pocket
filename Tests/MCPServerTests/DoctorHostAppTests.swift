@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DoctorHostAppTests: XCTestCase {
 
@@ -61,14 +62,14 @@ final class DoctorHostAppTests: XCTestCase {
     /// Measured: Claude starts its servers through a disclaiming helper, so
     /// each server answers for itself and the panes list the binary.
     func testABareServerThatAnswersForItselfIsNamedByItsBinary() {
-        let grantee = HostApp.grantee(responsiblePath: "/opt/homebrew/bin/mirroir-mcp", isSelf: true)
-        XCTAssertEqual(grantee, .server(name: "mirroir-mcp"))
+        let grantee = HostApp.grantee(responsiblePath: "/opt/homebrew/bin/scaffold-pocket", isSelf: true)
+        XCTAssertEqual(grantee, .server(name: "scaffold-pocket"))
     }
 
     func testTheExtensionServerIsNamedByItsBundle() {
-        let path = "/Users/u/Library/Application Support/Claude/Claude Extensions/mirroir-mcp/server/"
-            + "mirroir-mcp.app/Contents/MacOS/mirroir-mcp"
-        XCTAssertEqual(HostApp.grantee(responsiblePath: path, isSelf: true), .server(name: "mirroir-mcp"))
+        let path = "/Users/u/Library/Application Support/Claude/Claude Extensions/scaffold-pocket/server/"
+            + "scaffold-pocket.app/Contents/MacOS/scaffold-pocket"
+        XCTAssertEqual(HostApp.grantee(responsiblePath: path, isSelf: true), .server(name: "scaffold-pocket"))
     }
 
     func testAResponsibleProcessOutsideAnyAppNamesNone() {
@@ -116,27 +117,27 @@ final class DoctorHostAppTests: XCTestCase {
     /// Under launchd the serve agent's own bundle holds the grants, and it
     /// restarts through launchctl, not by quitting an app.
     func testTheServeAgentIsNamedAndRestartedThroughLaunchctl() {
-        let path = "/Users/u/.mirroir-mcp/mirroir serve.app/Contents/MacOS/mirroir serve"
+        let path = "/Users/u/.scaffold-pocket/scaffold-pocket serve.app/Contents/MacOS/scaffold-pocket serve"
         let grantee = HostApp.grantee(responsiblePath: path, isSelf: true)
         XCTAssertEqual(grantee, .serveAgent)
         let hint = PermissionGuidance.hint(.screenRecording, grantee: grantee)
-        XCTAssertTrue(hint.contains("turn on \"mirroir serve\""), hint)
-        XCTAssertTrue(hint.contains("launchctl kickstart -k gui/$(id -u)/dev.mirroir.serve"), hint)
+        XCTAssertTrue(hint.contains("turn on \"scaffold-pocket serve\""), hint)
+        XCTAssertTrue(hint.contains("launchctl kickstart -k gui/$(id -u)/tech.scaffold-ai.pocket.serve"), hint)
         XCTAssertFalse(hint.contains("quit and reopen"), hint)
     }
 
     func testAServerThatAnswersForItselfIsTurnedOnAndRestartedWithItsClient() {
-        let hint = PermissionGuidance.hint(.screenRecording, grantee: .server(name: "mirroir-mcp"))
-        XCTAssertTrue(hint.contains("turn on \"mirroir-mcp\""), hint)
+        let hint = PermissionGuidance.hint(.screenRecording, grantee: .server(name: "scaffold-pocket"))
+        XCTAssertTrue(hint.contains("turn on \"scaffold-pocket\""), hint)
         XCTAssertTrue(hint.contains("add it with the + button"), hint)
-        XCTAssertTrue(hint.contains("quit and reopen the app that started mirroir-mcp"), hint)
+        XCTAssertTrue(hint.contains("quit and reopen the app that started scaffold-pocket"), hint)
         XCTAssertFalse(hint.contains("\"Claude\""), hint)
     }
 
     func testAccessibilityNeedsNoRestartAndAnUnknownHostIsDescribed() {
         let hint = PermissionGuidance.hint(.accessibility, grantee: nil)
         XCTAssertTrue(hint.contains("Privacy_Accessibility"), hint)
-        XCTAssertTrue(hint.contains("the app that runs mirroir-mcp"), hint)
+        XCTAssertTrue(hint.contains("the app that runs scaffold-pocket"), hint)
         XCTAssertFalse(hint.contains("restart"), hint)
     }
 

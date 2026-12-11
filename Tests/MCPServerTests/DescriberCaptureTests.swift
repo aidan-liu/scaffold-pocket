@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -21,7 +22,7 @@ import Foundation
 import HelperLib
 import ImageIO
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DescriberCaptureTests: XCTestCase {
 
@@ -218,13 +219,13 @@ final class DescriberCaptureTests: XCTestCase {
             // JSON number below it, so asInt() yields an Int near Int.max.
             (.number(Double(Int.max).nextDown), capUs),
         ]
-        XCTAssertEqual(MirroirMCP.settleTimeoutUs(from: ["settle_ms": .number(Double(Int.max))]), nil,
+        XCTAssertEqual(ScaffoldPocket.settleTimeoutUs(from: ["settle_ms": .number(Double(Int.max))]), nil,
             "2^63 does not fit an Int and is not a settle window")
         for (value, expected) in cases {
-            XCTAssertEqual(MirroirMCP.settleTimeoutUs(from: ["settle_ms": value]), expected, "\(value)")
+            XCTAssertEqual(ScaffoldPocket.settleTimeoutUs(from: ["settle_ms": value]), expected, "\(value)")
         }
-        XCTAssertNil(MirroirMCP.settleTimeoutUs(from: [:]))
-        XCTAssertNil(MirroirMCP.settleTimeoutUs(from: ["settle_ms": .number(1e300)]),
+        XCTAssertNil(ScaffoldPocket.settleTimeoutUs(from: [:]))
+        XCTAssertNil(ScaffoldPocket.settleTimeoutUs(from: ["settle_ms": .number(1e300)]),
             "a value no Int can hold is not a settle window")
     }
 
@@ -241,7 +242,7 @@ final class DescriberCaptureTests: XCTestCase {
         )
         let registry = TargetRegistry(targets: ["iphone": ctx], defaultName: "iphone")
         let server = MCPServer(policy: PermissionPolicy(skipPermissions: true, config: nil), transport: .stdio)
-        MirroirMCP.registerScreenTools(server: server, registry: registry)
+        ScaffoldPocket.registerScreenTools(server: server, registry: registry)
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("describe_screen"), "arguments": .object(args)])

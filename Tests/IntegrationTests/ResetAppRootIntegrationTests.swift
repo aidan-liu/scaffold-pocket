@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// Every emitted `.ios.yaml` flow opens `reset_app: App` then `launch: App`,
 /// because a launch of a running app resumes wherever it was left and the
@@ -46,7 +47,7 @@ final class ResetAppRootIntegrationTests: XCTestCase {
             config: StepExecutorConfig(
                 waitForTimeoutSeconds: 10,
                 settlingDelayMs: 500,
-                screenshotDir: NSTemporaryDirectory() + "mirroir-reset-app-root",
+                screenshotDir: NSTemporaryDirectory() + "pocket-reset-app-root",
                 dryRun: false))
         // A cold Clock, on its Alarms root.
         IntegrationTestHelper.resetScenario(bridge: bridge, to: "Clock")

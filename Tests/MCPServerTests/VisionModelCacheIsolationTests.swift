@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Darwin
 import Foundation
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class VisionModelCacheIsolationTests: XCTestCase {
 
@@ -28,27 +29,27 @@ final class VisionModelCacheIsolationTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     func testTheFolderIsNamedAfterTheExecutableAndItsBuild() {
-        XCTAssertEqual(VisionModelCacheIsolation.cacheName(executableName: "mirroir-mcp", buildID: buildID),
-                       "mirroir-mcp-957159e74827")
+        XCTAssertEqual(VisionModelCacheIsolation.cacheName(executableName: "scaffold-pocket", buildID: buildID),
+                       "scaffold-pocket-957159e74827")
     }
 
     func testOnlyOldFoldersOfOtherBuildsAreStale() {
         let old = now.addingTimeInterval(-VisionModelCacheIsolation.retention - 60)
         let recent = now.addingTimeInterval(-60)
         let entries: [(name: String, modified: Date)] = [
-            ("mirroir-mcp-957159e74827", old),      // this build: always kept
-            ("mirroir-mcp-0a1b2c3d4e5f", old),      // another build, not started in the retention: stale
-            ("mirroir-mcp-aaaaaaaaaaaa", recent),   // another build started lately: kept
-            ("mirroir-mcp", old),                   // the folder every build shared before: not ours to judge
-            ("mirroir-mcp-soak", old),              // not a build name
-            ("mirroir-mcp-0a1b2c3d4e5", old),       // one character short
-            ("mirroir-mcp-0a1b2c3d4e5g", old),      // not hex
-            ("dev.mirroir.serve", old),
+            ("scaffold-pocket-957159e74827", old),      // this build: always kept
+            ("scaffold-pocket-0a1b2c3d4e5f", old),      // another build, not started in the retention: stale
+            ("scaffold-pocket-aaaaaaaaaaaa", recent),   // another build started lately: kept
+            ("scaffold-pocket", old),                   // the folder every build shared before: not ours to judge
+            ("scaffold-pocket-soak", old),              // not a build name
+            ("scaffold-pocket-0a1b2c3d4e5", old),       // one character short
+            ("scaffold-pocket-0a1b2c3d4e5g", old),      // not hex
+            ("tech.scaffold-ai.pocket.serve", old),
             ("com.apple.Safari", old),
         ]
         let stale = VisionModelCacheIsolation.staleFolders(
-            entries: entries, executableName: "mirroir-mcp", keep: "mirroir-mcp-957159e74827", now: now)
-        XCTAssertEqual(stale, ["mirroir-mcp-0a1b2c3d4e5f"])
+            entries: entries, executableName: "scaffold-pocket", keep: "scaffold-pocket-957159e74827", now: now)
+        XCTAssertEqual(stale, ["scaffold-pocket-0a1b2c3d4e5f"])
     }
 
     func testPrepareMarksThisBuildAndRemovesOnlyStaleFolders() throws {
@@ -57,19 +58,19 @@ final class VisionModelCacheIsolationTests: XCTestCase {
         try FileManager.default.createDirectory(at: caches, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: caches) }
         let old = now.addingTimeInterval(-VisionModelCacheIsolation.retention - 60)
-        let staleName = VisionModelCacheIsolation.cacheName(executableName: "mirroir-mcp", buildID: otherBuildID)
-        for (name, modified) in [(staleName, old), ("mirroir-mcp", old), ("mirroir-mcp-bbbbbbbbbbbb", now)] {
+        let staleName = VisionModelCacheIsolation.cacheName(executableName: "scaffold-pocket", buildID: otherBuildID)
+        for (name, modified) in [(staleName, old), ("scaffold-pocket", old), ("scaffold-pocket-bbbbbbbbbbbb", now)] {
             let folder = caches.appendingPathComponent(name)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: folder.path)
         }
 
         let name = VisionModelCacheIsolation.prepare(
-            caches: caches, executableName: "mirroir-mcp", buildID: buildID, now: now)
+            caches: caches, executableName: "scaffold-pocket", buildID: buildID, now: now)
 
-        XCTAssertEqual(name, "mirroir-mcp-957159e74827")
+        XCTAssertEqual(name, "scaffold-pocket-957159e74827")
         let remaining = try FileManager.default.contentsOfDirectory(atPath: caches.path).sorted()
-        XCTAssertEqual(remaining, ["mirroir-mcp", "mirroir-mcp-957159e74827", "mirroir-mcp-bbbbbbbbbbbb"])
+        XCTAssertEqual(remaining, ["scaffold-pocket", "scaffold-pocket-957159e74827", "scaffold-pocket-bbbbbbbbbbbb"])
         let marked = try FileManager.default.attributesOfItem(
             atPath: caches.appendingPathComponent(name).path)[.modificationDate] as? Date
         XCTAssertEqual(try XCTUnwrap(marked).timeIntervalSince1970, now.timeIntervalSince1970, accuracy: 1)
@@ -78,13 +79,13 @@ final class VisionModelCacheIsolationTests: XCTestCase {
     func testPrepareRefreshesThisBuildsFolderSoItIsNeverStale() throws {
         let caches = FileManager.default.temporaryDirectory
             .appendingPathComponent("vision-cache-\(UUID().uuidString)")
-        let own = caches.appendingPathComponent("mirroir-mcp-957159e74827")
+        let own = caches.appendingPathComponent("scaffold-pocket-957159e74827")
         try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: caches) }
         let old = now.addingTimeInterval(-VisionModelCacheIsolation.retention - 60)
         try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: own.path)
 
-        VisionModelCacheIsolation.prepare(caches: caches, executableName: "mirroir-mcp", buildID: buildID, now: now)
+        VisionModelCacheIsolation.prepare(caches: caches, executableName: "scaffold-pocket", buildID: buildID, now: now)
 
         let marked = try FileManager.default.attributesOfItem(atPath: own.path)[.modificationDate] as? Date
         XCTAssertEqual(try XCTUnwrap(marked).timeIntervalSince1970, now.timeIntervalSince1970, accuracy: 1)
@@ -97,15 +98,15 @@ final class VisionModelCacheIsolationTests: XCTestCase {
             .appendingPathComponent("vision-cache-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: caches) }
         let oldBuild = caches.appendingPathComponent(
-            VisionModelCacheIsolation.cacheName(executableName: "mirroir-mcp", buildID: otherBuildID))
+            VisionModelCacheIsolation.cacheName(executableName: "scaffold-pocket", buildID: otherBuildID))
         let old = now.addingTimeInterval(-VisionModelCacheIsolation.retention - 60)
         let held = try XCTUnwrap(VisionModelCacheIsolation.markInUse(oldBuild, now: old))
 
-        VisionModelCacheIsolation.prepare(caches: caches, executableName: "mirroir-mcp", buildID: buildID, now: now)
+        VisionModelCacheIsolation.prepare(caches: caches, executableName: "scaffold-pocket", buildID: buildID, now: now)
         XCTAssertTrue(FileManager.default.fileExists(atPath: oldBuild.path), "a live build's folder was removed")
 
         close(held)
-        VisionModelCacheIsolation.prepare(caches: caches, executableName: "mirroir-mcp", buildID: buildID, now: now)
+        VisionModelCacheIsolation.prepare(caches: caches, executableName: "scaffold-pocket", buildID: buildID, now: now)
         XCTAssertFalse(FileManager.default.fileExists(atPath: oldBuild.path), "an unused old folder stayed")
     }
 
@@ -115,7 +116,7 @@ final class VisionModelCacheIsolationTests: XCTestCase {
         let caches = FileManager.default.temporaryDirectory
             .appendingPathComponent("vision-cache-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: caches) }
-        let folder = caches.appendingPathComponent("mirroir-mcp-957159e74827")
+        let folder = caches.appendingPathComponent("scaffold-pocket-957159e74827")
         close(try XCTUnwrap(VisionModelCacheIsolation.markInUse(folder, now: now)))
         XCTAssertTrue(VisionModelCacheIsolation.removeIfUnused(folder))
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))

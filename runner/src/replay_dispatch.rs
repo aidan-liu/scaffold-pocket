@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -36,7 +37,7 @@ use crate::parser::step_judge_args::JudgeResponse;
 /// scenario's drift session for comparison against the last green run.
 ///
 /// The response comes from `response_text`, then `response_file`, then the
-/// `mirroir-captures` attachment the scenario's Playwright invocation filed
+/// `pocket-captures` attachment the scenario's Playwright invocation filed
 /// under this step's `index` — the channel that carries `response_selector`
 /// text out of the live page.
 ///

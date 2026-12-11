@@ -3,7 +3,7 @@
 This is the whole third-verdict loop end to end: how a run earns `DRIFT`
 instead of `PASS` or `FAIL`, which layer decides each threshold, how the
 values being compared travel from a live browser into the runner, and what
-`mirroir-run accept` does when a human decides the new output is correct.
+`pocket-run accept` does when a human decides the new output is correct.
 
 ## Why a third verdict
 
@@ -15,7 +15,7 @@ every state transition — so a structural suite is green, and an LLM judge
 still scores the reply a pass. Something real changed and no verdict existed
 for it.
 
-`mirroir-run` has one, with its own exit code, so a CI lane decides for itself
+`pocket-run` has one, with its own exit code, so a CI lane decides for itself
 whether it blocks a merge.
 
 | Verdict | Exit | Means | Where it lands |
@@ -57,10 +57,10 @@ green run (a DRIFT if so).
 ## iOS screens: the compiled reference
 
 An `ios` block has no judged response, but it does have screens. Every
-`mirroir-mcp test` the runner starts reads the screen before the block's first
+`scaffold-pocket test` the runner starts reads the screen before the block's first
 step and the settled screen after each step that ran, and files a structural
 fingerprint of each (sorted structural texts, an icon count, and their hash)
-in the report's `mirroir-captures` attachment under `screens` — keyed `start`
+in the report's `pocket-captures` attachment under `screens` — keyed `start`
 and by the step's 0-based index in the block (the block's `target:` is step 0).
 A screen counts as settled once two consecutive reads, one step-settling delay
 apart, agree: the mirrored frame lags the device, so the screen a tap left can
@@ -75,7 +75,7 @@ app does.
 
 The reference those screens are held to is a file next to the scenario:
 `world-clock.ios.yaml` → `world-clock.ios.compiled.json`, a version-6 compiled
-skill as mirroir-mcp writes it. It is committed like any other baseline.
+skill as scaffold-pocket writes it. It is committed like any other baseline.
 
 | The run sees | Finding |
 |---|---|
@@ -85,7 +85,7 @@ skill as mirroir-mcp writes it. It is committed like any other baseline.
 | a scenario whose bytes no longer hash to the reference's `source.sha256` | `compiled_source_changed` |
 | screens read in a window whose size or orientation differs from the reference's `device` | `compiled_device_changed` |
 
-Similarity is mirroir-mcp's own: equal hashes are 1.0, otherwise the Jaccard
+Similarity is scaffold-pocket's own: equal hashes are 1.0, otherwise the Jaccard
 index of the two structural-text sets (two empty sets are 1.0). The floor comes
 from the same hierarchy as every other metric, and is resolved only when a pair
 of screens is compared. The four gap findings carry no measurement, so the log
@@ -97,7 +97,7 @@ renders their observed and threshold cells as `n/a`:
 
 **Recording.** When no reference exists yet, or under `accept`, the runner
 passes `--compiled-out <block workspace>/screen-reference.compiled.json
---compiled-source <scenario>` to `mirroir-mcp test`, which writes the compiled
+--compiled-source <scenario>` to `scaffold-pocket test`, which writes the compiled
 skill after the block passes. The runner copies it next to the scenario only
 when the scenario's verdict records baselines — a `PASS`, or `accept` — so a
 run that fails or drifts after the block records nothing. A block asked to
@@ -124,8 +124,8 @@ a semantic change is reported as DRIFT or swallowed as a green run, and the
 guess would be invisible in the report.
 
 The `drift-defaults.yaml` search takes the first that exists: the sample
-directory, `--skills <dir>` / `$MIRROIR_SKILLS`, the working directory,
-`<cwd>/.mirroir/`, then `$HOME/.mirroir/`. The global layer is required: a run
+directory, `--skills <dir>` / `$SCAFFOLD_POCKET_SKILLS`, the working directory,
+`<cwd>/.pocket/`, then `$HOME/.pocket/`. The global layer is required: a run
 that finds none is refused at load with `no drift-defaults.yaml found`, naming
 every path it searched. A layer file that cannot be read fails with
 `ThresholdsRead`, one that does not parse with `ThresholdsParse` (with the
@@ -133,8 +133,8 @@ parser's line and column); the last-green store likewise fails with
 `BaselineRead` or `BaselineParse`, and is replaced by an atomic rename, so an
 interrupted run never leaves it half-written. Its one copy lives at the root of the
 [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo — point
-`--skills` / `$MIRROIR_SKILLS` at a checkout, or let `generate_skill`'s emit
-seed `.mirroir/drift-defaults.yaml` from it.
+`--skills` / `$SCAFFOLD_POCKET_SKILLS` at a checkout, or let `generate_skill`'s emit
+seed `.pocket/drift-defaults.yaml` from it.
 
 ```yaml
 version: 1
@@ -162,7 +162,7 @@ target/playwright/<scenario>/<scenario>.spec.ts
     │  npx playwright test --reporter=json
     ▼
 playwright-report.json
-    └── test.info().attach('mirroir-captures', { … })
+    └── test.info().attach('pocket-captures', { … })
             { metrics: { <name>: ms },
               judge:   { "<step index>": "<selector text>" },
               cross_surface: { "<step index>": "<selector text>" } }
@@ -204,15 +204,15 @@ observation, the threshold it crossed, and prose naming the step:
 person's decision, and a drifted run that quietly adopted the new wording would
 make the second run green and the change invisible.
 
-## `mirroir-run accept`
+## `pocket-run accept`
 
 The command that answers the review queue: *yes, that is correct now*.
 
 ```bash
-mirroir-run accept                                  # the whole .mirroir/ plan (auto-discovered)
-mirroir-run accept --config .mirroir/mirroir.yaml   # an explicit plan
-mirroir-run accept --sample samples/web-fixture     # one sample's scenario set
-mirroir-run accept --run-scenario scenarios/x.yaml  # one scenario
+pocket-run accept                                  # the whole .pocket/ plan (auto-discovered)
+pocket-run accept --config .pocket/pocket.yaml   # an explicit plan
+pocket-run accept --sample samples/web-fixture     # one sample's scenario set
+pocket-run accept --run-scenario scenarios/x.yaml  # one scenario
 ```
 
 It runs the same scenarios the ordinary invocation runs, with the baselines in
@@ -224,8 +224,8 @@ a DRIFT verdict can point at:
 | `.harness/last-green.json` | every judge score, judged response, and `measure:` latency this run observed |
 | `judge.drift_baseline_file` | the text this run judged, for each step that names a file |
 | `cross_surface.capture.to` | the live page's captured text, for each `cross_surface:` step that declares a capture |
-| `.mirroir/mirroir.lock` | re-resolved and re-checksummed against the archetype trees on disk |
-| `<scenario>.compiled.json` | the screens each `ios` block left, recorded by mirroir-mcp from this run |
+| `.pocket/pocket.lock` | re-resolved and re-checksummed against the archetype trees on disk |
+| `<scenario>.compiled.json` | the screens each `ios` block left, recorded by scaffold-pocket from this run |
 
 `.harness/drift-log.md` is deleted first: its rows are the queue this command
 is the answer to.
@@ -238,12 +238,12 @@ failure.
 
 A `cross_surface:` step compares files from two surfaces. Each file a capture
 writes — a web block's scrape, an `ios` block's final screen read through
-mirroir-mcp — is re-recorded from the run accept just made. A compared file no
+scaffold-pocket — is re-recorded from the run accept just made. A compared file no
 capture writes is committed, and accept names it instead of overwriting it:
 
 ```
 WARN accept left this cross_surface file alone: no capture in this step writes it
-     file=.mirroir/apps/acme/baselines/checkout.ios.txt present=true
+     file=.pocket/apps/acme/baselines/checkout.ios.txt present=true
 ```
 
 A pair still below `min_similarity` after accept is reported rather than
@@ -260,7 +260,7 @@ exits non-zero the moment it finds any of `CI`, `CONTINUOUS_INTEGRATION`,
 `TF_BUILD` set.
 
 ```
-`mirroir-run accept` refuses to run in CI (GITHUB_ACTIONS is set): accepting a
+`pocket-run accept` refuses to run in CI (GITHUB_ACTIONS is set): accepting a
 baseline is a human review, and a job that accepts its own drift reports green
 forever
 ```
@@ -270,7 +270,7 @@ forever
 Nothing accept writes is authoritative until a human reads it:
 
 ```bash
-mirroir-run accept
+pocket-run accept
 git diff                      # the reviewed change, as files
 git add -p && git commit
 ```
@@ -282,33 +282,33 @@ review is `git diff` and the audit trail is the repository's history.
 
 ## The lockfile leg
 
-`mirroir.lock` records `checksum: sha256:…` for every resolved archetype, and
+`pocket.lock` records `checksum: sha256:…` for every resolved archetype, and
 `--locked` / `--frozen` recompute it against the tree on disk. A ref string
 that did not move and a version pin that did not move over content that *did*
 is exactly what a lockfile exists to catch:
 
 ```
-lockfile is stale relative to mirroir.yaml: ref `./archetypes/checkout` is
-locked at checksum sha256:4a1f… but /repo/.mirroir/archetypes/checkout now
+lockfile is stale relative to pocket.yaml: ref `./archetypes/checkout` is
+locked at checksum sha256:4a1f… but /repo/.pocket/archetypes/checkout now
 hashes to sha256:9c02…
 ```
 
 In default (local-dev) mode that is a warning naming `accept`; under `--locked`
-and `--frozen` it is a refusal. `mirroir-run accept` re-records the lockfile
+and `--frozen` it is a refusal. `pocket-run accept` re-records the lockfile
 along with every other baseline, which is how a deliberate edit inside an
 archetype tree gets signed off.
 
 ## The whole loop, once
 
 ```bash
-mirroir-run                     # exit 0 — green, and the baseline is recorded
+pocket-run                     # exit 0 — green, and the baseline is recorded
 # …someone rewords the confirmation copy…
-mirroir-run                     # exit 65 — DRIFT, with a row in .harness/drift-log.md
+pocket-run                     # exit 65 — DRIFT, with a row in .harness/drift-log.md
 cat .harness/drift-log.md       # read what moved and by how much
-mirroir-run accept              # the reviewed sign-off
+pocket-run accept              # the reviewed sign-off
 git diff                        # the change, as files
 git commit -am "chore: accept the reworded order confirmation"
-mirroir-run                     # exit 0 again, now holding to the new wording
+pocket-run                     # exit 0 again, now holding to the new wording
 ```
 
 ## Related documents
@@ -318,5 +318,5 @@ mirroir-run                     # exit 0 again, now holding to the new wording
 | Every `SkillStep` variant and where it dispatches | [scenario-grammar.md](scenario-grammar.md) |
 | `SAMPLE.md` schema and session boot | [sample-md-format.md](sample-md-format.md) |
 | Judge profile registry and the LLM wire format | [judge-profiles.md](judge-profiles.md) |
-| The `.mirroir/` consumer dotfile, lockfile, and compose cache | [mirroir-dotfile.md](mirroir-dotfile.md) |
+| The `.pocket/` consumer dotfile, lockfile, and compose cache | [pocket-dotfile.md](pocket-dotfile.md) |
 | CI lanes, caching, and exit-code handling | [ci-integration.md](ci-integration.md) |

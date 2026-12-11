@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import XCTest
 import HelperLib
 import os
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// An explorer that counts its steps and never finishes on its own.
 private final class CountingExplorer: Exploring, @unchecked Sendable {
@@ -67,7 +68,7 @@ final class ToolCallCancellationTests: XCTestCase {
         describer.describeResult = ScreenDescriber.DescribeResult(
             elements: [TapPoint(text: "Search", tapX: 200, tapY: 840, confidence: 0.99)], screenshotBase64: "")
         let registry = makeTestRegistry(bridge: StubBridge(), input: input, describer: describer)
-        MirroirMCP.registerRunStepsTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerRunStepsTools(server: server, registry: registry, policy: policy)
         let request = JSONRPCRequest(
             jsonrpc: "2.0", id: .number(1), method: "tools/call",
             params: .object(["name": .string("run_steps"),
@@ -115,7 +116,7 @@ final class ToolCallCancellationTests: XCTestCase {
 
     func testCancelledExplorePausesAndTakesNoStep() throws {
         let explorer = CountingExplorer()
-        let appName = "mirroir-cancelled-\(UUID().uuidString)"
+        let appName = "pocket-cancelled-\(UUID().uuidString)"
         defer { GraphPersistence.delete(bundleID: appName) }
         let ctx = try XCTUnwrap(makeTestRegistry(bridge: StubBridge(), input: StubInput()).resolve())
         let result = ExplorationLoopRunner.run(
@@ -132,7 +133,7 @@ final class ToolCallCancellationTests: XCTestCase {
     func testExploreReportsProgressPerAction() throws {
         let sink = ProgressSink()
         let call = MCPCallControl(progressToken: .number(4), emit: sink.emit)
-        let appName = "mirroir-progress-\(UUID().uuidString)"
+        let appName = "pocket-progress-\(UUID().uuidString)"
         defer { GraphPersistence.delete(bundleID: appName) }
         let ctx = try XCTUnwrap(makeTestRegistry(bridge: StubBridge(), input: StubInput()).resolve())
         _ = ExplorationLoopRunner.run(

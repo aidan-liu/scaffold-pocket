@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Drives the real LocalAuthorizationServer over a temporary state directory.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthAuthorizeEndpointTests: XCTestCase {
 
@@ -48,7 +49,7 @@ final class OAuthAuthorizeEndpointTests: XCTestCase {
         XCTAssertTrue(html.contains("app.example.com"), "the redirect host is shown")
         XCTAssertTrue(html.contains("Example App"))
         XCTAssertTrue(html.contains("https://phone.example.com/mcp"))
-        XCTAssertTrue(html.contains("mirroir-mcp auth approve"))
+        XCTAssertTrue(html.contains("scaffold-pocket auth approve"))
         XCTAssertFalse(html.contains("st4te"), "the request is not carried by the page")
         XCTAssertFalse(html.contains("<script"))
         XCTAssertFalse(html.contains("http-equiv"), "this page does not reload by itself")
@@ -63,7 +64,7 @@ final class OAuthAuthorizeEndpointTests: XCTestCase {
 
     func testAnUnknownClientOrUnregisteredRedirectGetsAPageNeverARedirect() {
         for overrides: [String: String?] in [
-            ["client_id": nil], ["client_id": "mirroir-dcr-unknown"], ["client_id": "http://evil.example/client.json"],
+            ["client_id": nil], ["client_id": "pocket-dcr-unknown"], ["client_id": "http://evil.example/client.json"],
             ["client_id": "https://evil.example:8443/client.json"], ["client_id": "https://evil.example/"],
             ["redirect_uri": nil], ["redirect_uri": "https://evil.example/cb"],
             ["redirect_uri": "https://app.example.com/callback/x"],

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: `mirroir-run import maestro` — converts Maestro flow YAML into mirroir-run iOS scenarios.
+// ABOUTME: `pocket-run import maestro` — converts Maestro flow YAML into pocket-run iOS scenarios.
 // ABOUTME: Faithful commands map to steps the runner's parser reads back; the rest fail the import or are skipped loudly.
 
 pub mod cli;

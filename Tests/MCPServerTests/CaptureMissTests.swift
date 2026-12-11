@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,12 +15,12 @@
  * the License.
  */
 // ABOUTME: Tests for the display-crop fallback, check_health's capture line and the missing-input-grant warning.
-// ABOUTME: Covers mirroir-mcp#99: a window capture that returns nothing with Screen Recording granted.
+// ABOUTME: Covers scaffold-pocket#99: a window capture that returns nothing with Screen Recording granted.
 
 import CoreGraphics
 import HelperLib
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class WindowDisplayCropTests: XCTestCase {
 
@@ -74,7 +75,7 @@ final class CaptureHealthLineTests: XCTestCase {
             "[ok] Screen capture working (200 ms)")
     }
 
-    /// The report in mirroir-mcp#99: the grant is on, and the line blamed it anyway.
+    /// The report in scaffold-pocket#99: the grant is on, and the line blamed it anyway.
     func testWithTheGrantInPlaceTheLineNamesWhatFailedNotThePermission() {
         let line = CaptureHealthLine.line(
             captureMs: 900, captured: false, miss: .targetNotInFront(.captureError),

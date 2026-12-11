@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -87,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Resolve the skills directory and load APP.md packs.
     /// Search order:
-    ///   1. $MIRROIR_SKILLS_PATH (explicit, e.g. CI)
+    ///   1. $SCAFFOLD_POCKET_SKILLS_PATH (explicit, e.g. CI)
     ///   2. ../../../../mirroir-skills/patterns/apps relative to the .app bundle
     ///      (`.build/{release|debug}/FakeMirroring.app` → workspace root)
     ///   3. ../mirroir-skills/patterns/apps relative to the running executable's
@@ -95,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     ///   4. cwd-relative fallbacks
     private func loadAppPacks() {
         let env = ProcessInfo.processInfo.environment
-        if let configured = env["MIRROIR_SKILLS_PATH"], !configured.isEmpty {
+        if let configured = env["SCAFFOLD_POCKET_SKILLS_PATH"], !configured.isEmpty {
             registry.loadPacks(from: configured)
             return
         }

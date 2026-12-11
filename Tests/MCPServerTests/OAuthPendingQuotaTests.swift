@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthPendingQuotaTests: XCTestCase {
 
@@ -131,7 +132,7 @@ final class OAuthPendingQuotaTests: XCTestCase {
         let start = fixture.clock.now
         for index in 0..<TimingConstants.oauthMaxPendingRegistrationsTotal {
             let client = OAuthClient(
-                clientID: "mirroir-dcr-filler-\(index)", name: "Filler", registration: .dynamic, authMethod: .none,
+                clientID: "pocket-dcr-filler-\(index)", name: "Filler", registration: .dynamic, authMethod: .none,
                 secretHash: nil, grantTypes: [.authorizationCode, .refreshToken],
                 redirectURIs: [OAuthTestServer.redirectURI], createdAt: fixture.clock.now, expiresAt: fixture.clock.now + fixture.context.clients.inactivityLifetime,
                 registrantGroup: "203.0.113.\(index / Self.perAddress)")
@@ -148,21 +149,21 @@ final class OAuthPendingQuotaTests: XCTestCase {
         let lifetime = TimeInterval(TimingConstants.oauthPendingRegistrationLifetimeSeconds)
         let expected = Int((start + lifetime).timeIntervalSince(fixture.clock.now).rounded(.up))
         XCTAssertEqual(refused.headers["Retry-After"], String(expected), "the oldest waiting client expires then")
-        XCTAssertTrue(isKnown("mirroir-dcr-filler-0"), "nothing was forgotten for the refused registration")
+        XCTAssertTrue(isKnown("pocket-dcr-filler-0"), "nothing was forgotten for the refused registration")
         XCTAssertEqual(fixture.context.clients.all().filter(\.isPending).count,
                        TimingConstants.oauthMaxPendingRegistrationsTotal)
 
         fixture.clock.advance(TimeInterval(expected))
-        XCTAssertFalse(isKnown("mirroir-dcr-filler-0"))
+        XCTAssertFalse(isKnown("pocket-dcr-filler-0"))
         XCTAssertEqual(try register(from: Self.owner).status, 201, "the expired registration's room is free")
     }
 
     func testAFullTotalLetsAnAddressReplaceItsOwnWaitingClient() throws {
         _ = try fillTheTotal()
-        let filler = "mirroir-dcr-filler-0"
+        let filler = "pocket-dcr-filler-0"
         let group = try XCTUnwrap(fixture.context.clients.client(id: filler)?.registrantGroup)
         XCTAssertEqual(try register(from: PeerAddress(host: group)).status, 201)
         XCTAssertFalse(isKnown(filler), "the address's own oldest made room")
-        XCTAssertTrue(isKnown("mirroir-dcr-filler-\(Self.perAddress)"), "the next address's oldest is kept")
+        XCTAssertTrue(isKnown("pocket-dcr-filler-\(Self.perAddress)"), "the next address's oldest is kept")
     }
 }

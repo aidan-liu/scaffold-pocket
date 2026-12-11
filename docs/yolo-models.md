@@ -1,6 +1,6 @@
 # YOLO Icon Detection
 
-Text-only OCR misses non-text UI elements — buttons, toggles, tab bar icons, activity rings. mirroir-mcp integrates YOLO CoreML models to detect these elements and merge them with Vision OCR results.
+Text-only OCR misses non-text UI elements — buttons, toggles, tab bar icons, activity rings. scaffold-pocket integrates YOLO CoreML models to detect these elements and merge them with Vision OCR results.
 
 ## Recommended Model: OmniParser v2.0
 
@@ -12,7 +12,7 @@ We recommend [Microsoft OmniParser v2.0](https://huggingface.co/microsoft/OmniPa
 pip install huggingface_hub
 huggingface-cli download microsoft/OmniParser-v2.0 \
   --include "icon_detect/*" \
-  --local-dir ~/.mirroir-mcp/models/icon_detect_download
+  --local-dir ~/.scaffold-pocket/models/icon_detect_download
 ```
 
 ### Convert to CoreML
@@ -26,33 +26,33 @@ pip install ultralytics coremltools
 ```python
 from ultralytics import YOLO
 
-model = YOLO("~/.mirroir-mcp/models/icon_detect_download/icon_detect/model.pt")
+model = YOLO("~/.scaffold-pocket/models/icon_detect_download/icon_detect/model.pt")
 model.export(format="coreml", imgsz=640)
 ```
 
 This produces a `.mlpackage`. Compile it to `.mlmodelc`:
 
 ```bash
-xcrun coremlcompiler compile model.mlpackage ~/.mirroir-mcp/models/icon_detect.mlmodelc
+xcrun coremlcompiler compile model.mlpackage ~/.scaffold-pocket/models/icon_detect.mlmodelc
 ```
 
 ### Verify
 
-Restart mirroir-mcp and check the debug log:
+Restart scaffold-pocket and check the debug log:
 
 ```bash
-grep -iE "YOLO|startup" ~/.mirroir-mcp/debug.log
+grep -iE "YOLO|startup" ~/.scaffold-pocket/debug.log
 # On a successful auto-detect: OCR: auto-detected YOLO model, using Vision + YOLO
 # When no model is found:      OCR: no YOLO model found, using Vision OCR only ...
 # When the model loads:        YOLO: Model loaded: <model>.mlmodelc
 ```
 
-`mirroir doctor` checks macOS version, iPhone Mirroring availability/connection, screen-capture and accessibility permissions, and configured targets — it does **not** report YOLO model status. Use the debug log above to confirm a model is loaded.
+`scaffold-pocket doctor` checks macOS version, iPhone Mirroring availability/connection, screen-capture and accessibility permissions, and configured targets — it does **not** report YOLO model status. Use the debug log above to confirm a model is loaded.
 
 ## Configuration
 
 ```json
-// .mirroir-mcp/settings.json
+// .scaffold-pocket/settings.json
 {
   "ocrBackend": "auto",
   "yoloConfidenceThreshold": 0.3
@@ -67,14 +67,14 @@ grep -iE "YOLO|startup" ~/.mirroir-mcp/debug.log
 | `yoloModelPath` | `""` | Local path to a pre-compiled `.mlmodelc` directory (overrides auto-detect and download) |
 | `yoloConfidenceThreshold` | `0.3` | Minimum confidence for detections (0.0–1.0). Lower catches more elements but increases false positives |
 
-Each setting also has a `MIRROIR_`-prefixed environment-variable form (e.g. `MIRROIR_OCR_BACKEND`, `MIRROIR_YOLO_MODEL_PATH`, `MIRROIR_YOLO_MODEL_URL`).
+Each setting also has a `SCAFFOLD_POCKET_`-prefixed environment-variable form (e.g. `SCAFFOLD_POCKET_OCR_BACKEND`, `SCAFFOLD_POCKET_YOLO_MODEL_PATH`, `SCAFFOLD_POCKET_YOLO_MODEL_URL`).
 
 ### Model Resolution Order
 
 When YOLO is enabled (`"auto"` or `"yolo"`), `ModelDownloadManager.resolveModelURL()` resolves a compiled `.mlmodelc` in this order:
 
 1. `yoloModelPath` — an explicit local path, if set. A set path that does not exist resolves to no model; steps 2 and 3 are not tried.
-2. A cached `.mlmodelc` in `~/.mirroir-mcp/models/` — e.g. one produced by the [Convert to CoreML](#convert-to-coreml) steps above.
+2. A cached `.mlmodelc` in `~/.scaffold-pocket/models/` — e.g. one produced by the [Convert to CoreML](#convert-to-coreml) steps above.
 3. `yoloModelURL` — downloaded, checked against `yoloModelSHA256`, compiled if needed, and cached for subsequent runs.
 
 If none resolve, the recognizer falls back to Apple Vision OCR only.

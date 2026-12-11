@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Also reads an installed agent's plist to tell whether it runs serve with --viewer.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class DoctorViewerCheckTests: XCTestCase {
 
@@ -60,7 +61,7 @@ final class DoctorViewerCheckTests: XCTestCase {
 
     func testTheInstalledAgentsArgumentsSayWhetherItRunsTheViewer() throws {
         let plist = directory + "/agent.plist"
-        let job = InstallAgentCommand.plist(executable: "/x/mirroir-mcp", port: 8765, logPath: "/x/log", viewer: true)
+        let job = InstallAgentCommand.plist(executable: "/x/scaffold-pocket", port: 8765, logPath: "/x/log", viewer: true)
         try PropertyListSerialization.data(fromPropertyList: job, format: .xml, options: 0)
             .write(to: URL(fileURLWithPath: plist))
         XCTAssertTrue(DoctorViewerCheck.agentRunsViewer(plistPath: plist))

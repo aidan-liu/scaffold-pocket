@@ -12,7 +12,7 @@ match a person plays.
 
 Those fixtures exist only on FakeMirroring: this sample runs on a macOS host
 with FakeMirroring running (`.github/actions/setup-fake-mirroring`) and
-`mirroir-mcp` found through `MIRROIR_MCP_BIN`. The device-side shell flows
+`scaffold-pocket` found through `SCAFFOLD_POCKET_BIN`. The device-side shell flows
 live in `game-shell`. A run records each scenario's screen baseline next to it
 (`<scenario>.ios.compiled.json`, git-ignored).
 

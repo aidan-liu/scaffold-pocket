@@ -1,13 +1,13 @@
-# ABOUTME: Cargo manifest for the mirroir-run binary — cross-platform YAML replayer.
-# ABOUTME: Reads mirroir SkillStep YAML, drives web/process/http targets, judges via LLM oracle.
+# ABOUTME: Cargo manifest for the pocket-run binary — cross-platform YAML replayer.
+# ABOUTME: Reads Scaffold Pocket SkillStep YAML, drives web/process/http targets, judges via LLM oracle.
 
 [package]
-name = "mirroir-run"
+name = "pocket-run"
 version = "0.5.0"
 edition = "2024"
 license = "Apache-2.0"
-description = "Cross-platform replayer for mirroir SkillStep YAML scenarios — drives web (through Playwright), iOS (through mirroir-mcp), generic process, and HTTP targets, with a DRIFT verdict."
-repository = "https://github.com/jfarcand/mirroir-mcp"
+description = "Cross-platform replayer for Scaffold Pocket SkillStep YAML scenarios — drives web (through Playwright), iOS (through scaffold-pocket), generic process, and HTTP targets, with a DRIFT verdict."
+repository = "https://github.com/aidan-liu/scaffold-pocket"
 readme = "README.md"
 # The Async-IO Rust pin (.asyncio/cargo/rust-toolchain.toml), the only Rust CI builds.
 # The code's *technical* minimum is 1.88 (where `if let … && let …` let-chains
@@ -20,7 +20,7 @@ categories = ["development-tools::testing", "command-line-utilities"]
 include = ["src/**", "README.md", "LICENSE"]
 
 [[bin]]
-name = "mirroir-run"
+name = "pocket-run"
 path = "src/main.rs"
 
 [dependencies]
@@ -80,7 +80,7 @@ lto = "fat"
 [lints.rust]
 # STRICT UNSAFE CODE POLICY: zero tolerance with whitelisted exceptions.
 # - "deny" level: unsafe code is an ERROR by default everywhere.
-# - mirroir-run has NO FFI surface (unlike dravr's health.rs Windows FFI), so
+# - pocket-run has NO FFI surface (unlike dravr's health.rs Windows FFI), so
 #   there is no approved exception — any unsafe usage FAILS the build.
 unsafe_code = "deny"
 

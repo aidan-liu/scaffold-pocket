@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: Tests for driving mode in PermissionPolicy: the apps that open while driving and the rules read from the file.
-// ABOUTME: The driving rules come from an injected source, so no test reads ~/.mirroir-mcp.
+// ABOUTME: The driving rules come from an injected source, so no test reads ~/.scaffold-pocket.
 
 import Foundation
 import Testing

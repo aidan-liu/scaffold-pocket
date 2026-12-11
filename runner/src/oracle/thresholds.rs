@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -98,7 +99,7 @@ pub struct ThresholdSearch<'a> {
     /// The sample directory, when the run has one. Supplies `APP.md` and the
     /// most specific `drift-defaults.yaml` candidate.
     pub sample_dir: Option<&'a Path>,
-    /// The `mirroir-skills` checkout, from `--skills` / `MIRROIR_SKILLS`.
+    /// The `mirroir-skills` checkout, from `--skills` / `SCAFFOLD_POCKET_SKILLS`.
     pub skills_root: Option<&'a Path>,
     /// The directory the runner was invoked from.
     pub cwd: Option<&'a Path>,
@@ -118,10 +119,10 @@ impl ThresholdSearch<'_> {
         }
         if let Some(dir) = self.cwd {
             out.push(dir.join(DRIFT_DEFAULTS_FILE));
-            out.push(dir.join(".mirroir").join(DRIFT_DEFAULTS_FILE));
+            out.push(dir.join(".pocket").join(DRIFT_DEFAULTS_FILE));
         }
         if let Some(dir) = self.home {
-            out.push(dir.join(".mirroir").join(DRIFT_DEFAULTS_FILE));
+            out.push(dir.join(".pocket").join(DRIFT_DEFAULTS_FILE));
         }
         out
     }
@@ -346,9 +347,9 @@ mod tests {
     #[test]
     fn a_present_global_layer_loads_into_the_policy() -> TestResult {
         let cwd = tempdir().map_err(|e| e.to_string())?;
-        let mirroir = cwd.path().join(".mirroir");
-        fs::create_dir_all(&mirroir).map_err(|e| e.to_string())?;
-        fs::write(mirroir.join(DRIFT_DEFAULTS_FILE), GLOBAL_LAYER).map_err(|e| e.to_string())?;
+        let pocket_dir = cwd.path().join(".pocket");
+        fs::create_dir_all(&pocket_dir).map_err(|e| e.to_string())?;
+        fs::write(pocket_dir.join(DRIFT_DEFAULTS_FILE), GLOBAL_LAYER).map_err(|e| e.to_string())?;
         let search = ThresholdSearch {
             cwd: Some(cwd.path()),
             ..ThresholdSearch::default()

@@ -1,6 +1,6 @@
 # Patterns & Skills
 
-mirroir uses a layered system of **patterns** (declarative — what things look like) and **skills** (imperative — what to do). Patterns teach the explorer to recognize UI structure; skills tell it how to execute flows.
+Scaffold Pocket uses a layered system of **patterns** (declarative — what things look like) and **skills** (imperative — what to do). Patterns teach the explorer to recognize UI structure; skills tell it how to execute flows.
 
 | Scale | What it describes | Location |
 |-------|------------------|----------|
@@ -125,16 +125,16 @@ Element patterns are loaded from all of these directories in priority order (fir
 
 | Priority | Path | Use Case |
 |----------|------|----------|
-| 1 | `<cwd>/.mirroir-mcp/components/` | Project-local overrides |
-| 2 | `~/.mirroir-mcp/components/` | User's global custom patterns |
-| 3 | `<cwd>/.mirroir-mcp/skills/patterns/elements/` | Project-local skills repo |
-| 4 | `~/.mirroir-mcp/skills/patterns/elements/` | User's global skills repo |
+| 1 | `<cwd>/.scaffold-pocket/components/` | Project-local overrides |
+| 2 | `~/.scaffold-pocket/components/` | User's global custom patterns |
+| 3 | `<cwd>/.scaffold-pocket/skills/patterns/elements/` | Project-local skills repo |
+| 4 | `~/.scaffold-pocket/skills/patterns/elements/` | User's global skills repo |
 | 5 | `../mirroir-skills/patterns/elements/` | Sibling skills repo |
 
-The home directory `~/.mirroir-mcp/` is the Swift MCP's own config home — distinct from `.mirroir/`, the runner's consumer dotfile. Install the community patterns under the global skills home (priority 4 discovers them):
+The home directory `~/.scaffold-pocket/` is the Swift MCP's own config home — distinct from `.pocket/`, the runner's consumer dotfile. Install the community patterns under the global skills home (priority 4 discovers them):
 
 ```bash
-git clone https://github.com/jfarcand/mirroir-skills ~/.mirroir-mcp/skills
+git clone https://github.com/jfarcand/mirroir-skills ~/.scaffold-pocket/skills
 ```
 
 ## Detection Pipeline
@@ -372,18 +372,18 @@ Recipes honor both the project-local and the global skills directory (`patterns/
 
 | Priority | Path |
 |----------|------|
-| 1 | `<cwd>/.mirroir-mcp/recipes/` |
-| 2 | `~/.mirroir-mcp/recipes/` |
-| 3 | `<cwd>/.mirroir-mcp/skills/patterns/screens/` |
-| 4 | `~/.mirroir-mcp/skills/patterns/screens/` |
+| 1 | `<cwd>/.scaffold-pocket/recipes/` |
+| 2 | `~/.scaffold-pocket/recipes/` |
+| 3 | `<cwd>/.scaffold-pocket/skills/patterns/screens/` |
+| 4 | `~/.scaffold-pocket/skills/patterns/screens/` |
 | 5 | `../mirroir-skills/patterns/screens/` |
-| 6 | `<cwd>/.mirroir-mcp/skills/recipes/ios/` (legacy fallback) |
-| 7 | `~/.mirroir-mcp/skills/recipes/ios/` (legacy fallback) |
+| 6 | `<cwd>/.scaffold-pocket/skills/recipes/ios/` (legacy fallback) |
+| 7 | `~/.scaffold-pocket/skills/recipes/ios/` (legacy fallback) |
 | 8 | `../mirroir-skills/recipes/ios/` (legacy fallback) |
 
 ## App Patterns (APP.md)
 
-APP.md files let developers describe their app's structure, obstacles, and danger zones in plain language. This is the human-in-the-loop — the developer gives mirroir a map before it starts exploring. Skip lists prevent destructive taps, obstacles are auto-dismissed, the archetype declares the navigation model, and free-form context helps the AI navigate efficiently.
+APP.md files let developers describe their app's structure, obstacles, and danger zones in plain language. This is the human-in-the-loop — the developer gives Scaffold Pocket a map before it starts exploring. Skip lists prevent destructive taps, obstacles are auto-dismissed, the archetype declares the navigation model, and free-form context helps the AI navigate efficiently.
 
 ### Format
 
@@ -453,8 +453,8 @@ Dashboard app with 4 tabs: Résumé, Partage, Parcourir, Profil.
 
 | Priority | Path |
 |----------|------|
-| 1 | `<cwd>/.mirroir-mcp/skills/patterns/apps/` (recursive) |
-| 2 | `~/.mirroir-mcp/skills/patterns/apps/` (recursive) |
+| 1 | `<cwd>/.scaffold-pocket/skills/patterns/apps/` (recursive) |
+| 2 | `~/.scaffold-pocket/skills/patterns/apps/` (recursive) |
 | 3 | `../mirroir-skills/patterns/apps/` (recursive) |
 | 4 | `apps/` in the same three checkouts (recursive, legacy fallback) |
 | 5 | The root of the same three checkouts (recursive, legacy fallback) |
@@ -472,7 +472,7 @@ This is data-driven — add entries to the file rather than hardcoding in Swift.
 
 The explorer has to notice when the phone leaves the app it is driving for a system screen. The words of those screens come from two places, one per side of the glass:
 
-- **Text iOS draws on the phone** (the lock screen and passcode prompt, Spotlight's top-hit heading and its Open word, the Home Screen search pill, system-alert titles and buttons) is in the iPhone's language, which the Mac cannot know. It lives in [`Sources/mirroir-mcp/Resources/system-phrases.md`](../Sources/mirroir-mcp/Resources/system-phrases.md), compiled into the binary so every install has it, as a union across languages: one section per `##` heading, one phrase per bullet, as it reads on a phone. Add your language's wording by adding bullets; a fragment is enough as long as no ordinary app screen would contain it, unless the section asks for the whole label. The order of `## Alert Dismiss` is the order the buttons are tried, most conservative first.
+- **Text iOS draws on the phone** (the lock screen and passcode prompt, Spotlight's top-hit heading and its Open word, the Home Screen search pill, system-alert titles and buttons) is in the iPhone's language, which the Mac cannot know. It lives in [`Sources/scaffold-pocket/Resources/system-phrases.md`](../Sources/scaffold-pocket/Resources/system-phrases.md), compiled into the binary so every install has it, as a union across languages: one section per `##` heading, one phrase per bullet, as it reads on a phone. Add your language's wording by adding bullets; a fragment is enough as long as no ordinary app screen would contain it, unless the section asks for the whole label. The order of `## Alert Dismiss` is the order the buttons are tried, most conservative first.
 - **Text iPhone Mirroring draws on the Mac** (`iPhone in Use`, and the `Resume`, `Try Again`, `Connect` and `OK` buttons that free a paused session) is read from Apple's own strings inside the installed iPhone Mirroring app, in the Mac's language. Nothing to configure.
 
 ## Vision Indicators
@@ -489,12 +489,12 @@ Default mappings cover `chevron`/`disclosure`/`arrow_right` → `>`, `dismiss`/`
 2. Note the visual characteristics: how many text elements, chevrons, screen zone, typical confidence
 3. Create a `.md` file following the element pattern format above
 4. Use `calibrate_component` against a real screen to validate and tune
-5. Place the file in `~/.mirroir-mcp/components/` or your project's `.mirroir-mcp/components/`
+5. Place the file in `~/.scaffold-pocket/components/` or your project's `.scaffold-pocket/components/`
 
 1. Identify the UI pattern you want to teach the explorer
 2. Note the visual characteristics: how many text elements, chevrons, screen zone, typical confidence
 3. Create a `.md` file following the format above
 4. Use `calibrate_component` against a real screen to validate and tune
-5. Place the file in `~/.mirroir-mcp/components/` or your project's `.mirroir-mcp/components/`
+5. Place the file in `~/.scaffold-pocket/components/` or your project's `.scaffold-pocket/components/`
 
 Custom definitions take priority over community ones with the same name.

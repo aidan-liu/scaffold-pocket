@@ -1,5 +1,5 @@
-<!-- mirroir serve: one process on the host Mac, three ways in. Edit this file directly; website/public/viewer-architecture.svg is a copy. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 420" width="1080" height="420" role="img" aria-label="From another machine, a VNC client, a browser tab and an MCP client over Streamable HTTP reach one mirroir serve process on the host Mac. One capture of the iPhone Mirroring window feeds every viewer; viewer input and agent tool calls enter the same serial job loop before reaching the phone.">
+<!-- scaffold-pocket serve: one process on the host Mac, three ways in. Edit this file directly; website/public/viewer-architecture.svg is a copy. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 420" width="1080" height="420" role="img" aria-label="From another machine, a VNC client, a browser tab and an MCP client over Streamable HTTP reach one scaffold-pocket serve process on the host Mac. One capture of the iPhone Mirroring window feeds every viewer; viewer input and agent tool calls enter the same serial job loop before reaching the phone.">
   <rect x="0" y="0" width="1080" height="420" rx="12" fill="#2e1f0f"/>
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -28,7 +28,7 @@
 
     <!-- the serve process -->
     <rect x="350" y="44" width="480" height="346" rx="8" fill="none" stroke="#f5f0eb" stroke-width="1.5"/>
-    <text x="590" y="68" text-anchor="middle" font-weight="600">mirroir serve --viewer, one process on the host Mac</text>
+    <text x="590" y="68" text-anchor="middle" font-weight="600">scaffold-pocket serve --viewer, one process on the host Mac</text>
 
     <rect x="366" y="84" width="160" height="46" rx="6" fill="#3d2a16" stroke="#f5f0eb"/>
     <text x="446" y="103" text-anchor="middle" font-family="Menlo, 'SF Mono', monospace" font-size="12">127.0.0.1:5901</text>

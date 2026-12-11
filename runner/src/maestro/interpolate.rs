@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -30,7 +31,7 @@ const OR: &str = "||";
 ///
 /// A name in scope resolves at import time, as Maestro resolves it when the
 /// flow runs. A name not in scope is a parameter Maestro reads from
-/// `-e KEY=value`; it is written as `${KEY}`, which mirroir-run substitutes
+/// `-e KEY=value`; it is written as `${KEY}`, which pocket-run substitutes
 /// from the environment when it loads the scenario.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EnvScope {
@@ -62,7 +63,7 @@ impl EnvScope {
 ///
 /// The reason, for an unclosed `${`, or an expression that is any other
 /// JavaScript (`${output.x}`, `${A + B}`, `${parseInt(N)}`) — nothing in
-/// mirroir evaluates JavaScript.
+/// Scaffold Pocket evaluates JavaScript.
 pub fn interpolate(text: &str, scope: &EnvScope) -> Result<String, String> {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
@@ -93,7 +94,7 @@ fn resolve(expression: &str, scope: &EnvScope) -> Result<String, String> {
         });
     }
     Err(format!(
-        "`${{{expression}}}` is a JavaScript expression; mirroir-run substitutes only `${{VAR}}` and `${{VAR:-default}}`"
+        "`${{{expression}}}` is a JavaScript expression; pocket-run substitutes only `${{VAR}}` and `${{VAR:-default}}`"
     ))
 }
 

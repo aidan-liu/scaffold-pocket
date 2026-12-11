@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: and the OAuth AccessGate backed by the real token store, with its RFC 9728 challenge and strict audience.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class LocalAuthorizationServerTests: XCTestCase {
 
@@ -70,7 +71,7 @@ final class LocalAuthorizationServerTests: XCTestCase {
             XCTAssertEqual(body["authorization_servers"] as? [String], ["https://phone.example.com"])
             XCTAssertEqual(body["scopes_supported"] as? [String], ["mcp"], "offline_access is not a resource scope")
             XCTAssertEqual(body["bearer_methods_supported"] as? [String], ["header"])
-            XCTAssertEqual(body["resource_name"] as? String, "mirroir")
+            XCTAssertEqual(body["resource_name"] as? String, "scaffold-pocket")
         }
         let viewer = try OAuthTestServer.json(fixture.get("/.well-known/oauth-protected-resource/rfb"))
         XCTAssertEqual(viewer["resource"] as? String, "https://phone.example.com/rfb")
@@ -184,7 +185,7 @@ final class LocalAuthorizationServerTests: XCTestCase {
     func testTheGateChallengesMissingAndInvalidTokensPointingAtTheMetadata() throws {
         let gate = try XCTUnwrap(fixture.server.gate(for: fixture.mcp))
         XCTAssertEqual(gate.admit(bearer: nil), .refused(challenge: challenge))
-        XCTAssertEqual(gate.admit(bearer: "mirroir_at_forged"), .refused(challenge: challenge + ", error=\"invalid_token\""))
+        XCTAssertEqual(gate.admit(bearer: "pocket_at_forged"), .refused(challenge: challenge + ", error=\"invalid_token\""))
         let metadataURL = try XCTUnwrap(OAuthMetadata.protectedResourceURL(for: fixture.mcp.identifier))
         XCTAssertEqual(fixture.get(metadataURL.path).status, 200, "the challenge names a document that is served")
     }

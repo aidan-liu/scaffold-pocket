@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -95,7 +96,7 @@ async fn emit_one(
     cwd: &Path,
 ) -> Result<EmittedScenario> {
     let extras: Vec<(&str, String)> = if sample_name.is_some() {
-        vec![("MIRROIR_SAMPLE_DIR", sample_dir.display().to_string())]
+        vec![("SCAFFOLD_POCKET_SAMPLE_DIR", sample_dir.display().to_string())]
     } else {
         Vec::new()
     };
@@ -185,7 +186,7 @@ steps:
         let mut emitted: Vec<String> = Vec::new();
         while let Some(entry) = entries.next_entry().await? {
             let name = entry.file_name().to_string_lossy().into_owned();
-            // A provisioned MIRROIR_PLAYWRIGHT_HOME contributes a node_modules
+            // A provisioned SCAFFOLD_POCKET_PLAYWRIGHT_HOME contributes a node_modules
             // symlink to every workspace. It is not an emitted artifact, and
             // counting it would make this test depend on whether the developer
             // running it has a browser installed.

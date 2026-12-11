@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -43,17 +44,17 @@ pub struct SampleContext<'a> {
 }
 
 /// Where a replay looks for the artifacts it is not handed inline — the
-/// `mirroir-skills` checkout named by `--skills` / `MIRROIR_SKILLS`, which
+/// `mirroir-skills` checkout named by `--skills` / `SCAFFOLD_POCKET_SKILLS`, which
 /// supplies the global `drift-defaults.yaml` layer — and what it does with the
 /// baselines it finds.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ReplayRoots<'a> {
     /// The `mirroir-skills` checkout, when the invocation named one. Supplies
     /// the global `drift-defaults.yaml` layer, and is handed to every
-    /// `mirroir-mcp test` block as `MIRROIR_SKILLS`.
+    /// `scaffold-pocket test` block as `SCAFFOLD_POCKET_SKILLS`.
     pub skills: Option<&'a Path>,
     /// Compare against the recorded baselines, or re-record them from what
-    /// this run observes. `mirroir-run accept` is the only caller that passes
+    /// this run observes. `pocket-run accept` is the only caller that passes
     /// [`BaselineMode::Accept`].
     pub baselines: BaselineMode,
 }

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -31,7 +32,7 @@ use crate::oracle::error::OracleError;
 use crate::parser::version::{self, ArtifactKind, SchemaVersion};
 
 /// Directory the runner keeps its review artifacts in, relative to the
-/// directory `mirroir-run` was invoked from.
+/// directory `pocket-run` was invoked from.
 pub const HARNESS_DIR: &str = ".harness";
 
 /// Filename of the last-green baseline store inside [`HARNESS_DIR`].
@@ -46,7 +47,7 @@ const SCENARIOS_KEY: &str = "scenarios";
 /// Whether a replay measures itself against the recorded baselines or replaces
 /// them with what it observes.
 ///
-/// Every ordinary run is [`Self::Compare`]. `mirroir-run accept` is
+/// Every ordinary run is [`Self::Compare`]. `pocket-run accept` is
 /// [`Self::Accept`]: the human has reviewed the drift and is saying "this is
 /// correct now", so the run re-records instead of reporting. Without that
 /// second mode the DRIFT verdict has no exit — the suite's steady state

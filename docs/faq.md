@@ -7,11 +7,11 @@ This tool gives an AI agent full control of your iPhone screen — it can tap an
 To limit exposure:
 
 - **Fail-closed permissions**: Without a config file, only the 14 read-only tools (such as `screenshot`, `describe_screen`, `status`) are exposed. Mutating tools are hidden entirely.
-- **`blockedApps`**: Add sensitive apps to the deny list in `~/.mirroir-mcp/permissions.json`:
+- **`blockedApps`**: Add sensitive apps to the deny list in `~/.scaffold-pocket/permissions.json`:
   ```json
   { "allow": ["tap", "swipe", "type_text"], "blockedApps": ["Wallet", "Banking"] }
   ```
-- **Kill switch**: Quit iPhone Mirroring, unlock the iPhone, lock the Mac's screen, or run `mirroir pause`: no further input reaches the phone (a call already running stops at its next check), and an app you quit is never reopened for the agent. Nothing runs in the background unless you install the opt-in [`serve` agent](cli.md#serve) yourself.
+- **Kill switch**: Quit iPhone Mirroring, unlock the iPhone, lock the Mac's screen, or run `scaffold-pocket pause`: no further input reaches the phone (a call already running stops at its next check), and an app you quit is never reopened for the agent. Nothing runs in the background unless you install the opt-in [`serve` agent](cli.md#serve) yourself.
 
 See [Security](security.md) for the full threat model and recommendations.
 
@@ -61,7 +61,7 @@ All input stops immediately. The MCP server detects the disconnection through th
 
 ## Can I restrict which tools the AI can use?
 
-Yes. Drop a `permissions.json` file in `~/.mirroir-mcp/` (global) or `.mirroir-mcp/` (project-local):
+Yes. Drop a `permissions.json` file in `~/.scaffold-pocket/` (global) or `.scaffold-pocket/` (project-local):
 
 ```json
 {
@@ -83,11 +83,11 @@ To disable: **iPhone Settings > General > Keyboard > Auto-Correction > Off**.
 
 ## Can multiple agents control the phone at once?
 
-One tool call runs at a time. Several clients can share one [`mirroir-mcp serve`](cli.md#serve), which runs their calls in order, and the live viewer takes its turn in the same queue. Two separate servers driving the same phone at once are not supported: their input would interleave.
+One tool call runs at a time. Several clients can share one [`scaffold-pocket serve`](cli.md#serve), which runs their calls in order, and the live viewer takes its turn in the same queue. Two separate servers driving the same phone at once are not supported: their input would interleave.
 
 ## What is embacle and do I need it?
 
-[embacle](https://github.com/dravr-ai/dravr-embacle) is an optional AI vision runtime that can be embedded into mirroir-mcp via Rust FFI. With it installed and `screenDescriberMode` set to `"vision"`, `describe_screen` uses an AI vision model instead of local OCR, producing richer semantic descriptions of UI elements (buttons, cards, tabs, navigation structure) rather than raw text fragments.
+[embacle](https://github.com/dravr-ai/dravr-embacle) is an optional AI vision runtime that can be embedded into scaffold-pocket via Rust FFI. With it installed and `screenDescriberMode` set to `"vision"`, `describe_screen` uses an AI vision model instead of local OCR, producing richer semantic descriptions of UI elements (buttons, cards, tabs, navigation structure) rather than raw text fragments.
 
 embacle routes requests through already-authenticated CLI tools (GitHub Copilot, Claude Code) — no separate API key needed. It is **not required** — local OCR works without it and is the default.
 
@@ -101,7 +101,7 @@ swift build -c release  # rebuild: the manifest links the FFI once it is install
 
 The build detects `libembacle.a` at configure time, so installing it is what
 enables the FFI and removing it returns you to OCR. To build the OCR-only
-variant on a machine that has the library, set `MIRROIR_DISABLE_EMBACLE=1`.
+variant on a machine that has the library, set `SCAFFOLD_POCKET_DISABLE_EMBACLE=1`.
 
 See [AI Vision Mode](screen-intelligence.md#ai-vision-mode-embacle) for full setup.
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -41,7 +42,7 @@ pub const CONFIG_FILE: &str = "playwright.config.ts";
 pub const PLAYWRIGHT_OUTPUT_ROOT: &str = "target/playwright";
 
 /// Root, under the invocation directory, of every `ios` block's workspace.
-const IOS_OUTPUT_ROOT: &str = "target/mirroir-ios";
+const IOS_OUTPUT_ROOT: &str = "target/pocket-ios";
 
 /// Characters kept verbatim in a directory component. Everything else — path
 /// separators, spaces, the em dashes scenario names carry — collapses to `-`.
@@ -183,7 +184,7 @@ async fn write_file(path: &Path, body: &str) -> Result<()> {
         .map_err(Into::into)
 }
 
-/// If `MIRROIR_PLAYWRIGHT_HOME` points at a directory containing
+/// If `SCAFFOLD_POCKET_PLAYWRIGHT_HOME` points at a directory containing
 /// `node_modules/@playwright/test`, symlink that `node_modules/` into the
 /// workspace so the emitted `playwright.config.ts` can resolve its imports.
 ///
@@ -191,12 +192,12 @@ async fn write_file(path: &Path, body: &str) -> Result<()> {
 /// in those cases the runner relies on `npx` to find Playwright via its own
 /// cache (works only when @playwright/test is installed globally).
 async fn link_playwright_home(workspace_root: &Path) -> Result<()> {
-    let Some(home) = env::var_os("MIRROIR_PLAYWRIGHT_HOME") else {
+    let Some(home) = env::var_os("SCAFFOLD_POCKET_PLAYWRIGHT_HOME") else {
         return Ok(());
     };
     let src = PathBuf::from(home).join("node_modules");
     if !src.is_dir() {
-        debug!(src = %src.display(), "MIRROIR_PLAYWRIGHT_HOME has no node_modules; skipping link");
+        debug!(src = %src.display(), "SCAFFOLD_POCKET_PLAYWRIGHT_HOME has no node_modules; skipping link");
         return Ok(());
     }
     let dst = workspace_root.join("node_modules");

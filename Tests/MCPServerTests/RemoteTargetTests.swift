@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RemoteTargetTests: XCTestCase {
 
@@ -61,7 +62,7 @@ final class RemoteTargetTests: XCTestCase {
     }
 
     func testTargetsJSONDecodesARemoteEntry() throws {
-        let json = #"{"targets": {"xr": {"type": "mirroir-remote", "url": "http://127.0.0.1:7457/mcp", "token_env": "XR_TOKEN"}}}"#
+        let json = #"{"targets": {"xr": {"type": "pocket-remote", "url": "http://127.0.0.1:7457/mcp", "token_env": "XR_TOKEN"}}}"#
         let file = try JSONDecoder().decode(TargetsFile.self, from: Data(json.utf8))
         XCTAssertEqual(file.targets["xr"]?.url, "http://127.0.0.1:7457/mcp")
         XCTAssertEqual(file.targets["xr"]?.tokenEnv, "XR_TOKEN")

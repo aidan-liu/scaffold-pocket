@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,10 +15,10 @@
  * the License.
  */
 // ABOUTME: Tests SkillStepKind: every kind parses from its type key, and the hint and prose tables follow it.
-// ABOUTME: record_step and `mirroir compile` must give a step kind the same compiled hint.
+// ABOUTME: record_step and `scaffold-pocket compile` must give a step kind the same compiled hint.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class SkillStepKindTests: XCTestCase {
 
@@ -57,7 +58,7 @@ final class SkillStepKindTests: XCTestCase {
     }
 
     /// record_step hints a one-line condition, repeat or expect_change as live
-    /// replay, as `mirroir compile` does; free text stays AI-only.
+    /// replay, as `scaffold-pocket compile` does; free text stays AI-only.
     func testRecordStepHintsControlFlowAsCompileDoes() {
         func hint(_ type: String, _ label: String?) -> CompiledAction? {
             RecordedStepRules.deriveHints(type: type, label: label, tapX: nil, tapY: nil, matchStrategy: nil,

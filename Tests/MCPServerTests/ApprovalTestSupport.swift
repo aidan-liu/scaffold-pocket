@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import Foundation
 import XCTest
 @testable import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 /// A monotonic clock the tests move by hand.
 final class ApprovalTestClock: @unchecked Sendable {
@@ -216,7 +217,7 @@ enum ApprovalSocketDirectory {
     }
 }
 
-/// The owner at the Mac, as `mirroir-mcp auth approve` is: a connection to
+/// The owner at the Mac, as `scaffold-pocket auth approve` is: a connection to
 /// the real approval socket that has begun its wait.
 final class ApprovalSocketOwner {
     private let channel: any ApprovalChannel

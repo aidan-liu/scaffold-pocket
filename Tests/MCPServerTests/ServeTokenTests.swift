@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,11 +14,11 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for the bearer token file of `mirroir-mcp serve`: creation, the checks before it is trusted, comparison.
+// ABOUTME: Tests for the bearer token file of `scaffold-pocket serve`: creation, the checks before it is trusted, comparison.
 // ABOUTME: Every case runs in a temporary directory; no real token file is read or written.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ServeTokenTests: XCTestCase {
 
@@ -119,7 +120,7 @@ final class ServeTokenTests: XCTestCase {
         XCTAssertThrowsError(try ServeToken.load(path: path)) {
             XCTAssertEqual($0 as? PrivateFile.LoadError, .missing(path))
             XCTAssertEqual($0.localizedDescription,
-                           "No file at \(path). Run `mirroir-mcp install-agent`, which creates it.")
+                           "No file at \(path). Run `scaffold-pocket install-agent`, which creates it.")
         }
     }
 

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -23,7 +24,7 @@ extension EnvConfig {
     /// Environment variable naming the only settings.json to load. When it is
     /// set and not empty, the project-local and global files are not read; a
     /// path where no file exists loads no settings at all.
-    public static let settingsFileVariable = "MIRROIR_SETTINGS_FILE"
+    public static let settingsFileVariable = "SCAFFOLD_POCKET_SETTINGS_FILE"
 
     /// The settings file name inside a config directory.
     static let settingsFileName = "settings.json"
@@ -62,7 +63,7 @@ extension EnvConfig {
         }
     }
 
-    /// The global settings.json, the one `mirroir-mcp configure` writes.
+    /// The global settings.json, the one `scaffold-pocket configure` writes.
     public static var globalSettingsPath: String {
         (PermissionPolicy.globalConfigDir as NSString).appendingPathComponent(settingsFileName)
     }

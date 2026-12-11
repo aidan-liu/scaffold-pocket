@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,18 +19,18 @@
 
 import ImageIO
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ServeAppBundleTests: XCTestCase {
 
     private var directory = ""
     private var binary = ""
-    private var bundle: String { directory + "/mirroir serve.app" }
+    private var bundle: String { directory + "/scaffold-pocket serve.app" }
 
     override func setUpWithError() throws {
         directory = NSTemporaryDirectory() + "serve-bundle-" + UUID().uuidString
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
-        binary = directory + "/mirroir-mcp"
+        binary = directory + "/scaffold-pocket"
         try FileManager.default.copyItem(atPath: "/usr/bin/true", toPath: binary)
     }
 
@@ -49,15 +50,15 @@ final class ServeAppBundleTests: XCTestCase {
         XCTAssertTrue(FileManager.default.contentsEqual(atPath: copied, andPath: binary))
         XCTAssertTrue(FileManager.default.isExecutableFile(atPath: copied))
         let plist = try info()
-        XCTAssertEqual(plist["CFBundleIdentifier"] as? String, "dev.mirroir.serve")
-        XCTAssertEqual(plist["CFBundleName"] as? String, "mirroir serve")
-        XCTAssertEqual(plist["CFBundleExecutable"] as? String, "mirroir serve", "Login Items shows this name")
+        XCTAssertEqual(plist["CFBundleIdentifier"] as? String, "tech.scaffold-ai.pocket.serve")
+        XCTAssertEqual(plist["CFBundleName"] as? String, "scaffold-pocket serve")
+        XCTAssertEqual(plist["CFBundleExecutable"] as? String, "scaffold-pocket serve", "Login Items shows this name")
         XCTAssertEqual(plist["CFBundleIconFile"] as? String, "AppIcon")
         XCTAssertEqual(plist["CFBundleShortVersionString"] as? String, "1.2.3")
         XCTAssertEqual(plist["LSUIElement"] as? Bool, true, "a background agent: no Dock icon")
         XCTAssertTrue(FileManager.default.fileExists(atPath: bundle + "/Contents/Resources/AppIcon.icns"))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory).sorted(),
-                       ["mirroir serve.app", "mirroir-mcp"], "no staging folder is left behind")
+                       ["scaffold-pocket serve.app", "scaffold-pocket"], "no staging folder is left behind")
     }
 
     /// One signature over the built bundle seals the Info.plist and the icon
@@ -85,7 +86,7 @@ final class ServeAppBundleTests: XCTestCase {
         }
         XCTAssertEqual(try info()["CFBundleShortVersionString"] as? String, "1.0.0")
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory).sorted(),
-                       ["mirroir serve.app", "mirroir-mcp"])
+                       ["scaffold-pocket serve.app", "scaffold-pocket"])
     }
 
     func testARebuildReplacesTheBundle() throws {
@@ -113,16 +114,19 @@ final class ServeAppBundleTests: XCTestCase {
         }
         XCTAssertEqual(Set(widths), Set(ServeAppIcon.pixelSizes))
 
-        // The robot's left eye (viewBox 50,60) is green; the frame's corner is transparent.
+        // The cube's top face is dark, the square around it is paper, and the
+        // square's corner is transparent.
         let image = try XCTUnwrap(ServeAppIcon.image(pixels: 128))
         let pixels = try XCTUnwrap(image.dataProvider?.data as Data?)
-        func rgba(_ x: Int, _ y: Int) -> [UInt8] {
-            let offset = y * image.bytesPerRow + x * 4
+        func rgba(_ point: CGPoint) -> [UInt8] {
+            let offset = Int(point.y) * image.bytesPerRow + Int(point.x) * 4
             return Array(pixels[offset..<offset + 4])
         }
-        let eye = rgba(50, 60)
-        XCTAssertGreaterThan(eye[1], eye[0], "green over red: \(eye)")
-        XCTAssertEqual(eye[3], 255)
-        XCTAssertEqual(rgba(1, 1)[3], 0, "outside the rounded frame")
+        let top = rgba(ServeAppIcon.iconPoint(20, 14.1))
+        XCTAssertLessThan(top[0], 0x60, "a dark face: \(top)")
+        XCTAssertEqual(top[3], 255)
+        let paper = rgba(CGPoint(x: 14, y: 64))
+        XCTAssertGreaterThan(paper[0], 0xe0, "paper beside the cube: \(paper)")
+        XCTAssertEqual(rgba(CGPoint(x: 1, y: 1))[3], 0, "outside the rounded square")
     }
 }

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -34,7 +35,7 @@ use crate::scenario_set::select_scenarios;
 use crate::target::process::ProcessRegistry;
 use crate::verdict::RunVerdict;
 
-/// Implements `mirroir-run --sample <dir>`.
+/// Implements `pocket-run --sample <dir>`.
 ///
 /// Loads `<dir>/SAMPLE.md`, picks the scenario list for `set`, and drives
 /// each scenario through [`run_scenario_with_context`] with manifest context
@@ -160,7 +161,7 @@ const SESSION_TEARDOWN_GRACE_S: u32 = 3;
 /// Whether the scenario at `path` declares `requires_clean_boot: true`. A
 /// scenario that will not load answers false here; its run reports why.
 fn requires_clean_boot(path: &Path, sample_dir: &Path) -> bool {
-    let extras = [("MIRROIR_SAMPLE_DIR", sample_dir.display().to_string())];
+    let extras = [("SCAFFOLD_POCKET_SAMPLE_DIR", sample_dir.display().to_string())];
     load_scenario_with_extras(path, &extras).is_ok_and(|scenario| scenario.requires_clean_boot)
 }
 

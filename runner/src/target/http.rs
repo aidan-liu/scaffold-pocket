@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -39,7 +40,7 @@ pub struct HttpClient {
 }
 
 impl HttpClient {
-    /// Build a fresh client with a `mirroir-run/<version>` user agent.
+    /// Build a fresh client with a `pocket-run/<version>` user agent.
     ///
     /// # Errors
     ///
@@ -47,7 +48,7 @@ impl HttpClient {
     /// * [`HttpError::Client`] if the underlying `reqwest` build fails —
     ///   e.g. TLS backend init refused.
     pub fn new() -> Result<Self> {
-        let user_agent = format!("mirroir-run/{}", env!("CARGO_PKG_VERSION"));
+        let user_agent = format!("pocket-run/{}", env!("CARGO_PKG_VERSION"));
         let client = tls::client_builder()?
             .user_agent(user_agent)
             .build()

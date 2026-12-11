@@ -3,7 +3,7 @@
 # ABOUTME: the push changed only documentation, and on a branch only when a file matches the given globs.
 #
 # Usage (from a job that checked out with fetch-depth: 0):
-#   scripts/ci/changed-paths.sh 'npm/*' 'mirroir.sh' '.github/workflows/installers.yml'
+#   scripts/ci/changed-paths.sh 'npm/*' 'scaffold-pocket.sh' '.github/workflows/installers.yml'
 #
 # Patterns are bash globs matched against repo-relative paths, where `*`
 # also matches `/` — so 'npm/*' covers everything under npm/.
@@ -31,7 +31,7 @@ set -euo pipefail
 ZERO_OID="0000000000000000000000000000000000000000"
 
 # The files no gated lane reads. website/ has its own deploy workflow.
-DOC_ONLY_PATHS=('docs/*' 'website/*' 'README.md' 'CONTRIBUTING.md' 'CLA.md' 'llms.txt')
+DOC_ONLY_PATHS=('docs/*' 'README.md' 'CONTRIBUTING.md' 'NOTICE' 'CHANGELOG.md' 'llms.txt')
 
 decide() {
     echo "run=$1" >> "$GITHUB_OUTPUT"

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: connection; with the check lifted for the test, redirects, statuses, size and time limits are enforced.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ClientMetadataFetcherTests: XCTestCase {
 
@@ -135,7 +136,7 @@ final class ClientMetadataFetcherTests: XCTestCase {
         let fetcher = ClientMetadataFetcher(timeout: 3)
         XCTAssertEqual(fetcher.fetch(try XCTUnwrap(URL(string: "http://example.com/client.json"))),
                        .refused("the document URL is not https"))
-        guard case .unreachable = fetcher.fetch(try XCTUnwrap(URL(string: "https://mirroir-test.invalid/client.json")))
+        guard case .unreachable = fetcher.fetch(try XCTUnwrap(URL(string: "https://pocket-test.invalid/client.json")))
         else { return XCTFail("a name that does not resolve was fetched") }
     }
 

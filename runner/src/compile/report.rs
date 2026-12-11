@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Playwright JSON-reporter ingest — per-test verdicts, failure text, and mirroir-captures.
+// ABOUTME: Playwright JSON-reporter ingest — per-test verdicts, failure text, and pocket-captures.
 // ABOUTME: Owns the reporter deserialization shapes so invoke.rs only spawns npx and hands the body here.
 
 use base64::Engine as _;
@@ -27,9 +28,9 @@ use crate::error::Result;
 /// Name of the attachment the emitted spec writes its captures to.
 ///
 /// The compiled `.spec.ts` closes every test with
-/// `test.info().attach('mirroir-captures', …)`; this is the Rust side of that
+/// `test.info().attach('pocket-captures', …)`; this is the Rust side of that
 /// contract.
-pub const CAPTURES_ATTACHMENT: &str = "mirroir-captures";
+pub const CAPTURES_ATTACHMENT: &str = "pocket-captures";
 
 /// Per-scenario summary of Playwright test outcomes across all browser projects.
 ///
@@ -59,7 +60,7 @@ impl ReporterVerdict {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TestFailure {
     /// The Playwright project (browser) the failing run belonged to; `None`
-    /// for an engine with no projects, such as `mirroir-mcp test`.
+    /// for an engine with no projects, such as `scaffold-pocket test`.
     pub project: Option<String>,
     /// Spec title the reporter recorded for the failing test.
     pub title: String,
@@ -84,7 +85,7 @@ pub struct ReporterOutcome {
 /// # Errors
 ///
 /// * [`ReportError::Unparseable`] when the body isn't valid reporter JSON.
-/// * [`ReportError::CaptureDecode`] when a `mirroir-captures` attachment
+/// * [`ReportError::CaptureDecode`] when a `pocket-captures` attachment
 ///   can't be base64-, UTF-8-, or JSON-decoded.
 /// * [`ReportError::TestFailures`] when at least one result failed, with
 ///   each failure's title + reporter message attached, and the captures the
@@ -188,7 +189,7 @@ fn ingest_result(
     Ok(())
 }
 
-/// Decode one `mirroir-captures` attachment body. The JSON reporter
+/// Decode one `pocket-captures` attachment body. The JSON reporter
 /// base64-encodes attachment bodies, so the transport is base64 → UTF-8 → JSON.
 fn decode_captures(encoded: &str) -> Result<RunCaptures> {
     let raw = BASE64
@@ -464,7 +465,7 @@ mod tests {
     #[test]
     fn undecodable_capture_body_is_an_error() -> TestResult {
         let json = r#"{"suites":[{"title":"s","specs":[{"title":"t","tests":[{"results":[
-            {"status":"passed","attachments":[{"name":"mirroir-captures","body":"!!!not-base64!!!"}]}
+            {"status":"passed","attachments":[{"name":"pocket-captures","body":"!!!not-base64!!!"}]}
         ]}]}],"suites":[]}]}"#;
         match parse_report_body(ReportEngine::Playwright, "report.json", json) {
             Err(RunnerError::Report(ReportError::CaptureDecode { reason })) => {

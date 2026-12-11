@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class InputToolHandlerTests: XCTestCase {
 
@@ -33,8 +34,8 @@ final class InputToolHandlerTests: XCTestCase {
         bridge = StubBridge()
         input = StubInput()
         let registry = makeTestRegistry(bridge: bridge, input: input)
-        MirroirMCP.registerInputTools(server: server, registry: registry, policy: policy)
-        MirroirMCP.registerTapTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerInputTools(server: server, registry: registry, policy: policy)
+        ScaffoldPocket.registerTapTools(server: server, registry: registry, policy: policy)
     }
 
     private func callTool(_ name: String, args: [String: JSONValue] = [:]) -> JSONRPCResponse {

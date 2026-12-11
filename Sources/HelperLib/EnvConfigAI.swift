@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -14,7 +15,7 @@
  * the License.
  */
 // ABOUTME: AI-facing EnvConfig properties (provider timeouts, component detection, agent transport, vision describer).
-// ABOUTME: Each reads settings.json, then its MIRROIR_* variable, then the TimingConstants default.
+// ABOUTME: Each reads settings.json, then its SCAFFOLD_POCKET_* variable, then the TimingConstants default.
 
 import Foundation
 
@@ -91,7 +92,7 @@ extension EnvConfig {
     /// - `llm_every_screen`: LLM classifies every new screen.
     /// - `llm_fallback`: Heuristics first, LLM when no confident match.
     public static var componentDetection: String {
-        readString("componentDetection", envVar: "MIRROIR_COMPONENT_DETECTION",
+        readString("componentDetection", envVar: "SCAFFOLD_POCKET_COMPONENT_DETECTION",
                    default: "llm_first_screen")
     }
 
@@ -101,7 +102,7 @@ extension EnvConfig {
     /// When "auto", uses embedded Rust FFI if linked, otherwise falls back to HTTP.
     /// Set to "http" to force HTTP even when the embedded runtime is available.
     public static var agentTransport: String {
-        readString("agentTransport", envVar: "MIRROIR_AGENT_TRANSPORT", default: "auto")
+        readString("agentTransport", envVar: "SCAFFOLD_POCKET_AGENT_TRANSPORT", default: "auto")
     }
 
     // MARK: - Screen Describer
@@ -113,14 +114,14 @@ extension EnvConfig {
     /// "vision" uses an AI vision model (via configured agent) to describe screens
     /// instead of local OCR + YOLO. Requires a configured agent (e.g. embacle).
     public static var screenDescriberMode: String {
-        readString("screenDescriberMode", envVar: "MIRROIR_SCREEN_DESCRIBER_MODE",
+        readString("screenDescriberMode", envVar: "SCAFFOLD_POCKET_SCREEN_DESCRIBER_MODE",
                    default: "ocr")
     }
 
     /// Override the model name sent in vision chat completion requests.
     /// Empty string means use the provider default (e.g. "copilot_headless" for embacle).
     public static var visionModel: String {
-        readString("visionModel", envVar: "MIRROIR_VISION_MODEL",
+        readString("visionModel", envVar: "SCAFFOLD_POCKET_VISION_MODEL",
                    default: TimingConstants.visionModel)
     }
 
@@ -133,21 +134,21 @@ extension EnvConfig {
     /// AI agent name for vision screen description and diagnosis.
     /// Resolved via AIAgentRegistry. Empty string means no agent configured.
     public static var agent: String {
-        readString("agent", envVar: "MIRROIR_AGENT", default: "")
+        readString("agent", envVar: "SCAFFOLD_POCKET_AGENT", default: "")
     }
 
     /// AI agent a `scene:` step plays with: it sees each frame and picks one
     /// control. Resolved via AIAgentRegistry, like `agent`; the default is the
     /// built-in Anthropic agent, which needs ANTHROPIC_API_KEY.
     public static var sceneAgent: String {
-        readString("sceneAgent", envVar: "MIRROIR_SCENE_AGENT", default: "claude-sonnet-5-5")
+        readString("sceneAgent", envVar: "SCAFFOLD_POCKET_SCENE_AGENT", default: "claude-sonnet-5-5")
     }
 
     /// The env var naming a scene's move picker when the scene step names none.
-    public static let sceneDeciderVariable = "MIRROIR_SCENE_DECIDER"
+    public static let sceneDeciderVariable = "SCAFFOLD_POCKET_SCENE_DECIDER"
 
     /// The move picker a `decider: required` scene runs when its step names none:
-    /// the command in `MIRROIR_SCENE_DECIDER`, or nil. Read from the environment
+    /// the command in `SCAFFOLD_POCKET_SCENE_DECIDER`, or nil. Read from the environment
     /// only, never from settings or a skill, so only the person running the test
     /// chooses which program it starts.
     public static var sceneDecider: String? {

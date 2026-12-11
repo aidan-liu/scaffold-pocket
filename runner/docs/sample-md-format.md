@@ -1,6 +1,6 @@
 # `SAMPLE.md` format
 
-`SAMPLE.md` is the per-sample contract `mirroir-run --sample <dir>` loads.
+`SAMPLE.md` is the per-sample contract `pocket-run --sample <dir>` loads.
 Markdown body is for human readers; the runner extracts the **first
 fenced ` ```yaml ` (or ` ```yml `) block** and deserializes it.
 
@@ -66,7 +66,7 @@ session:
 
 When `boot_once: true`:
 
-1. `mirroir-run --sample` creates a top-level `ProcessRegistry`.
+1. `pocket-run --sample` creates a top-level `ProcessRegistry`.
 2. Spawns the boot command with id `"session"` into that registry.
 3. If `boot_ready_port` is set, blocks on that port up to `boot_ready_timeout_s`.
 4. Runs each scenario in `scenarios.<set>` against the shared registry.
@@ -88,22 +88,22 @@ All paths in `scenarios.*` are **relative to the SAMPLE.md's parent directory**.
 For example `scenarios/foo.yaml` in `samples/spring-boot-chat/SAMPLE.md`
 resolves to `samples/spring-boot-chat/scenarios/foo.yaml`.
 
-## `${MIRROIR_SAMPLE_DIR}` substitution
+## `${SCAFFOLD_POCKET_SAMPLE_DIR}` substitution
 
 In `--sample` mode, scenarios can reference paths relative to the sample
-directory via `${MIRROIR_SAMPLE_DIR}`. The runner injects this into the
+directory via `${SCAFFOLD_POCKET_SAMPLE_DIR}`. The runner injects this into the
 env-substitution pass without mutating process env (so other tools running
 in parallel don't observe the change). Example:
 
 ```yaml
 - judge:
-    drift_baseline_file: "${MIRROIR_SAMPLE_DIR}/baselines/judge.txt"
+    drift_baseline_file: "${SCAFFOLD_POCKET_SAMPLE_DIR}/baselines/judge.txt"
 ```
 
 ## `baselines/*.ios.txt` must be compared by a declared scenario
 
-An iOS baseline is the text of an `ios` block's final screen. `mirroir-run`
-hands each `target: { kind: ios }` block to one `mirroir-mcp test` run, which
+An iOS baseline is the text of an `ios` block's final screen. `pocket-run`
+hands each `target: { kind: ios }` block to one `scaffold-pocket test` run, which
 reads that screen by OCR, and a `cross_surface:` capture with `surface: ios`
 writes it to the `to:` path — `samples/ios-fixture` captures
 `baselines/settings-list.ios.txt` this way. The single thing that gives a
@@ -130,13 +130,13 @@ spelled any other way, or filed in a subdirectory, is not accounted for.
 
 ```bash
 # Run must_pass set (default)
-mirroir-run --sample samples/mega-sample
+pocket-run --sample samples/mega-sample
 
 # Run nice_to_pass set
-mirroir-run --sample samples/mega-sample --scenarios nice-to-pass
+pocket-run --sample samples/mega-sample --scenarios nice-to-pass
 
 # Run both, in order: must_pass first then nice_to_pass
-mirroir-run --sample samples/mega-sample --scenarios all
+pocket-run --sample samples/mega-sample --scenarios all
 ```
 
 ## Reference: the `mega-sample` walk-through
@@ -161,11 +161,11 @@ Run it locally:
 
 ```bash
 cd runner
-MIRROIR_PLAYWRIGHT_HOME=/path/to/playwright \
-  cargo run --release --bin mirroir-run -- --sample samples/mega-sample
+SCAFFOLD_POCKET_PLAYWRIGHT_HOME=/path/to/playwright \
+  cargo run --release --bin pocket-run -- --sample samples/mega-sample
 ```
 
 Requires: Python 3 (for the http.server boot), Node + `@playwright/test` +
-chromium under `MIRROIR_PLAYWRIGHT_HOME`, and a running `ollama serve` with
+chromium under `SCAFFOLD_POCKET_PLAYWRIGHT_HOME`, and a running `ollama serve` with
 `qwen2.5:0.5b` pulled. See [playwright-setup.md](playwright-setup.md) and
 [judge-profiles.md](judge-profiles.md) for the one-time installs.

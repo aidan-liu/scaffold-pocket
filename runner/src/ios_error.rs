@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Structured errors for an `ios` block — writing it in mirroir-mcp's dialect and invoking mirroir-mcp.
+// ABOUTME: Structured errors for an `ios` block — writing it in scaffold-pocket's dialect and invoking scaffold-pocket.
 // ABOUTME: Converts into RunnerError via #[from]; every variant carries the fields its message needs.
 
 use std::io;
@@ -23,13 +24,13 @@ use std::time::Duration;
 
 use thiserror::Error;
 
-/// Errors raised while handing an `ios` block to `mirroir-mcp test`.
+/// Errors raised while handing an `ios` block to `scaffold-pocket test`.
 #[derive(Debug, Error)]
 pub enum IosError {
-    /// A step in the block uses something mirroir-mcp's skill dialect cannot
+    /// A step in the block uses something scaffold-pocket's skill dialect cannot
     /// express. Dropping it would run a different test than the file reads,
     /// so the block is refused, naming the step and what cannot cross.
-    #[error("ios block step {index} (`{kind}`) cannot run in mirroir-mcp: {reason}")]
+    #[error("ios block step {index} (`{kind}`) cannot run in scaffold-pocket: {reason}")]
     NotExpressible {
         /// Index of the step, as the scenario file reads.
         index: usize,
@@ -40,8 +41,8 @@ pub enum IosError {
     },
 
     /// The scenario's name cannot be written into the skill handed to
-    /// mirroir-mcp.
-    #[error("scenario name `{name}` cannot be handed to mirroir-mcp: {reason}")]
+    /// scaffold-pocket.
+    #[error("scenario name `{name}` cannot be handed to scaffold-pocket: {reason}")]
     NameNotExpressible {
         /// The scenario's name.
         name: String,
@@ -49,13 +50,13 @@ pub enum IosError {
         reason: &'static str,
     },
 
-    /// An AI-only step sits inside an `ios` block. `mirroir-mcp test` cannot
+    /// An AI-only step sits inside an `ios` block. `scaffold-pocket test` cannot
     /// evaluate a step only a model reads, so it reports it not evaluated and
     /// the block fails however its device steps went. The plan refuses the
     /// shape before anything runs instead; the step belongs after the block's
     /// last device step, where the runner records it.
     #[error(
-        "ios block step {index} (`{kind}`) is an AI-only step mirroir-mcp cannot evaluate; the block opened at step {block_start} would fail on it. Move it after the block's last device step"
+        "ios block step {index} (`{kind}`) is an AI-only step scaffold-pocket cannot evaluate; the block opened at step {block_start} would fail on it. Move it after the block's last device step"
     )]
     AiOnlyStepInBlock {
         /// Index of the step, as the scenario file reads.
@@ -80,9 +81,9 @@ pub enum IosError {
         kind: &'static str,
     },
 
-    /// No `mirroir-mcp` binary to run the block with.
+    /// No `scaffold-pocket` binary to run the block with.
     #[error(
-        "mirroir-mcp is not installed: set MIRROIR_MCP_BIN or put `mirroir-mcp` on PATH (brew install jfarcand/tap/mirroir-mcp)"
+        "scaffold-pocket is not installed: set SCAFFOLD_POCKET_BIN or put `scaffold-pocket` on PATH (brew install jfarcand/tap/scaffold-pocket)"
     )]
     NotInstalled,
 
@@ -96,10 +97,10 @@ pub enum IosError {
         source: io::Error,
     },
 
-    /// `mirroir-mcp test` exited without writing the report the verdict is
+    /// `scaffold-pocket test` exited without writing the report the verdict is
     /// read from — refused its input, or could not reach the device.
     #[error(
-        "mirroir-mcp test exited (status: {status:?}) without writing {report}\nstderr tail:\n{stderr_tail}"
+        "scaffold-pocket test exited (status: {status:?}) without writing {report}\nstderr tail:\n{stderr_tail}"
     )]
     NoReport {
         /// Exit status, `None` if killed by signal.
@@ -110,11 +111,11 @@ pub enum IosError {
         stderr_tail: String,
     },
 
-    /// `mirroir-mcp test` outlived the budget its block's steps earn. Its
+    /// `scaffold-pocket test` outlived the budget its block's steps earn. Its
     /// whole process group was killed, so nothing it spawned keeps running,
     /// and the block is a failure — never a pass, never a hang.
     #[error(
-        "mirroir-mcp test ran {elapsed:.1?} against a {budget:?} budget for {steps} step(s) and was killed\nstderr tail:\n{stderr_tail}"
+        "scaffold-pocket test ran {elapsed:.1?} against a {budget:?} budget for {steps} step(s) and was killed\nstderr tail:\n{stderr_tail}"
     )]
     BlockTimeout {
         /// How long the child ran before it was killed.

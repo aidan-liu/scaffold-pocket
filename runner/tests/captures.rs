@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 //! Capture-channel suite.
 //!
 //! The compiled spec closes each test with
-//! `test.info().attach('mirroir-captures', …)`. These tests drive the whole
+//! `test.info().attach('pocket-captures', …)`. These tests drive the whole
 //! path that attachment travels: the runner ingests the JSON reporter, and the
 //! `judge:` and `cross_surface:` post-hooks read their values back out of it.
 //! Nothing here writes a scraped value to a side-channel file, because that
@@ -57,7 +58,7 @@ const JUDGE_REPORT: &str = r#"{
                   "status": "passed",
                   "attachments": [
                     {
-                      "name": "mirroir-captures",
+                      "name": "pocket-captures",
                       "contentType": "application/json",
                       "body": "eyJtZXRyaWNzIjp7fSwianVkZ2UiOnsiMiI6IldlYlNvY2tldCBhbmQgU1NFIGFyZSBib3RoIHN1cHBvcnRlZC4ifSwiY3Jvc3Nfc3VyZmFjZSI6e319"
                     }
@@ -89,7 +90,7 @@ const CROSS_SURFACE_REPORT: &str = r#"{
                   "status": "passed",
                   "attachments": [
                     {
-                      "name": "mirroir-captures",
+                      "name": "pocket-captures",
                       "contentType": "application/json",
                       "body": "eyJtZXRyaWNzIjp7fSwianVkZ2UiOnt9LCJjcm9zc19zdXJmYWNlIjp7IjIiOiJ0aGUgc2hhcmVkIGFuc3dlciB0ZXh0In19"
                     }
@@ -106,7 +107,7 @@ const CROSS_SURFACE_REPORT: &str = r#"{
 }"#;
 
 /// A `judge:` step names a `response_selector` and nothing else. The only way
-/// its text can reach the oracle is the `mirroir-captures` attachment — there
+/// its text can reach the oracle is the `pocket-captures` attachment — there
 /// is no file for it to read. The stub oracle hands back the prompt it was
 /// sent, so the assertion is on the scraped text itself, not on an exit code.
 #[test]
@@ -117,7 +118,7 @@ fn judge_response_arrives_through_the_playwright_attachment() -> Result<(), Stri
     // Only the trusted home overlay may name an endpoint, so the stub profile
     // is declared where a user's own machine config lives.
     sandbox.write(
-        ".mirroir/oracles/profiles.yaml",
+        ".pocket/oracles/profiles.yaml",
         &format!(
             concat!(
                 "version: 1\n",

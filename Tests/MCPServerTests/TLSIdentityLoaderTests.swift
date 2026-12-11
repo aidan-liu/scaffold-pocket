@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import Security
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class TLSIdentityLoaderTests: XCTestCase {
 
@@ -55,7 +56,7 @@ final class TLSIdentityLoaderTests: XCTestCase {
         let identity = try TLSIdentityLoader.load(certificatePath: files.path("fullchain.pem"),
                                                   keyPath: files.path("leaf.key"))
         XCTAssertEqual(subject(identity.leaf), "localhost")
-        XCTAssertEqual(identity.intermediates.map(subject), ["mirroir test intermediate"])
+        XCTAssertEqual(identity.intermediates.map(subject), ["scaffold-pocket test intermediate"])
     }
 
     func testASEC1KeyLoads() throws {

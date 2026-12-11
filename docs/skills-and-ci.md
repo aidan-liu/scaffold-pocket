@@ -4,7 +4,7 @@ Describe an app, capture a workflow as a skill, explore an app into skills, repl
 
 ## Describe Your App
 
-mirroir can explore any iOS app blindly, but it works better when you tell it what to expect. Write an `APP.md` file and mirroir reads it before exploration starts:
+Scaffold Pocket can explore any iOS app blindly, but it works better when you tell it what to expect. Write an `APP.md` file and Scaffold Pocket reads it before exploration starts:
 
 ```markdown
 ---
@@ -38,11 +38,11 @@ See the [APP.md specification](APP.md.spec.md) for the complete field list, load
 
 When you find yourself repeating the same agent workflow, capture it as a skill. Skills are SKILL.md files — numbered steps the AI follows, adapting to layout changes and unexpected dialogs. Steps like `Tap "Email"` use OCR — no hardcoded coordinates.
 
-Place files in `~/.mirroir-mcp/skills/` (global) or `<cwd>/.mirroir-mcp/skills/` (project-local).
+Place files in `~/.scaffold-pocket/skills/` (global) or `<cwd>/.scaffold-pocket/skills/` (project-local).
 
 ### APP.md
 
-Describe your app's structure to guide exploration — see [Describe Your App](skills-and-ci.md#describe-your-app) above and the full [APP.md specification](APP.md.spec.md). Place APP.md files in `~/.mirroir-mcp/skills/` or the [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo at `patterns/apps/`.
+Describe your app's structure to guide exploration — see [Describe Your App](skills-and-ci.md#describe-your-app) above and the full [APP.md specification](APP.md.spec.md). Place APP.md files in `~/.scaffold-pocket/skills/` or the [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo at `patterns/apps/`.
 
 ```markdown
 ---
@@ -79,7 +79,7 @@ tags: ["workflow", "cross-app"]
 Install ready-to-use skills from [jfarcand/mirroir-skills](https://github.com/jfarcand/mirroir-skills):
 
 ```bash
-git clone https://github.com/jfarcand/mirroir-skills ~/.mirroir-mcp/skills
+git clone https://github.com/jfarcand/mirroir-skills ~/.scaffold-pocket/skills
 ```
 
 ## From Exploration to CI
@@ -160,19 +160,19 @@ This calls `generate_skill(action: "explore", app_name: "Clock", goal: "start a 
 Run skills deterministically from the CLI — no AI in the loop. A SKILL.md's body is prose for an AI, so it runs the steps recorded in its `.compiled.json` while that file is fresh (written when an MCP client ran it: `get_skill`, then `record_step` after each step and `save_compiled` at the end), else the steps of its `## Replay` block. A SKILL.md with neither is refused, naming the missing block, and a run with no skill arguments skips it. A `.yaml` step file given by path runs its own steps:
 
 ```bash
-mirroir test apps/settings/check-about
-mirroir test --junit results.xml --verbose        # JUnit output
-mirroir test --dry-run apps/settings/check-about    # validate without executing
+scaffold-pocket test apps/settings/check-about
+scaffold-pocket test --junit results.xml --verbose        # JUnit output
+scaffold-pocket test --dry-run apps/settings/check-about    # validate without executing
 ```
 
 | Option | Description |
 |---|---|
 | `--junit <path>` | Write JUnit XML report |
-| `--report-json <path>` | Write a Playwright JSON-reporter document — the format `mirroir-run` ingests |
+| `--report-json <path>` | Write a Playwright JSON-reporter document — the format `pocket-run` ingests |
 | `--capture <key>` | Attach each skill's final-screen OCR text to the `--report-json` document under `cross_surface.<key>`, with the structural fingerprint of the start screen and of each step's settled screen under `screens` (`start`, `0`, `1`, …) and the window under `device` |
 | `--compiled-out <path>` | After the one skill given passes, write its `.compiled.json` to `<path>`: each step that ran as a passthrough step carrying the screen it left (`arrivalFingerprint`), the start screen as `screenFingerprint`. A failed run, or a pass whose start screen or any step's screen could not be read, writes nothing and exits `1`. Needs `--compiled-source`; refused with `--dry-run` or more than one skill |
-| `--compiled-source <file>` | The file whose SHA-256 the `--compiled-out` skill records as its source — the scenario `mirroir-run` rendered the skill from |
-| `--screenshot-dir <dir>` | Save failure screenshots (default: `./mirroir-test-results/`) |
+| `--compiled-source <file>` | The file whose SHA-256 the `--compiled-out` skill records as its source — the scenario `pocket-run` rendered the skill from |
+| `--screenshot-dir <dir>` | Save failure screenshots (default: `./pocket-test-results/`) |
 | `--timeout <seconds>` | `wait_for` timeout (default: 15) |
 | `--verbose` | Step-by-step detail |
 | `--dry-run` | Parse and validate without executing (refused with `--report-json`: a dry run has no verdict to report) |
@@ -182,33 +182,33 @@ mirroir test --dry-run apps/settings/check-about    # validate without executing
 
 Exit code `0` = all pass, `1` = any failure, `2` = refused arguments (an unknown option is named, never ignored). A skill whose every step was skipped is a failure, and a skill holding a step the parser cannot read (an unknown verb, a malformed `target:`) or cannot use (a `drag:` naming neither end, a `measure:` with no action) is refused before anything runs, `--dry-run` included. A skill holding an AI-only step (`verify`, `remember`, `summarize`, or a `condition`/`repeat` other than the one-line form `condition: visible "X" -> tap: X` / `repeat: until visible "X", max 8 -> swipe: up`) fails with `not evaluated: <step> needs an AI client`: the CLI has no AI to check it, so it never reports that skill as passed.
 
-`mirroir test` only reads `.compiled.json` files, never rewrites them; it writes one only to the path `--compiled-out` names. A compiled file stale for its source, format version or window size is named and the skill runs on live OCR.
+`scaffold-pocket test` only reads `.compiled.json` files, never rewrites them; it writes one only to the path `--compiled-out` names. A compiled file stale for its source, format version or window size is named and the skill runs on live OCR.
 
 ### Compiled Skills
 
 Compile a skill once to capture coordinates and timing. Replay skips OCR for every step with a recorded hint; assertions still re-check the screen, and steps without a hint run live.
 
 ```bash
-mirroir compile apps/settings/check-about        # compile
-mirroir test apps/settings/check-about            # auto-detects .compiled.json
-mirroir test --no-compiled check-about            # force full OCR
+scaffold-pocket compile apps/settings/check-about        # compile
+scaffold-pocket test apps/settings/check-about            # auto-detects .compiled.json
+scaffold-pocket test --no-compiled check-about            # force full OCR
 ```
 
-`mirroir compile` re-records coordinates by running a skill's steps on the device. For a SKILL.md those are the steps in its existing `.compiled.json`, so the first compile of a SKILL.md always happens through an MCP client.
+`scaffold-pocket compile` re-records coordinates by running a skill's steps on the device. For a SKILL.md those are the steps in its existing `.compiled.json`, so the first compile of a SKILL.md always happens through an MCP client.
 
 An AI agent compiles a skill on its first MCP run by calling `record_step` after each step and `save_compiled` at the end. See [Compiled Skills](compiled-skills.md) for details.
 
-Two different files are named `.compiled.json`. The one next to a skill, written by `save_compiled` or `mirroir compile`, is the speed cache `mirroir test` replays. The `<scenario>.compiled.json` next to an `.ios.yaml` in a consumer repo's `.mirroir/` is the screen-drift baseline `mirroir-run` records itself on a passing run; the runner never replays from it, every `ios` block runs live. So `save_compiled` with `emit: true` writes the skill's `.compiled.json` and a `.mirroir/` scenario, never a `.compiled.json` into `.mirroir/`.
+Two different files are named `.compiled.json`. The one next to a skill, written by `save_compiled` or `scaffold-pocket compile`, is the speed cache `scaffold-pocket test` replays. The `<scenario>.compiled.json` next to an `.ios.yaml` in a consumer repo's `.pocket/` is the screen-drift baseline `pocket-run` records itself on a passing run; the runner never replays from it, every `ios` block runs live. So `save_compiled` with `emit: true` writes the skill's `.compiled.json` and a `.pocket/` scenario, never a `.compiled.json` into `.pocket/`.
 
 ### AI-Assisted Diagnosis
 
 When a test step fails, pass `--agent` to get an AI diagnosis of what went wrong and suggested fixes:
 
 ```bash
-mirroir test --agent gpt-5.3 apps/settings/check-about
-mirroir test --agent claude-sonnet-5-5 apps/settings/check-about
-mirroir test --agent ollama:llama3 apps/settings/check-about
-mirroir test --agent embacle apps/settings/check-about
+scaffold-pocket test --agent gpt-5.3 apps/settings/check-about
+scaffold-pocket test --agent claude-sonnet-5-5 apps/settings/check-about
+scaffold-pocket test --agent ollama:llama3 apps/settings/check-about
+scaffold-pocket test --agent embacle apps/settings/check-about
 ```
 
 Built-in agents:
@@ -222,14 +222,14 @@ Built-in agents:
 
 Every `api` agent asks for its diagnosis the same way: one OpenAI-compatible `POST <base_url>/v1/chat/completions`, with the key named by `api_key_env` sent as a bearer token. Anthropic and OpenAI agents refuse to run without that key; Ollama and embacle need none. How a request reaches its agent: Anthropic, OpenAI and Ollama agents always call their own HTTP API. An `embacle` agent whose model is a bare Copilot model id (`embacle` sends `claude-sonnet-5.5`) runs on the embedded embacle runtime when `libembacle` is linked and `agentTransport` is not `"http"`, and over HTTP to `base_url` otherwise. An embacle model in embacle-server's `runner:model` form always goes over HTTP, because the embedded runtime is the Copilot runner only: `embacle:claude` sends `claude:sonnet`, which selects embacle-server's Claude Code runner, so it needs `embacle-server` listening on `http://localhost:3000`. A bare runner name as the model (`claude`, `copilot`, …) means that runner's default model and also goes over HTTP.
 
-Custom agents are defined as YAML profiles in `<cwd>/.mirroir-mcp/agents/<name>.yaml` (project-local) or `~/.mirroir-mcp/agents/<name>.yaml` (global, project-local wins). Pass the file's `<name>` to `--agent`.
+Custom agents are defined as YAML profiles in `<cwd>/.scaffold-pocket/agents/<name>.yaml` (project-local) or `~/.scaffold-pocket/agents/<name>.yaml` (global, project-local wins). Pass the file's `<name>` to `--agent`.
 
 A profile runs in one of two modes:
 
 **`mode: api`** — call a cloud or local OpenAI-compatible chat-completions endpoint:
 
 ```yaml
-# ~/.mirroir-mcp/agents/my-gpt.yaml
+# ~/.scaffold-pocket/agents/my-gpt.yaml
 mode: api
 provider: openai          # anthropic | openai | ollama | embacle
 model: gpt-5.3
@@ -242,7 +242,7 @@ max_tokens: 4096
 **`mode: command`** — run a local CLI process (e.g. an already-authenticated `claude -p` / `copilot -p`, or a custom script). The diagnostic payload is delivered two ways: if any `args` entry contains `${PAYLOAD}`, the JSON payload is substituted there; otherwise it is piped to the command's stdin:
 
 ```yaml
-# ~/.mirroir-mcp/agents/claude-cli.yaml
+# ~/.scaffold-pocket/agents/claude-cli.yaml
 mode: command
 command: claude
 args: ["-p", "${PAYLOAD}"]
@@ -268,7 +268,7 @@ system_prompt: "Diagnose the failed step and reply with JSON."
 
 ```bash
 brew tap dravr-ai/tap && brew trust --tap dravr-ai/tap && brew install embacle
-mirroir test --agent embacle my-skill
+scaffold-pocket test --agent embacle my-skill
 ```
 
 </details>
@@ -283,7 +283,7 @@ The explorer uses a three-layer pattern system to understand iOS apps — the sa
 
 Built-in archetypes: `settings-list`, `dashboard`, `social-feed`, `content-grid`, `conversation-list`, `utility-display`, `detail-form`.
 
-Place custom patterns in `~/.mirroir-mcp/components/` (elements), `~/.mirroir-mcp/recipes/` (screens), or the [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo.
+Place custom patterns in `~/.scaffold-pocket/components/` (elements), `~/.scaffold-pocket/recipes/` (screens), or the [mirroir-skills](https://github.com/jfarcand/mirroir-skills) repo.
 
 #### Vision Indicators
 

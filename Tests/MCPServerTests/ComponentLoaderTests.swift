@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Verifies built-in catalog loading, disk override behavior, and search path ordering.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class ComponentLoaderTests: XCTestCase {
 
@@ -105,8 +106,8 @@ final class ComponentLoaderTests: XCTestCase {
             "Should include at least local and global search paths")
 
         let pathStrings = paths.map { $0.path }
-        XCTAssertTrue(pathStrings.contains { $0.contains(".mirroir-mcp/components") },
-            "Should include .mirroir-mcp/components in search paths")
+        XCTAssertTrue(pathStrings.contains { $0.contains(".scaffold-pocket/components") },
+            "Should include .scaffold-pocket/components in search paths")
     }
 
     func testSearchPathsIncludeSkillsRepo() {
@@ -130,13 +131,13 @@ final class ComponentLoaderTests: XCTestCase {
         let paths = ComponentLoader.searchPaths()
         let pathStrings = paths.map { $0.path }
         let home = ("~" as NSString).expandingTildeInPath
-        let expected = home + "/.mirroir-mcp/skills/patterns/elements"
+        let expected = home + "/.scaffold-pocket/skills/patterns/elements"
 
-        // The documented install (`git clone ... ~/.mirroir-mcp/skills`) drops
+        // The documented install (`git clone ... ~/.scaffold-pocket/skills`) drops
         // element patterns under the home skills dir; without this path they were
         // never discovered.
         XCTAssertTrue(pathStrings.contains(expected),
-            "Should include home-rooted .mirroir-mcp/skills/patterns/elements")
+            "Should include home-rooted .scaffold-pocket/skills/patterns/elements")
     }
 
     // MARK: - Catalog Completeness

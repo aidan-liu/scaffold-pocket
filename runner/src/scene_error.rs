@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -76,7 +77,7 @@ pub enum SceneError {
     /// The block passed, yet its report carries no entry for this scene. A
     /// scene with no verdict proved nothing, so the pass is refused.
     #[error(
-        "scene step {index} (`{skill}`) passed its block but mirroir-mcp reported no verdict for it; a scene with no report is not a pass"
+        "scene step {index} (`{skill}`) passed its block but scaffold-pocket reported no verdict for it; a scene with no report is not a pass"
     )]
     NotReported {
         /// Index of the `scene:` step, as the scenario file reads.
@@ -90,7 +91,7 @@ pub enum SceneError {
     BlankDecider,
 
     /// A relative decider program, joined onto the scenario's directory, is
-    /// not UTF-8 and cannot be written into mirroir-mcp's block text.
+    /// not UTF-8 and cannot be written into scaffold-pocket's block text.
     #[error(
         "the scene decider resolves to `{}`, which is not UTF-8 and cannot be written into the ios block",
         path.display()

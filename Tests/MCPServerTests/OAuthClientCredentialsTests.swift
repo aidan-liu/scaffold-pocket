@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -17,7 +18,7 @@
 // ABOUTME: Covers client_secret_basic and client_secret_post, the 401 Basic challenge, resource and scope, and revocation.
 
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class OAuthClientCredentialsTests: XCTestCase {
 
@@ -110,7 +111,7 @@ final class OAuthClientCredentialsTests: XCTestCase {
         let response = fixture.post(OAuthMetadata.tokenPath, ["grant_type": "client_credentials"],
                                     headers: ["authorization": OAuthTestServer.basic(machine.id, "wrong")], origin: nil)
         XCTAssertEqual(response.status, 401)
-        XCTAssertEqual(response.headers["WWW-Authenticate"], "Basic realm=\"mirroir\"")
+        XCTAssertEqual(response.headers["WWW-Authenticate"], "Basic realm=\"Scaffold Pocket\"")
         XCTAssertEqual(try OAuthTestServer.error(response), "invalid_client")
     }
 
@@ -206,7 +207,7 @@ final class OAuthClientCredentialsTests: XCTestCase {
     }
 
     func testAnUnknownTokenIsAnsweredOKAndAnotherClientsIsRefused() throws {
-        XCTAssertEqual(revoke("mirroir_at_unknown").status, 200)
+        XCTAssertEqual(revoke("pocket_at_unknown").status, 200)
         let issued = try OAuthTestServer.json(fixture.exchange(try fixture.code()))
         let response = revoke(try XCTUnwrap(issued["access_token"] as? String))
         XCTAssertEqual(response.status, 400)

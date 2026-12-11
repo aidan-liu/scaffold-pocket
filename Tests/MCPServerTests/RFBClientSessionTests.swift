@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -19,7 +20,7 @@
 import CoreGraphics
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class RFBClientSessionTests: XCTestCase {
 
@@ -226,10 +227,10 @@ final class RFBClientSessionTests: XCTestCase {
         let client = RFBTranscript(transport: transport)
         stream.publish(try ViewerFixtures.frame(sequence: 1))
         _ = try client.handshakeToken()
-        transport.deliver(encodings([RFBEncoding.raw, RFBEncoding.desktopName, RFBEncoding.mirroirStatus]))
+        transport.deliver(encodings([RFBEncoding.raw, RFBEncoding.desktopName, RFBEncoding.pocketStatus]))
         transport.deliver(request(incremental: false))
         let first = try client.update()
-        XCTAssertTrue(first.contains { $0.encoding == RFBEncoding.mirroirStatus })
+        XCTAssertTrue(first.contains { $0.encoding == RFBEncoding.pocketStatus })
 
         let driving = DispatchSemaphore(value: 0)
         let release = DispatchSemaphore(value: 0)
@@ -244,9 +245,9 @@ final class RFBClientSessionTests: XCTestCase {
         release.signal()
         let name = rects.first { $0.encoding == RFBEncoding.desktopName }.map { String(decoding: $0.payload, as: UTF8.self) }
         XCTAssertEqual(name, "iPhone — agent driving")
-        let status = try XCTUnwrap(rects.first { $0.encoding == RFBEncoding.mirroirStatus })
-        XCTAssertTrue(try JSONDecoder().decode(RFBMirroirStatus.self, from: Data(status.payload)).agentDriving)
-        XCTAssertEqual(ViewerHub.desktopName(for: RFBMirroirStatus(
+        let status = try XCTUnwrap(rects.first { $0.encoding == RFBEncoding.pocketStatus })
+        XCTAssertTrue(try JSONDecoder().decode(RFBPocketStatus.self, from: Data(status.payload)).agentDriving)
+        XCTAssertEqual(ViewerHub.desktopName(for: RFBPocketStatus(
             agentDriving: false, hostFocusBorrowed: false, dragMode: .handback, paused: true, inputRefusal: nil)),
             "iPhone — paused")
     }
@@ -303,7 +304,7 @@ final class RFBClientSessionTests: XCTestCase {
         _ = try client.handshakeToken()
         // One read, as the page sends them: joining asks a keyframe, and the
         // full refresh right behind it must not ask a second.
-        transport.deliver(encodings([RFBEncoding.openH264, RFBEncoding.raw, RFBEncoding.mirroirStatus])
+        transport.deliver(encodings([RFBEncoding.openH264, RFBEncoding.raw, RFBEncoding.pocketStatus])
                           + request(incremental: false))
         let first = try client.update()
         let video = try XCTUnwrap(first.first { $0.encoding == RFBEncoding.openH264 })
@@ -332,7 +333,7 @@ final class RFBClientSessionTests: XCTestCase {
         stream.publish(try ViewerFixtures.frame(sequence: 1))
         _ = try client.handshakeToken()
         transport.holdsCompletions = true
-        transport.deliver(encodings([RFBEncoding.openH264, RFBEncoding.raw, RFBEncoding.mirroirStatus]))
+        transport.deliver(encodings([RFBEncoding.openH264, RFBEncoding.raw, RFBEncoding.pocketStatus]))
         _ = try client.update()
         let encoder = try XCTUnwrap(encoders.made)
         let asked = encoder.keyframeRequests

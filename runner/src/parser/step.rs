@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: SkillStep enum + step argument types — port of mirroir's SwiftParser grammar.
+// ABOUTME: SkillStep enum + step argument types — port of Scaffold Pocket's SwiftParser grammar.
 // ABOUTME: Externally tagged so YAML `- launch: "App"` deserializes via the key name as the discriminator.
 
 use std::collections::BTreeMap;
@@ -35,7 +36,7 @@ pub use crate::parser::step_process_args::{
 pub use crate::parser::step_scene_args::SceneArgs;
 pub use crate::parser::step_web_args::{AssertArgs, TapArgs, TypeArgs, WaitForArgs};
 
-/// The grammar mirroir emits and mirroir-run replays.
+/// The grammar Scaffold Pocket emits and pocket-run replays.
 ///
 /// Externally tagged: each step's YAML representation is a single-key map where
 /// the key names the variant (`launch`, `tap`, `spawn`, `judge`, …). A key
@@ -43,7 +44,7 @@ pub use crate::parser::step_web_args::{AssertArgs, TapArgs, TypeArgs, WaitForArg
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 #[serde(rename_all = "snake_case")]
 pub enum SkillStep {
-    // ── mirroir SkillStep variants (Sources/mirroir-mcp/SkillParser.swift) ──
+    // ── Scaffold Pocket SkillStep variants (Sources/scaffold-pocket/SkillParser.swift) ──
     /// `- launch: "Expo Go"` — launch an app by name.
     Launch(String),
     /// `- tap: "Email"` or `- tap: { label, last?, timeout_s? }`.
@@ -91,7 +92,7 @@ pub enum SkillStep {
     /// `- condition: { if_visible, then, else? }`.
     Condition(ConditionArgs),
 
-    // ── runner extensions (forward-compat — mirroir parses as .skipped) ──
+    // ── runner extensions (forward-compat — Scaffold Pocket parses as .skipped) ──
     /// `- spawn: { id, from?: SAMPLE.md, command?, ... }` — process target.
     Spawn(SpawnArgs),
     /// `- wait_port: { port, timeout_s, expect? }` — process target.
@@ -117,7 +118,7 @@ pub enum SkillStep {
 
 /// Marker type for step verbs whose YAML form carries no arguments.
 ///
-/// Accepts either `null` (the mirroir convention — `home: null`, `shake: null`)
+/// Accepts either `null` (the Scaffold Pocket convention — `home: null`, `shake: null`)
 /// or an empty mapping `{}`. Any other shape is rejected at parse time.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct NullValue {}
@@ -176,7 +177,7 @@ impl<'de> Deserialize<'de> for PressKeyArgs {
 pub struct ScrollToArgs {
     /// The text label to scroll to.
     pub label: String,
-    /// Where the content to reveal lies — defaults to `"down"`, mirroir's
+    /// Where the content to reveal lies — defaults to `"down"`, Scaffold Pocket's
     /// default: `scroll_to` looks further down the page.
     pub direction: String,
     /// Maximum number of scroll attempts before failing — defaults to `10`.
@@ -225,7 +226,7 @@ fn default_max_scrolls() -> u32 {
     10
 }
 
-/// Arguments for `measure`. `action` is a `type:value` string per mirroir's
+/// Arguments for `measure`. `action` is a `type:value` string per Scaffold Pocket's
 /// `docs/tools.md` (e.g. `"tap:Label"`, `"press_key:return"`,
 /// `"wait_visible:streaming-caret"`).
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
@@ -298,7 +299,7 @@ pub struct TargetArgs {
     /// For `kind: web`, the starting URL.
     #[serde(default)]
     pub url: Option<String>,
-    /// For `kind: ios`, the application identifier (mirroir-mcp delegates).
+    /// For `kind: ios`, the application identifier (scaffold-pocket delegates).
     #[serde(default)]
     pub app: Option<String>,
 }
@@ -316,9 +317,9 @@ pub enum TargetKind {
     /// HTTP surface — its work is carried by `http:` steps, which need no
     /// `target:`.
     Http,
-    /// iOS surface delegated to mirroir-mcp.
+    /// iOS surface delegated to scaffold-pocket.
     Ios,
-    /// macOS app surface (mirroir-mcp existing target).
+    /// macOS app surface (scaffold-pocket existing target).
     Macos,
 }
 
@@ -327,10 +328,10 @@ impl TargetKind {
     /// executor for a scenario that declares it.
     ///
     /// `web` compiles to one Playwright invocation; `ios` is handed, as one
-    /// block, to `mirroir-mcp test`, which drives the device from Swift —
+    /// block, to `scaffold-pocket test`, which drives the device from Swift —
     /// on a macOS host only, which the plan checks separately.
     ///
-    /// `macos` windows are driven by `mirroir-mcp test` directly. `process`
+    /// `macos` windows are driven by `scaffold-pocket test` directly. `process`
     /// and `http` name no executor either: that work lives in `spawn:` /
     /// `kill:` / `http:` steps, which dispatch in Rust and read nothing from a
     /// `target:`, so declaring one as a surface names something nothing here

@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -18,7 +19,7 @@
 
 import XCTest
 import HelperLib
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class CIMDTests: XCTestCase {
 
@@ -55,7 +56,7 @@ final class CIMDTests: XCTestCase {
         XCTAssertNotNil(try? CIMDDocument.checkURL(Self.url).get())
         XCTAssertNotNil(try? CIMDDocument.checkURL("https://app.example.com/client.json?v=2").get())
         XCTAssertTrue(CIMDDocument.isMetadataDocumentID(Self.url))
-        XCTAssertFalse(CIMDDocument.isMetadataDocumentID("mirroir-dcr-1"))
+        XCTAssertFalse(CIMDDocument.isMetadataDocumentID("pocket-dcr-1"))
     }
 
     func testURLsThatAreNeverFetched() {
@@ -197,7 +198,7 @@ final class CIMDTests: XCTestCase {
 
     func testThePendingCapDoesNotHoldBackAnOwnerApprovedDocument() throws {
         for index in 0..<TimingConstants.oauthMaxPendingRegistrationsPerAddress {
-            var pending = OAuthTestServer.publicClient(id: "mirroir-dcr-\(index)", redirects: [Self.callback])
+            var pending = OAuthTestServer.publicClient(id: "pocket-dcr-\(index)", redirects: [Self.callback])
             pending.expiresAt = fixture.clock.now + 3_600
             try fixture.context.clients.add(pending)
         }

@@ -1,10 +1,10 @@
 # Testing
 
-How iPhone Mirroir MCP achieves reliable CI testing without a physical iPhone.
+How Scaffold Pocket achieves reliable CI testing without a physical iPhone.
 
 ## The Problem
 
-iPhone Mirroir MCP controls a real iPhone through macOS iPhone Mirroring — an app that streams the iPhone display and forwards touch/keyboard input over AirPlay + Bluetooth LE. Every core feature (screenshots, OCR, tap, swipe, menu traversal) depends on a live mirroring session with a physical device.
+Scaffold Pocket controls a real iPhone through macOS iPhone Mirroring — an app that streams the iPhone display and forwards touch/keyboard input over AirPlay + Bluetooth LE. Every core feature (screenshots, OCR, tap, swipe, menu traversal) depends on a live mirroring session with a physical device.
 
 CI runners have no iPhones. Testing the install-and-run path without hardware requires a different approach.
 
@@ -36,7 +36,7 @@ A `## Simulator` block in APP.md is parsed by `SimulatorSpecParser` into a typed
 The MCP server discovers the mirroring app by bundle ID. One environment variable controls this:
 
 ```
-MIRROIR_BUNDLE_ID=com.jfarcand.FakeMirroring
+SCAFFOLD_POCKET_BUNDLE_ID=com.jfarcand.FakeMirroring
 ```
 
 When unset, it defaults to `com.apple.ScreenContinuity` — the real app. This is the same `EnvConfig` system used for all runtime configuration (timing constants, keyboard parameters, etc.), so there is no test-only code path in production.
@@ -87,13 +87,13 @@ The packaging script creates the standard `Contents/MacOS/` + `Contents/Info.pli
 
 ### Unit Tests (`scripts/unit-tests.sh`)
 
-Run without any external dependencies, and without the developer's own configuration: the script points the home directory at a throwaway folder and loads no `settings.json`, so `~/.mirroir-mcp` and a project-local settings file cannot change a result. It makes one pass per test runner (`xctest`, then `swift-testing`), because the two deadlock in one invocation; anything after the runner name goes to `swift test`. With no options, the XCTest pass runs one `xctest` process per test class, as many at once as the Mac has cores; the swift-testing pass runs serially. Three test targets:
+Run without any external dependencies, and without the developer's own configuration: the script points the home directory at a throwaway folder and loads no `settings.json`, so `~/.scaffold-pocket` and a project-local settings file cannot change a result. It makes one pass per test runner (`xctest`, then `swift-testing`), because the two deadlock in one invocation; anything after the runner name goes to `swift test`. With no options, the XCTest pass runs one `xctest` process per test class, as many at once as the Mac has cores; the swift-testing pass runs serially. Three test targets:
 
 | Target | Tests | What It Validates |
 |--------|-------|-------------------|
 | `HelperLibTests` | Key maps, layout mapper, permission policy, tap point calculator, grid overlay, MCP protocol types | Shared library logic |
 | `MCPServerTests` | JSON-RPC dispatch, tool registration, permission enforcement, protocol negotiation, edge classification, vision describer mode resolution, embacle FFI integration | MCP server behavior using protocol-based test doubles |
-| `TestRunnerTests` | Skill parsing, step execution, element matching, recording → scenario, event classification, JUnit/console reporters | Test runner (`mirroir test`) and recorder (`mirroir record`) |
+| `TestRunnerTests` | Skill parsing, step execution, element matching, recording → scenario, event classification, JUnit/console reporters | Test runner (`scaffold-pocket test`) and recorder (`scaffold-pocket record`) |
 
 Unit tests use **protocol-based dependency injection** — protocols (`WindowBridging`/`MenuActionCapable`, `InputProviding`, `ScreenCapturing`, `ScreenRecording`, `ScreenDescribing`, `ExplorationStrategy`, `ComponentClassifying`) have stub implementations for test isolation. See `Tests/MCPServerTests/TestDoubles.swift`.
 
@@ -124,7 +124,7 @@ The FakeMirroring smoke tests within `FakeMirroringIntegrationTests` are the fou
 | `testDescribeScreen` | Vision OCR detects "settings", "general", "9:41" in the captured screenshot |
 | `testOCRCoordinateAccuracy` | All OCR tap coordinates fall within window bounds with ≥0.5 confidence |
 
-Because the broader suites drive the APP.md scene graph, CI must clone `mirroir-skills` as a sibling and symlink it into `.mirroir-mcp/skills` so FakeMirroring loads the Settings (and other) AppPacks — without it every integration test lands on an empty screen.
+Because the broader suites drive the APP.md scene graph, CI must clone `mirroir-skills` as a sibling and symlink it into `.scaffold-pocket/skills` so FakeMirroring loads the Settings (and other) AppPacks — without it every integration test lands on an empty screen.
 
 **Ref:** `Tests/IntegrationTests/FakeMirroringIntegrationTests.swift`, `Tests/IntegrationTests/`
 
@@ -135,46 +135,46 @@ Exercise the **installed binary** via JSON-RPC over stdio:
 ```bash
 # MCP initialize — verifies server starts and responds
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-  | .build/release/mirroir-mcp 2>/dev/null \
-  | python3 -c "..." # assert serverInfo.name == 'mirroir-mcp'
+  | .build/release/scaffold-pocket 2>/dev/null \
+  | python3 -c "..." # assert serverInfo.name == 'scaffold-pocket'
 
 # MCP tools/call screenshot — verifies full pipeline (binary → AX → screencapture → base64)
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n...' \
-  | .build/release/mirroir-mcp --dangerously-skip-permissions 2>/dev/null \
+  | .build/release/scaffold-pocket --dangerously-skip-permissions 2>/dev/null \
   | python3 -c "..." # assert response contains image content block
 ```
 
 These tests prove the installed binary (from any install path) can discover FakeMirroring, capture its window, and return a valid screenshot through the MCP protocol.
 
-### mirroir-run → mirroir-mcp (CI workflow)
+### pocket-run → scaffold-pocket (CI workflow)
 
 The `Build` workflow's macOS job, with FakeMirroring already running, also installs the Rust
-toolchain, builds `mirroir-run`, and runs `runner/samples/ios-fixture` with `MIRROIR_MCP_BIN`
-pointing at the release `mirroir-mcp`. The scenario is one `target: { kind: ios }` block plus a
+toolchain, builds `pocket-run`, and runs `runner/samples/ios-fixture` with `SCAFFOLD_POCKET_BIN`
+pointing at the release `scaffold-pocket`. The scenario is one `target: { kind: ios }` block plus a
 `cross_surface:` step that compares the block's live OCR capture against committed expected
-text. The step fails unless the log shows the hand-off to mirroir-mcp, the capture being
+text. The step fails unless the log shows the hand-off to scaffold-pocket, the capture being
 written, the pairwise comparison, and `verdict=pass`, so a skipped block cannot pass as green.
-It also requires mirroir-mcp's `capture: sck=N fallback=0` summary (N ≥ 1): a capture that fell
+It also requires scaffold-pocket's `capture: sck=N fallback=0` summary (N ≥ 1): a capture that fell
 back to the `screencapture` CLI fails the lane. The step is bounded by `timeout-minutes`, and
-mirroir-run itself kills a block that outlives the budget its steps earn.
+pocket-run itself kills a block that outlives the budget its steps earn.
 It is the one lane where the Swift and Rust sides of that boundary run together; the report
 format itself is also pinned by `PlaywrightReportWriterTests` against the fixture the runner's
 ingest tests read. See [Web and iOS in one scenario](web-and-ios.md).
 
 Two more steps hold the emitter to the runner. The first pipes JSON-RPC into the release
-`mirroir-mcp` to run `generate_skill(action: "explore", app_name: "Clock", emit: true)` against
+`scaffold-pocket` to run `generate_skill(action: "explore", app_name: "Clock", emit: true)` against
 the Clock pack on FakeMirroring, writing into a scratch consumer repo under `$RUNNER_TEMP`. The
 budget is small (depth 2, 4 screens, 120 s), the seed is fixed, and
-`MIRROIR_COMPONENT_DETECTION=heuristic`, `MIRROIR_AGENT_TRANSPORT=http` and
-`MIRROIR_SCREEN_DESCRIBER_MODE=ocr` keep models out of the walk. It fails on an error result, a
-result with no emitted `.mirroir/` leg, a tree with no `tap:` step, or a flow that does not open
+`SCAFFOLD_POCKET_COMPONENT_DETECTION=heuristic`, `SCAFFOLD_POCKET_AGENT_TRANSPORT=http` and
+`SCAFFOLD_POCKET_SCREEN_DESCRIBER_MODE=ocr` keep models out of the walk. It fails on an error result, a
+result with no emitted `.pocket/` leg, a tree with no `tap:` step, or a flow that does not open
 `reset_app: "Clock"` then `launch: "Clock"` — that pair, not the lane, returns Clock to its root
 before each replay. It also confirms no server of that binary is still holding
-ScreenCaptureKit's per-binary slot. The second runs `mirroir-run --sample` on the emitted
+ScreenCaptureKit's per-binary slot. The second runs `pocket-run --sample` on the emitted
 `apps/clock/`. It requires the hand-off, `verdict=pass` and `capture: sck=N fallback=0`, plus
-one mirroir-mcp `Steps — PASSED: N, FAILED: 0, NOT EVALUATED: 0, SKIPPED: 0` summary per
+one scaffold-pocket `Steps — PASSED: N, FAILED: 0, NOT EVALUATED: 0, SKIPPED: 0` summary per
 scenario, with the PASSED counts summing to the emitted step count (the opening `target:` and
-`reset_app:` included, since mirroir-mcp executes both; the own-app reset needs no
+`reset_app:` included, since scaffold-pocket executes both; the own-app reset needs no
 `--confirm-destructive`). It also checks that the rendered `ios-block.yaml` files carried a
 `reset_app:`, a `tap:` and a `wait_for:` across the bridge. The emitted tree and both logs are
 uploaded as the `clock-emit-contract` artifact.
@@ -184,7 +184,7 @@ uploaded as the `clock-emit-contract` artifact.
 Whether a session is live or blocked is read from the iPhone Mirroring window's Accessibility tree: "iPhone in Use", "Timed Out", "Connection Paused", a Touch ID sheet. None of these screens can be produced on demand in a test run, so the tests replay captures of the real window:
 
 ```bash
-mirroir-mcp ax-capture connection-interrupted --out Tests/Fixtures/mirroring-ax/macos-26.5-en
+scaffold-pocket ax-capture connection-interrupted --out Tests/Fixtures/mirroring-ax/macos-26.5-en
 ```
 
 The command is read-only. It writes `<name>.axwindow.json`: the exact tree the session-state check reads, tagged with the macOS version and build, the app's version, and the Mac's language (with the app's strings in that language, so a French capture replays on an English CI runner). It also records what the binary made of the window, a state and a move. `--watch <seconds>` writes one numbered file per distinct window, for screens that pass too fast to catch by hand.
@@ -198,15 +198,15 @@ Before committing a capture:
 
 ## CI Workflow: `installers.yml`
 
-Three parallel jobs test each installation method end-to-end on `macos-15` runners. Each job installs the embacle FFI dependency (`brew install embacle-ffi`, symlink `libembacle.a`), clones `mirroir-skills` as a sibling and symlinks it into `.mirroir-mcp/skills` so FakeMirroring has AppPacks to load, then runs the full `IntegrationTests` target. After building, the workflow verifies the FFI is statically linked (`nm .build/release/mirroir-mcp | grep embacle_init`).
+Three parallel jobs test each installation method end-to-end on `macos-15` runners. Each job installs the embacle FFI dependency (`brew install embacle-ffi`, symlink `libembacle.a`), clones `mirroir-skills` as a sibling and symlinks it into `.scaffold-pocket/skills` so FakeMirroring has AppPacks to load, then runs the full `IntegrationTests` target. After building, the workflow verifies the FFI is statically linked (`nm .build/release/scaffold-pocket | grep embacle_init`).
 
-### Job 1: `source-install` — mirroir.sh
+### Job 1: `source-install` — scaffold-pocket.sh
 
 Tests the one-line installer script that users run after cloning.
 
 ```
 install embacle-ffi → clone+symlink mirroir-skills →
-  ./mirroir.sh → verify embacle FFI linked → build FakeMirroring → launch →
+  ./scaffold-pocket.sh → verify embacle FFI linked → build FakeMirroring → launch →
   swift test --filter IntegrationTests →
   MCP initialize → MCP tools/call screenshot
 ```
@@ -218,7 +218,7 @@ Tests the Homebrew installation path using a local tap.
 ```
 install embacle-ffi → clone+symlink mirroir-skills →
   git archive tarball → brew tap-new local/test →
-  generate formula with file:// URL (depends_on embacle-ffi) → brew install local/test/mirroir-mcp →
+  generate formula with file:// URL (depends_on embacle-ffi) → brew install local/test/scaffold-pocket →
   build FakeMirroring → launch →
   swift test --filter IntegrationTests →
   MCP initialize → MCP tools/call screenshot
@@ -240,7 +240,7 @@ install embacle-ffi → clone+symlink mirroir-skills →
 
 | Checkpoint | source-install | homebrew-install | npx-install |
 |-----------|---------------|-----------------|-------------|
-| Binary builds from source | `mirroir.sh` | Homebrew formula `swift build` | Direct `swift build` |
+| Binary builds from source | `scaffold-pocket.sh` | Homebrew formula `swift build` | Direct `swift build` |
 | embacle FFI statically linked | `nm … grep embacle_init` | `nm … grep embacle_init` | `nm … grep embacle_init` |
 | Binary location correct | `.build/release/` | `/opt/homebrew/bin/` | `npm/bin/` |
 | Process discovery works | Integration test | Integration test | Integration test |
@@ -260,14 +260,14 @@ swift build -c release --product FakeMirroring
 open .build/release/FakeMirroring.app
 
 # 2. Run integration tests
-MIRROIR_BUNDLE_ID=com.jfarcand.FakeMirroring \
+SCAFFOLD_POCKET_BUNDLE_ID=com.jfarcand.FakeMirroring \
 swift test --filter IntegrationTests
 ```
 
 FakeMirroring needs APP.md AppPacks to render scenes. It auto-discovers a `mirroir-skills/patterns/apps` directory sibling to the workspace, or you can point it explicitly:
 
 ```bash
-MIRROIR_SKILLS_PATH=/path/to/mirroir-skills/patterns/apps \
+SCAFFOLD_POCKET_SKILLS_PATH=/path/to/mirroir-skills/patterns/apps \
 open .build/release/FakeMirroring.app
 ```
 

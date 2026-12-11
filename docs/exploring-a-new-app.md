@@ -1,6 +1,6 @@
 # Exploring a New App
 
-A step-by-step checklist for onboarding a new iOS app to mirroir-mcp so the explorer can produce useful skills on the first run instead of wandering.
+A step-by-step checklist for onboarding a new iOS app to scaffold-pocket so the explorer can produce useful skills on the first run instead of wandering.
 
 This page is a **playbook**. The deep references it points at:
 
@@ -14,13 +14,13 @@ This page is a **playbook**. The deep references it points at:
 
 ```bash
 # iPhone Mirroring connected?
-mcp__mirroir__status
+mcp__pocket__status
 
 # App launches via Spotlight under the name you'll use? Localized matters —
 # "Settings" finds "Réglages" on a French iPhone, "Helix" might map to
 # "Helix Vidéotron" or "Helix Tv".
-mcp__mirroir__launch_app(name: "<TheName>")
-mcp__mirroir__describe_screen   # confirm we landed in the app, not stuck on Spotlight
+mcp__pocket__launch_app(name: "<TheName>")
+mcp__pocket__describe_screen   # confirm we landed in the app, not stuck on Spotlight
 ```
 
 If launch_app fails or lands on Spotlight, fix that first — explore depends on a clean cold launch. The localized name you discover here is the value to use everywhere downstream (`app:` in APP.md, `name:` in `reset_app`, etc.).
@@ -29,8 +29,8 @@ If launch_app fails or lands on Spotlight, fix that first — explore depends on
 
 Location options (loader walks all three):
 
-- `<cwd>/.mirroir-mcp/skills/patterns/apps/<AppName>/APP.md`
-- `~/.mirroir-mcp/skills/patterns/apps/<AppName>/APP.md`
+- `<cwd>/.scaffold-pocket/skills/patterns/apps/<AppName>/APP.md`
+- `~/.scaffold-pocket/skills/patterns/apps/<AppName>/APP.md`
 - `<cwd>/../mirroir-skills/patterns/apps/<AppName>/APP.md`  *(canonical for shared patterns)*
 
 Minimal viable APP.md:
@@ -77,7 +77,7 @@ Tip: if you're unsure about Tabs, run `describe_screen` on the app's home, write
 
 ## 3. Permissions and per-app rules
 
-Global / blocked apps live in `~/.mirroir-mcp/permissions.json`. Confirm:
+Global / blocked apps live in `~/.scaffold-pocket/permissions.json`. Confirm:
 
 ```json
 {
@@ -106,9 +106,9 @@ If a UI primitive doesn't match an existing component, write one — format and 
 ## 5. Baseline state capture
 
 ```bash
-mcp__mirroir__press_home
-mcp__mirroir__launch_app(name: "<TheName>")
-mcp__mirroir__describe_screen   # save this as your "expected home screen"
+mcp__pocket__press_home
+mcp__pocket__launch_app(name: "<TheName>")
+mcp__pocket__describe_screen   # save this as your "expected home screen"
 ```
 
 Note element count and the labels you'd expect the explorer to find. After running explore, compare. Discrepancies usually mean APP.md tabs are wrong or a component is missing.
@@ -122,7 +122,7 @@ Note element count and the labels you'd expect the explorer to find. After runni
 - ✅ `"Find a movie in On Demand and start playback"`
 
 ```bash
-mcp__mirroir__generate_skill(
+mcp__pocket__generate_skill(
   action: "explore",
   app_name: "HelixVideotron",
   goal: "Browse live TV channels and play one",
@@ -134,11 +134,11 @@ mcp__mirroir__generate_skill(
 
 ## 7. (Optional) compile a skill for fast replay
 
-`record_step` is not an interactive flow recorder (that is `mirroir record`). It is the compilation hook: while an AI agent executes an existing skill step by step, it calls `record_step` after each step with the observed coordinates, timing, and match data, and then `save_compiled` writes a `.compiled.json` next to the source skill. The compiled artifact lets future runs replay deterministically instead of re-driving the AI. `save_compiled` with `emit: true` (and `output_dir`, the consumer repo root) also writes the walk as the iOS leg under `.mirroir/apps/<app>/`, as `generate_skill … emit=true` does; the skill must open with `launch:`. See [compiled-skills.md](compiled-skills.md). (For a raw screen-capture video of a run, use `start_recording` / `stop_recording` instead — those produce a `.mov`, not skill steps.)
+`record_step` is not an interactive flow recorder (that is `scaffold-pocket record`). It is the compilation hook: while an AI agent executes an existing skill step by step, it calls `record_step` after each step with the observed coordinates, timing, and match data, and then `save_compiled` writes a `.compiled.json` next to the source skill. The compiled artifact lets future runs replay deterministically instead of re-driving the AI. `save_compiled` with `emit: true` (and `output_dir`, the consumer repo root) also writes the walk as the iOS leg under `.pocket/apps/<app>/`, as `generate_skill … emit=true` does; the skill must open with `launch:`. See [compiled-skills.md](compiled-skills.md). (For a raw screen-capture video of a run, use `start_recording` / `stop_recording` instead — those produce a `.mov`, not skill steps.)
 
 ## When something goes wrong
 
-- **App launches but explorer reports "Spotlight still visible"** — `launchApp` race; the `searchResultsPopulateUs` setting (env var `MIRROIR_SEARCH_RESULTS_POPULATE_US`) bumps the wait. See [troubleshooting.md](troubleshooting.md).
+- **App launches but explorer reports "Spotlight still visible"** — `launchApp` race; the `searchResultsPopulateUs` setting (env var `SCAFFOLD_POCKET_SEARCH_RESULTS_POPULATE_US`) bumps the wait. See [troubleshooting.md](troubleshooting.md).
 - **Wrong app dismissed during reset_before_explore** — re-confirm `app:` matches the launch name; `AppSwitcherDismissal` fails closed when OCR can't disambiguate, so you'll get a clear error rather than a silent wrong dismissal.
 - **Explorer ignores the tabs you declared** — check OCR output for the tab labels; ordinal fallback only fires when text matching fails. The explorer also restricts edge sampling to the declared `## Tab Layout` band.
 - **Taps land above buttons in non-grid toolbars** — `TapPointCalculator`'s icon-row offset was over-eager on horizontal toolbars; the uniform-spacing gate fixes it. If it still happens, capture the OCR row and file an issue with x positions.

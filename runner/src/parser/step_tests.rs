@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -132,8 +133,8 @@ target:
 }
 
 /// `web` is the one surface a `target:` can declare here — it compiles to
-/// Playwright and `ios` to one `mirroir-mcp test`. `macos` windows are
-/// `mirroir-mcp test`'s directly, and `process` and `http` name no executor
+/// Playwright and `ios` to one `scaffold-pocket test`. `macos` windows are
+/// `scaffold-pocket test`'s directly, and `process` and `http` name no executor
 /// of their own: their work is dispatched by `spawn:` / `http:` steps,
 /// which need no `target:` at all.
 #[test]

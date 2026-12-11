@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -93,7 +94,7 @@ fn measure_target(args: &MeasureArgs) -> Result<(Option<SkillStep>, String)> {
     }
 }
 
-/// Parse a `measure.action` in mirroir's `<verb>:<value>` shorthand into the
+/// Parse a `measure.action` in Scaffold Pocket's `<verb>:<value>` shorthand into the
 /// [`SkillStep`] it names, so the action reuses the same emitter every other
 /// step goes through.
 fn measure_action_step(measure_name: &str, action: &str) -> Result<SkillStep> {

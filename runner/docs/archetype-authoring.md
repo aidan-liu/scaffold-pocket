@@ -1,6 +1,6 @@
 # Authoring Archetype Packs
 
-> See the [`.mirroir/` user reference](./mirroir-dotfile.md) for the consumer side.
+> See the [`.pocket/` user reference](./pocket-dotfile.md) for the consumer side.
 
 This page is the reference for **pack authors** — folks publishing
 archetypes for use across multiple consumer repos.
@@ -36,8 +36,8 @@ A pack repo carries **one archetype tree per commit**:
 ```
 
 There are **no in-tree version directories**. `INDEX.md`'s `pack_version`
-names the version: `mirroir-run pack install <repo> [--ref <branch-or-tag>]`
-installs the fetched commit at `~/.mirroir/skills/<pack>/<pack_version>/`,
+names the version: `pocket-run pack install <repo> [--ref <branch-or-tag>]`
+installs the fetched commit at `~/.pocket/skills/<pack>/<pack_version>/`,
 one directory per installed version. A git tag is optional provenance (the
 lockfile records it when `HEAD` sits on one); it does not pick the version.
 
@@ -136,7 +136,7 @@ Compose substitutes the yaml block on every consumer's `.build/` output.
 
 ## Scenarios
 
-One yaml file per flow under `scenarios/`. Standard mirroir-run scenario
+One yaml file per flow under `scenarios/`. Standard pocket-run scenario
 format. Use `${VAR}` for instance-supplied values.
 
 ```yaml
@@ -168,13 +168,13 @@ Consumers update by installing the new version beside the old one and
 re-locking:
 
 ```bash
-mirroir-run pack install https://github.com/<owner>/<pack-repo>
-mirroir-run            # default mode regenerates mirroir.lock
+pocket-run pack install https://github.com/<owner>/<pack-repo>
+pocket-run            # default mode regenerates pocket.lock
 ```
 
 A floating ref (`@v1`) resolves to the highest installed `1.x.x`, so the
-plan picks the new version up without editing `mirroir.yaml`; an exact pin
-(`@1.0.0`) is bumped in `mirroir.yaml`.
+plan picks the new version up without editing `pocket.yaml`; an exact pin
+(`@1.0.0`) is bumped in `pocket.yaml`.
 
 ## Semver discipline
 
@@ -192,8 +192,8 @@ Two paths:
 1. **Smoke against a known instance.** Maintain a sample consumer config
    in the pack repo's `tests/` and run it against a representative
    target.
-2. **Compose-only against a fixture.** Build a minimal `.mirroir/`
-   tree in a tempdir, point at the pack, run `mirroir-run --compose-only`.
+2. **Compose-only against a fixture.** Build a minimal `.pocket/`
+   tree in a tempdir, point at the pack, run `pocket-run --compose-only`.
    Assert the composed output looks right.
 
 Pack-side automated testing convention is **TBD** — track the

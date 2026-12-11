@@ -1,0 +1,21 @@
+Scaffold Pocket
+Copyright 2026 Scaffold LLC
+
+This product is a modified version of mirroir-mcp
+(https://github.com/jfarcand/mirroir-mcp), forked at version 0.55.0,
+commit 0b6e3de.
+
+mirroir-mcp
+Copyright 2026 Async-IO.org
+
+Both are licensed under the Apache License, Version 2.0; see LICENSE.
+
+Scaffold LLC renamed the program, its commands, settings, paths and
+identifiers, replaced the logo and icon, changed the update check and the
+install instructions, and removed the upstream website, the Hermes and
+OpenClaw plugins and the release workflows. Files changed by Scaffold LLC
+carry the line "Modified 2026 by Scaffold LLC for Scaffold Pocket." under
+their copyright notice, or are listed in CHANGELOG.md.
+
+Scaffold Pocket is not affiliated with or endorsed by Async-IO.org or the
+mirroir-mcp project.

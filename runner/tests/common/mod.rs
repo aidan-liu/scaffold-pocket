@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,7 +14,7 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Shared helpers for mirroir-run's integration tests — hermetic invocations of the built binary.
+// ABOUTME: Shared helpers for pocket-run's integration tests — hermetic invocations of the built binary.
 // ABOUTME: No unwrap/expect anywhere: every fallible call maps into a String the test returns as its error.
 
 // Each integration-test binary compiles this module separately, so a helper
@@ -33,7 +34,7 @@ pub mod loop_tree;
 pub mod oracle_stub;
 pub mod parity_tree;
 
-/// One `mirroir-run` invocation's outcome.
+/// One `pocket-run` invocation's outcome.
 pub struct Run {
     /// Process exit code; `None` when the child was killed by a signal.
     pub code: Option<i32>,
@@ -129,7 +130,7 @@ impl Sandbox {
         Ok(path)
     }
 
-    /// Invoke the freshly built `mirroir-run` with `args`.
+    /// Invoke the freshly built `pocket-run` with `args`.
     ///
     /// `PATH` is set to the sandbox's `bin/`, so the runner resolves only what
     /// the test planted there. With nothing planted, a web block fails fast
@@ -140,7 +141,7 @@ impl Sandbox {
         self.run_with_env(args, &[])
     }
 
-    /// Like [`Self::run_with_env`], with every CI marker `mirroir-run accept`
+    /// Like [`Self::run_with_env`], with every CI marker `pocket-run accept`
     /// refuses on cleared from the child's environment.
     ///
     /// `accept` is a human's signature and refuses to run in CI. These tests
@@ -192,12 +193,12 @@ impl Sandbox {
             .current_dir(self.dir.path())
             .env("PATH", self.dir.path().join("bin"))
             // A developer's real Playwright checkout must not leak in.
-            .env_remove("MIRROIR_PLAYWRIGHT_HOME")
+            .env_remove("SCAFFOLD_POCKET_PLAYWRIGHT_HOME")
             // A drift-defaults.yaml from the developer's own environment must
             // not decide a test's verdict.
-            .env_remove("MIRROIR_SKILLS")
-            // Nor may a real mirroir-mcp drive a connected iPhone from a test.
-            .env_remove("MIRROIR_MCP_BIN");
+            .env_remove("SCAFFOLD_POCKET_SKILLS")
+            // Nor may a real scaffold-pocket drive a connected iPhone from a test.
+            .env_remove("SCAFFOLD_POCKET_BIN");
         for (key, value) in env {
             command.env(key, value);
         }
@@ -208,7 +209,7 @@ impl Sandbox {
     fn finish(mut command: Command, args: &[&str]) -> Result<Run, String> {
         let output = command
             .output()
-            .map_err(|e| format!("spawn mirroir-run {args:?}: {e}"))?;
+            .map_err(|e| format!("spawn pocket-run {args:?}: {e}"))?;
         Ok(Run {
             code: output.status.code(),
             stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -229,7 +230,7 @@ impl Sandbox {
     }
 }
 
-/// Build a passing Playwright JSON report whose `mirroir-captures` attachment
+/// Build a passing Playwright JSON report whose `pocket-captures` attachment
 /// files `response` as the judged text for step `judge_index`.
 ///
 /// The Playwright JSON reporter base64-encodes attachment bodies, so the tests
@@ -248,7 +249,7 @@ pub fn passing_report_with_judge(
     .to_string();
     let body = base64_encode(captures.as_bytes());
     format!(
-        r#"{{"suites":[{{"title":"{spec}","specs":[{{"title":"{title}","tests":[{{"projectName":"chromium","results":[{{"status":"passed","attachments":[{{"name":"mirroir-captures","contentType":"application/json","body":"{body}"}}]}}]}}]}}],"suites":[]}}]}}"#
+        r#"{{"suites":[{{"title":"{spec}","specs":[{{"title":"{title}","tests":[{{"projectName":"chromium","results":[{{"status":"passed","attachments":[{{"name":"pocket-captures","contentType":"application/json","body":"{body}"}}]}}]}}]}}],"suites":[]}}]}}"#
     )
 }
 
@@ -293,9 +294,9 @@ fn make_executable(path: &Path) -> Result<(), String> {
     ))
 }
 
-/// Path to the `mirroir-run` binary Cargo built for this test run.
+/// Path to the `pocket-run` binary Cargo built for this test run.
 fn binary() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_mirroir-run"))
+    PathBuf::from(env!("CARGO_BIN_EXE_pocket-run"))
 }
 
 /// Absolute path to a file shipped in this repository.
@@ -304,10 +305,10 @@ pub fn repo_path(relative: &str) -> String {
 }
 
 /// Environment variable naming the mirroir-skills checkout.
-pub const SKILLS_ENV: &str = "MIRROIR_SKILLS";
+pub const SKILLS_ENV: &str = "SCAFFOLD_POCKET_SKILLS";
 
 /// The mirroir-skills checkout that owns the global `drift-defaults.yaml`
-/// layer: `$MIRROIR_SKILLS` when set, else the sibling checkout at
+/// layer: `$SCAFFOLD_POCKET_SKILLS` when set, else the sibling checkout at
 /// `<CARGO_MANIFEST_DIR>/../../mirroir-skills`.
 ///
 /// The global layer lives only there; the tests never carry a copy of it.

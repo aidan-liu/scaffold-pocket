@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -13,24 +14,24 @@
  * License for the specific language governing permissions and limitations under
  * the License.
  */
-// ABOUTME: Tests for `mirroir-mcp bundle-app`: its command line, the extension bundle's names, its icon PNG and signature.
+// ABOUTME: Tests for `scaffold-pocket bundle-app`: its command line, the extension bundle's names, its icon PNG and signature.
 // ABOUTME: Builds in a temporary directory around a copy of /usr/bin/true; the signature test runs the real codesign ad hoc.
 
 import ImageIO
 import XCTest
-@testable import mirroir_mcp
+@testable import scaffold_pocket
 
 final class BundleAppCommandTests: XCTestCase {
 
     private var directory = ""
     private var binary = ""
-    private var app: String { directory + "/server/mirroir-mcp.app" }
+    private var app: String { directory + "/server/scaffold-pocket.app" }
     private var icon: String { directory + "/icon.png" }
 
     override func setUpWithError() throws {
         directory = NSTemporaryDirectory() + "bundle-app-" + UUID().uuidString
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
-        binary = directory + "/mirroir-mcp"
+        binary = directory + "/scaffold-pocket"
         try FileManager.default.copyItem(atPath: "/usr/bin/true", toPath: binary)
     }
 
@@ -39,38 +40,38 @@ final class BundleAppCommandTests: XCTestCase {
     }
 
     func testTheCommandLineNeedsAnAppPathEndingInApp() throws {
-        XCTAssertEqual(try BundleAppCommand.parseArguments(["--app", "a/mirroir-mcp.app", "--icon", "i.png"]),
-                       BundleAppConfig(appPath: "a/mirroir-mcp.app", iconPath: "i.png"))
+        XCTAssertEqual(try BundleAppCommand.parseArguments(["--app", "a/scaffold-pocket.app", "--icon", "i.png"]),
+                       BundleAppConfig(appPath: "a/scaffold-pocket.app", iconPath: "i.png"))
         XCTAssertEqual(try BundleAppCommand.parseArguments(["--app", "x.app"]),
                        BundleAppConfig(appPath: "x.app", iconPath: nil))
         XCTAssertThrowsError(try BundleAppCommand.parseArguments([])) {
             XCTAssertEqual($0 as? CLIArgumentError, .missingArgument("--app <path.app>", command: "bundle-app"))
         }
-        XCTAssertThrowsError(try BundleAppCommand.parseArguments(["--app", "server/mirroir-mcp"])) {
+        XCTAssertThrowsError(try BundleAppCommand.parseArguments(["--app", "server/scaffold-pocket"])) {
             XCTAssertEqual($0 as? CLIArgumentError, .invalidValue(
-                flag: "--app", value: "server/mirroir-mcp", expected: "a path ending in .app"))
+                flag: "--app", value: "server/scaffold-pocket", expected: "a path ending in .app"))
         }
         XCTAssertThrowsError(try BundleAppCommand.parseArguments(["--icon"])) {
             XCTAssertEqual($0 as? CLIArgumentError, .missingValue(flag: "--icon"))
         }
     }
 
-    /// The panes list the bundle as "mirroir-mcp" under its own identifier,
+    /// The panes list the bundle as "scaffold-pocket" under its own identifier,
     /// never the serve agent's, and the manifest's paths point into it.
     func testTheExtensionBundleCarriesItsOwnNamesAndAnIcon() throws {
         try BundleAppCommand.build(config: BundleAppConfig(appPath: app, iconPath: icon),
                                    executable: binary, version: "0.48.0") { _ in nil }
 
-        let executable = app + "/Contents/MacOS/mirroir-mcp"
+        let executable = app + "/Contents/MacOS/scaffold-pocket"
         XCTAssertEqual(ServeAppBundle.executablePath(in: app, spec: .extensionServer), executable)
         XCTAssertTrue(FileManager.default.isExecutableFile(atPath: executable))
         let data = try Data(contentsOf: URL(fileURLWithPath: app + "/Contents/Info.plist"))
         let plist = try XCTUnwrap(
             try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-        XCTAssertEqual(plist["CFBundleIdentifier"] as? String, "dev.mirroir.mcp")
+        XCTAssertEqual(plist["CFBundleIdentifier"] as? String, "tech.scaffold-ai.pocket.mcp")
         XCTAssertNotEqual(plist["CFBundleIdentifier"] as? String, ServeAppBundle.identifier)
-        XCTAssertEqual(plist["CFBundleName"] as? String, "mirroir-mcp")
-        XCTAssertEqual(plist["CFBundleExecutable"] as? String, "mirroir-mcp")
+        XCTAssertEqual(plist["CFBundleName"] as? String, "scaffold-pocket")
+        XCTAssertEqual(plist["CFBundleExecutable"] as? String, "scaffold-pocket")
         XCTAssertEqual(plist["CFBundleShortVersionString"] as? String, "0.48.0")
         XCTAssertTrue(FileManager.default.fileExists(atPath: app + "/Contents/Resources/AppIcon.icns"))
 
@@ -103,9 +104,9 @@ final class BundleAppCommandTests: XCTestCase {
         let manifest = try XCTUnwrap(
             try JSONSerialization.jsonObject(with: Data(contentsOf: manifestURL)) as? [String: Any])
         let server = try XCTUnwrap(manifest["server"] as? [String: Any])
-        XCTAssertEqual(server["entry_point"] as? String, "server/mirroir-mcp.app/Contents/MacOS/mirroir-mcp")
+        XCTAssertEqual(server["entry_point"] as? String, "server/scaffold-pocket.app/Contents/MacOS/scaffold-pocket")
         XCTAssertEqual(manifest["icon"] as? String, "icon.png")
         let longDescription = try XCTUnwrap(manifest["long_description"] as? String)
-        XCTAssertFalse(longDescription.contains("host app"), "the grants go to mirroir-mcp, not Claude")
+        XCTAssertFalse(longDescription.contains("host app"), "the grants go to scaffold-pocket, not Claude")
     }
 }

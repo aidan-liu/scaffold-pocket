@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -49,8 +50,8 @@ use crate::verdict::RunVerdict;
 /// - runner-side steps run as **hooks** in Rust (`spawn:`, `http:`, `judge:`,
 ///   `kill:`, …);
 /// - a `web` block compiles into one spec and runs in one `npx playwright
-///   test`; an `ios` block is written in mirroir-mcp's dialect and runs in one
-///   `mirroir-mcp test`. Each attaches the values only its surface has
+///   test`; an `ios` block is written in scaffold-pocket's dialect and runs in one
+///   `scaffold-pocket test`. Each attaches the values only its surface has
 ///   (`measure:` latencies, `judge:` response text, `cross_surface:` captures);
 /// - a hook after a block reads everything the blocks before it attached.
 ///
@@ -88,7 +89,7 @@ pub async fn run_scenario_with_context(
     roots: ReplayRoots<'_>,
 ) -> Result<RunVerdict> {
     let extras: Vec<(&str, String)> = context.map_or_else(Vec::new, |ctx| {
-        vec![("MIRROIR_SAMPLE_DIR", ctx.sample_dir.display().to_string())]
+        vec![("SCAFFOLD_POCKET_SAMPLE_DIR", ctx.sample_dir.display().to_string())]
     });
     let scenario = load_scenario_with_extras(path, &extras)?;
     let plan = ScenarioPlan::build(&scenario.steps)?;
@@ -197,7 +198,7 @@ pub async fn run_scenario_with_context(
     let verdict = drift.verdict();
     match (verdict, roots.baselines) {
         // A drifted run leaves the baseline alone: moving it is a human's call,
-        // and `mirroir-run accept` is where that call is made.
+        // and `pocket-run accept` is where that call is made.
         (RunVerdict::Drift, BaselineMode::Compare) => {
             append_findings(&review_root, &scenario.name, drift.findings())?;
             for finding in drift.findings() {
@@ -232,7 +233,7 @@ fn review_root() -> Result<PathBuf> {
 }
 
 /// Convenience: run a single scenario with no sample context. Used by
-/// `mirroir-run --run-scenario <file>`.
+/// `pocket-run --run-scenario <file>`.
 ///
 /// # Errors
 ///
