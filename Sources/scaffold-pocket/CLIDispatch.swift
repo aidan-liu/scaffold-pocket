@@ -65,6 +65,11 @@ enum CLIDispatch {
             validate: { _ = try RecordCommand.parseArguments($0) },
             run: { args in DisplayAwake.shared.during("scaffold-pocket record") { RecordCommand.run(arguments: args) } }),
         CLISubcommand(
+            name: "tape", summary: "Record exact taps, swipes and typing with their timings, and play them back",
+            usage: { TapeCommand.usage },
+            validate: { _ = try TapeCommand.parseArguments($0) },
+            run: { args in DisplayAwake.shared.during("scaffold-pocket tape") { TapeCommand.run(arguments: args) } }),
+        CLISubcommand(
             name: "compile", summary: "Run skills on the device and save their compiled replay",
             usage: { CompileCommand.usage },
             validate: { _ = try CompileCommand.parseArguments($0) },
