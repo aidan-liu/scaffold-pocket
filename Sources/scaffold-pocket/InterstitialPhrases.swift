@@ -49,25 +49,25 @@ enum SessionBlockMove: String, Sendable, CaseIterable, Codable {
         }
     }
 
-    /// The next move in one sentence, worded for the person at the Mac, as an app
-    /// such as Scaffold for Mac shows it beside a Try again button.
+    /// What's wrong and the next move, in two short sentences for the person at the
+    /// Mac, as an app such as Scaffold for Mac shows them beside a Try again button.
     var forPerson: String {
         switch self {
-        case .approveOnMac: return "Approve or cancel the Touch ID or password prompt on your Mac, then try again."
-        case .turnOnMacWiFi: return "Turn on Wi-Fi on your Mac, then try again."
-        case .turnOnMacBluetooth: return "Turn on Bluetooth on your Mac, then try again."
-        case .waitForCameraOrMicrophone: return "Your iPhone's camera or microphone is in use; try again once it's free."
-        case .lockIPhone: return "Lock your iPhone with its side button, then try again."
-        case .unlockIPhone: return "Unlock your iPhone once with its passcode, lock it again, then try again."
-        case .pressConnect: return "Press Connect in the iPhone Mirroring window, then try again."
-        case .reconnectIPhone: return "Keep your iPhone nearby with Bluetooth and Wi-Fi on, press Try Again in iPhone Mirroring, then try again."
-        case .waitWhileConnecting: return "iPhone Mirroring is still connecting; try again in a few seconds."
-        case .pressResume: return "Press Resume in the iPhone Mirroring window, then try again."
-        case .clearOnMac: return "Clear the message in the iPhone Mirroring window, then try again."
-        case .reopenMirroring: return "Quit and reopen iPhone Mirroring, then try again."
-        case .unlockMac: return "Unlock your Mac, then try again."
-        case .showMirroring: return "Show iPhone Mirroring again from the Dock, then try again."
-        case .reopenAfterQuit: return "Open iPhone Mirroring again, then try again."
+        case .approveOnMac: return "A Touch ID or password prompt is waiting on your Mac. Approve or cancel it, then try again."
+        case .turnOnMacWiFi: return "iPhone Mirroring needs Wi-Fi on your Mac. Turn it on, then try again."
+        case .turnOnMacBluetooth: return "iPhone Mirroring needs Bluetooth on your Mac. Turn it on, then try again."
+        case .waitForCameraOrMicrophone: return "Your iPhone's camera or microphone is in use. Try again once it's free."
+        case .lockIPhone: return "iPhone Mirroring connects only while your iPhone is locked. Lock it with its side button, then try again."
+        case .unlockIPhone: return "Your iPhone needs its passcode once since it restarted. Unlock it, lock it again, then try again."
+        case .pressConnect: return "iPhone Mirroring isn't connected. Press Connect in its window, then try again."
+        case .reconnectIPhone: return "iPhone Mirroring can't reach your iPhone. Keep it nearby with Bluetooth and Wi-Fi on, press Try Again in iPhone Mirroring, then try again."
+        case .waitWhileConnecting: return "iPhone Mirroring is still connecting. Try again in a few seconds."
+        case .pressResume: return "iPhone Mirroring is paused. Press Resume in its window, then try again."
+        case .clearOnMac: return "Something in the iPhone Mirroring window is in the way. Clear it, then try again."
+        case .reopenMirroring: return "The iPhone Mirroring window can't be read. Quit and reopen it, then try again."
+        case .unlockMac: return "iPhone Mirroring stops while your Mac is locked. Unlock it, then try again."
+        case .showMirroring: return "iPhone Mirroring is hidden. Show it again from the Dock, then try again."
+        case .reopenAfterQuit: return "iPhone Mirroring was closed. Open it again, then try again."
         }
     }
 

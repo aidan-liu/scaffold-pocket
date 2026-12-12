@@ -437,7 +437,7 @@ enum TapeCommand {
         fflush(stdout)
     }
 
-    /// Says why it stopped, in one sentence for the person; `detail`, the whole
+    /// Says why it stopped, in two short sentences for the person; `detail`, the whole
     /// story, goes to stderr instead when there is more to tell.
     private static func fail(_ message: String, detail: String? = nil) -> Int32 {
         say(["state": "failed", "message": message])
@@ -447,7 +447,7 @@ enum TapeCommand {
 
     // MARK: Home
 
-    /// Why the Home Screen couldn't be reached: one sentence for the person, and
+    /// Why the Home Screen couldn't be reached: two short sentences for the person, and
     /// the whole reason, which names the next move for an agent.
     struct NotHome {
         let said: String
@@ -466,21 +466,21 @@ enum TapeCommand {
         }
         if case .failed(let reason) = MirroringMenuCommand.pressHome(bridge: bridge, input: input, describer: describer) {
             return (input, NotHome(
-                said: "Couldn't get to your iPhone's Home Screen; close whatever is open on it, then try again.",
+                said: "Your iPhone didn't go to its Home Screen. Close whatever is open on it, then try again.",
                 detail: "Couldn't go to the Home Screen: \(reason)"))
         }
         return (input, nil)
     }
 
-    /// Why iPhone Mirroring won't take input, in one sentence: the block's next
-    /// move, else what its window's state calls for.
+    /// Why iPhone Mirroring won't take input and what to do, in two sentences: the
+    /// block's, else what its window's state calls for.
     static func notAccepting(_ move: SessionBlockMove?, state: WindowState) -> String {
         if let move { return move.forPerson }
         switch state {
-        case .notRunning: return "Open iPhone Mirroring and connect your iPhone, then try again."
-        case .minimized: return "Bring iPhone Mirroring back from the Dock, then try again."
-        case .noWindow: return "Open iPhone Mirroring's window, then try again."
-        case .paused, .connected: return "Clear the message in the iPhone Mirroring window, then try again."
+        case .notRunning: return "iPhone Mirroring isn't open. Open it and connect your iPhone, then try again."
+        case .minimized: return "iPhone Mirroring is minimized. Bring it back from the Dock, then try again."
+        case .noWindow: return "iPhone Mirroring has no window open. Open its window, then try again."
+        case .paused, .connected: return "Something in the iPhone Mirroring window is in the way. Clear it, then try again."
         }
     }
 
@@ -491,7 +491,7 @@ enum TapeCommand {
         let bridge = MirroringBridge()
         let (_, failure) = toHomeScreen(bridge)
         if let failure { return fail(failure.said, detail: failure.detail) }
-        guard bridge.getWindowInfo() != nil else { return fail("Can't find the iPhone Mirroring window.") }
+        guard bridge.getWindowInfo() != nil else { return fail("The iPhone Mirroring window isn't open. Open it, then try again.") }
         bridge.activate()
 
         for second in stride(from: countdown, to: 0, by: -1) {
@@ -503,17 +503,17 @@ enum TapeCommand {
             say(["state": "action", "kind": action.kind.rawValue, "count": count, "atMs": action.atMs])
         }
         guard recorder.start() else {
-            return fail("Turn on Scaffold in System Settings › Privacy & Security › Accessibility so it can see your clicks, then try again.")
+            return fail("Scaffold can't see your clicks yet. Turn it on in System Settings › Privacy & Security › Accessibility, then try again.")
         }
         say(["state": "recording"])
         SignalStoppedRunLoop.run(stoppedBy: SIGINT)
 
         let tape = recorder.stop()
-        guard !tape.actions.isEmpty else { return fail("Nothing was recorded; tap, swipe or type in the iPhone Mirroring window before you stop.") }
+        guard !tape.actions.isEmpty else { return fail("Nothing was recorded. Tap, swipe or type in the iPhone Mirroring window before you stop.") }
         do {
             try tape.write(to: URL(fileURLWithPath: out))
         } catch {
-            return fail("Couldn't save the recording; try again.", detail: "Couldn't save the recording to \(out): \(error.localizedDescription)")
+            return fail("The recording couldn't be saved. Try again.", detail: "Couldn't save the recording to \(out): \(error.localizedDescription)")
         }
         say(["state": "saved", "path": out, "actions": tape.actions.count, "durationMs": tape.durationMs])
         return 0
