@@ -134,6 +134,26 @@ final class TapeCommandTests: XCTestCase {
         XCTAssertNil(tape.scaled(tape.actions[4], width: 480, height: 1035).x)
     }
 
+    // MARK: What the person is told
+
+    /// One sentence: it ends with a full stop and has no other sentence end in it.
+    private func assertOneSentence(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(text.hasSuffix("."), text, file: file, line: line)
+        XCTAssertFalse(text.dropLast().contains(". "), text, file: file, line: line)
+        XCTAssertFalse(text.contains("agent"), text, file: file, line: line)
+    }
+
+    func testEveryBlockIsOneSentenceForThePerson() {
+        for move in SessionBlockMove.allCases { assertOneSentence(move.forPerson) }
+        XCTAssertEqual(TapeCommand.notAccepting(.lockIPhone, state: .paused),
+                       "Lock your iPhone with its side button, then try again.")
+        for state in [WindowState.connected, .paused, .notRunning, .noWindow, .minimized] {
+            assertOneSentence(TapeCommand.notAccepting(nil, state: state))
+        }
+        XCTAssertEqual(TapeCommand.notAccepting(nil, state: .notRunning),
+                       "Open iPhone Mirroring and connect your iPhone, then try again.")
+    }
+
     // MARK: Replay
 
     func testEachActionGoesToTheMatchingInput() {

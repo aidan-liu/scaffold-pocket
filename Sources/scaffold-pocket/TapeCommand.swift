@@ -437,26 +437,51 @@ enum TapeCommand {
         fflush(stdout)
     }
 
-    private static func fail(_ message: String) -> Int32 {
+    /// Says why it stopped, in one sentence for the person; `detail`, the whole
+    /// story, goes to stderr instead when there is more to tell.
+    private static func fail(_ message: String, detail: String? = nil) -> Int32 {
         say(["state": "failed", "message": message])
-        fputs("Error: \(message)\n", stderr)
+        fputs("Error: \(detail ?? message)\n", stderr)
         return 1
     }
 
     // MARK: Home
 
+    /// Why the Home Screen couldn't be reached: one sentence for the person, and
+    /// the whole reason, which names the next move for an agent.
+    struct NotHome {
+        let said: String
+        let detail: String
+    }
+
     /// Connect, then press Home, so recording and replay start from the same screen.
-    private static func toHomeScreen(_ bridge: MirroringBridge) -> (input: InputSimulation, failure: String?) {
+    private static func toHomeScreen(_ bridge: MirroringBridge) -> (input: InputSimulation, failure: NotHome?) {
         let capture = ScreenCapture(bridge: bridge)
         let describer = ScreenDescriber(
             bridge: bridge, capture: capture, textRecognizer: TargetAssembly.textRecognizer())
         let input = IPhoneMirroringTarget.input(bridge: bridge, pasteVerifier: describer, launchPolicy: nil)
         // The refusal quotes what the window says and names the next move.
-        if let refusal = input.ensureConnected(tag: "tape") { return (input, refusal) }
+        if let refusal = input.ensureConnected(tag: "tape") {
+            return (input, NotHome(said: notAccepting(bridge.sessionBlock()?.move, state: bridge.getState()), detail: refusal))
+        }
         if case .failed(let reason) = MirroringMenuCommand.pressHome(bridge: bridge, input: input, describer: describer) {
-            return (input, "Couldn't go to the Home Screen: \(reason)")
+            return (input, NotHome(
+                said: "Couldn't get to your iPhone's Home Screen; close whatever is open on it, then try again.",
+                detail: "Couldn't go to the Home Screen: \(reason)"))
         }
         return (input, nil)
+    }
+
+    /// Why iPhone Mirroring won't take input, in one sentence: the block's next
+    /// move, else what its window's state calls for.
+    static func notAccepting(_ move: SessionBlockMove?, state: WindowState) -> String {
+        if let move { return move.forPerson }
+        switch state {
+        case .notRunning: return "Open iPhone Mirroring and connect your iPhone, then try again."
+        case .minimized: return "Bring iPhone Mirroring back from the Dock, then try again."
+        case .noWindow: return "Open iPhone Mirroring's window, then try again."
+        case .paused, .connected: return "Clear the message in the iPhone Mirroring window, then try again."
+        }
     }
 
     // MARK: Record
@@ -465,7 +490,7 @@ enum TapeCommand {
         say(["state": "preparing"])
         let bridge = MirroringBridge()
         let (_, failure) = toHomeScreen(bridge)
-        if let failure { return fail(failure) }
+        if let failure { return fail(failure.said, detail: failure.detail) }
         guard bridge.getWindowInfo() != nil else { return fail("Can't find the iPhone Mirroring window.") }
         bridge.activate()
 
@@ -478,17 +503,17 @@ enum TapeCommand {
             say(["state": "action", "kind": action.kind.rawValue, "count": count, "atMs": action.atMs])
         }
         guard recorder.start() else {
-            return fail("Scaffold Pocket can't see the clicks. Allow it in System Settings › Privacy & Security › Accessibility.")
+            return fail("Turn on Scaffold in System Settings › Privacy & Security › Accessibility so it can see your clicks, then try again.")
         }
         say(["state": "recording"])
         SignalStoppedRunLoop.run(stoppedBy: SIGINT)
 
         let tape = recorder.stop()
-        guard !tape.actions.isEmpty else { return fail("Nothing was recorded: no taps, swipes or typing in iPhone Mirroring.") }
+        guard !tape.actions.isEmpty else { return fail("Nothing was recorded; tap, swipe or type in the iPhone Mirroring window before you stop.") }
         do {
             try tape.write(to: URL(fileURLWithPath: out))
         } catch {
-            return fail("Couldn't save the recording to \(out): \(error.localizedDescription)")
+            return fail("Couldn't save the recording; try again.", detail: "Couldn't save the recording to \(out): \(error.localizedDescription)")
         }
         say(["state": "saved", "path": out, "actions": tape.actions.count, "durationMs": tape.durationMs])
         return 0
@@ -507,7 +532,7 @@ enum TapeCommand {
         let bridge = MirroringBridge()
         let (input, failure) = toHomeScreen(bridge)
         if let failure {
-            fputs("Error: \(failure)\n", stderr)
+            fputs("Error: \(failure.detail)\n", stderr)
             return 1
         }
         guard let window = bridge.getWindowInfo() else {
