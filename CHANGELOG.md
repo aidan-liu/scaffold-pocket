@@ -21,3 +21,6 @@ mirroir-mcp's own history is in its repository.
 - Removed the upstream website, the contributor licence agreement, the Hermes
   and OpenClaw plugins, the MCP registry files and the release, website and
   register workflows.
+- Added `scaffold-pocket window`, which prints the iPhone Mirroring window's
+  frame and can move it or bring it forward first, so Scaffold for Mac can keep
+  it beside its own window while a Pocket automation runs.

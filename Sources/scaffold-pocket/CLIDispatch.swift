@@ -124,6 +124,12 @@ enum CLIDispatch {
             validate: { _ = try RecognizeTextCommand.parseArguments($0) },
             run: RecognizeTextCommand.run(arguments:)),
         CLISubcommand(
+            name: WindowCommand.commandName,
+            summary: "Print the iPhone Mirroring window's frame, and move it or bring it forward",
+            usage: { WindowCommand.usage },
+            validate: { _ = try WindowCommand.parseArguments($0) },
+            run: WindowCommand.run(arguments:)),
+        CLISubcommand(
             name: ServeCommand.commandName,
             summary: "Serve the MCP tools over HTTP on loopback, behind a bearer token",
             usage: { ServeCommand.usage },
