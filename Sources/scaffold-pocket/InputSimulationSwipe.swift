@@ -1,5 +1,6 @@
 /*
  * Copyright 2026 Async-IO.org
+ * Modified 2026 by Scaffold LLC for Scaffold Pocket.
  *
  * Licensed under the Apache License, Version 2.0 (the "License"); you may not
  * use this file except in compliance with the License. You may obtain a copy of
@@ -29,7 +30,8 @@ extension InputSimulation {
         let handback = beginFrontHandback()
         defer { handback.finish(targetPID: targetPID) }
         let prep = preparePointingInput(tag: "swipe", x: fromX, y: fromY,
-                                        byWindow: windowPoster?.canStampEvents == true)
+                                        byWindow: windowPoster?.canStampEvents == true
+                                            && WindowInputPolicy.swipesByWindow(setting: EnvConfig.windowInput))
         guard let prepInfo = prep.info else { return prep.error ?? "Unknown error" }
 
         let bounded = windowContaining(

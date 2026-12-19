@@ -28,3 +28,6 @@ mirroir-mcp's own history is in its repository.
 - `test`, `compile`, `record` and `tape` hold the phone while they run: another
   of them refuses to start, and servers refuse input to the phone, until it's
   free. A Pocket automation's run and an agent no longer tap over each other.
+- With `windowInput` on `auto`, swipes go as HID input: on macOS 26.7 a swipe
+  posted to the window was accepted and nothing scrolled, so `scroll_to` gave
+  up early. Taps and keys still go to the window.

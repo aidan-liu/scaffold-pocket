@@ -91,6 +91,14 @@ enum WindowInputPolicy {
         }
     }
 
+    /// Whether swipes go to the window too. Only when windowInput is on: on
+    /// macOS 26.7 a window-record swipe is accepted and the content doesn't
+    /// move, while taps and keys sent the same way land, so `auto` sends swipes
+    /// as HID input, which brings iPhone Mirroring to the front first.
+    static func swipesByWindow(setting: String) -> Bool {
+        Mode(rawValue: setting.lowercased()) == .on
+    }
+
     /// The decision for this Mac and its settings.
     static var live: Decision {
         decide(setting: EnvConfig.windowInput,
