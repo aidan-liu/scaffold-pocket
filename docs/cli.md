@@ -92,6 +92,10 @@ A character the layout types with a dead key (`ê` is `^` then `e` on Canadian-C
 
 `scaffold-pocket recognize-text <image>` reads the text in a PNG or JPEG with Apple Vision, using your OCR settings, and prints the lines as JSON (text, normalized bounding box with a bottom-left origin, confidence). Scaffold Pocket runs it itself to read a frame in a fresh process when its own Vision reads keep failing ([Troubleshooting](troubleshooting.md)).
 
+### One driver at a time
+
+`test`, `compile`, `record` and `tape` hold the phone while they run (`~/.scaffold-pocket/busy.json`, with the process that holds it). Meanwhile another of them refuses to start, and every running server refuses input to the phone; screen reads still work. A Pocket automation's run is a `test`, so an agent building another automation can't tap over it. The file of a process that has exited holds nothing.
+
 ### Window
 
 `scaffold-pocket window [--move <x>,<y>] [--raise] [--stage]` prints the iPhone Mirroring window's frame as one line of JSON, in points from the top-left corner of the main display (`{"x":1200,"y":80,"width":354,"height":781}`). `--move` moves the window's top-left corner to `x,y` first; `--raise` brings iPhone Mirroring in front of other apps' windows first, which makes it the active app; `--stage`, with Stage Manager on, adds iPhone Mirroring to the active app's stage first, as dragging it there from the strip would, so the two show together. A fully covered window stops being drawn, so no frame of the phone can be read: Scaffold for Mac uses this command to put iPhone Mirroring beside its own window while a Pocket automation runs. It needs Accessibility for the app that runs `scaffold-pocket`.

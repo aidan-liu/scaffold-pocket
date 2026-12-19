@@ -25,3 +25,6 @@ mirroir-mcp's own history is in its repository.
   frame and can move it, bring it forward or add it to the active app's Stage
   Manager stage first, so Scaffold for Mac can keep
   it beside its own window while a Pocket automation runs.
+- `test`, `compile`, `record` and `tape` hold the phone while they run: another
+  of them refuses to start, and servers refuse input to the phone, until it's
+  free. A Pocket automation's run and an agent no longer tap over each other.
