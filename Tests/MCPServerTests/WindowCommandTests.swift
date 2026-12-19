@@ -27,9 +27,10 @@ final class WindowCommandTests: XCTestCase {
     }
 
     func testMoveTakesAPointAndRaiseIsAFlag() throws {
-        let options = try WindowCommand.parseArguments(["--move", "1200,80", "--raise"])
+        let options = try WindowCommand.parseArguments(["--move", "1200,80", "--raise", "--stage"])
         XCTAssertEqual(options.move, CGPoint(x: 1200, y: 80))
         XCTAssertTrue(options.raise)
+        XCTAssertTrue(options.stage)
     }
 
     func testMoveTakesAPointLeftOfOrAboveTheMainDisplay() throws {

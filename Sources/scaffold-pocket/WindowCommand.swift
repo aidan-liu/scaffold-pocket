@@ -27,9 +27,16 @@ struct WindowCommandOptions: Equatable {
     var move: CGPoint?
     /// Bring iPhone Mirroring in front of other apps' windows.
     var raise = false
+    /// With Stage Manager on, add iPhone Mirroring to the front app's stage.
+    var stage = false
 }
 
-/// `scaffold-pocket window [--move <x>,<y>] [--raise]`.
+/// The window server's ID for an Accessibility window. Private, but what window
+/// managers have used for years; it needs only Accessibility.
+@_silgen_name("_AXUIElementGetWindow")
+private func axWindowID(_ element: AXUIElement, _ id: UnsafeMutablePointer<CGWindowID>) -> AXError
+
+/// `scaffold-pocket window [--move <x>,<y>] [--raise] [--stage]`.
 ///
 /// A window that is fully covered stops being drawn, and then no frame of the
 /// phone can be read, so an app that runs Pocket automations keeps the window
@@ -39,10 +46,13 @@ enum WindowCommand {
     static let commandName = "window"
     static let moveOption = "--move"
     static let raiseOption = "--raise"
+    static let stageOption = "--stage"
+    /// Stage Manager's process, whose strip holds the apps that aren't on stage.
+    static let windowManagerBundleID = "com.apple.WindowManager"
 
     static var usage: String {
         """
-        Usage: scaffold-pocket \(commandName) [\(moveOption) <x>,<y>] [\(raiseOption)]
+        Usage: scaffold-pocket \(commandName) [\(moveOption) <x>,<y>] [\(raiseOption)] [\(stageOption)]
 
         Prints the iPhone Mirroring window's frame as one line of JSON, in points
         from the top-left corner of the main display:
@@ -52,6 +62,8 @@ enum WindowCommand {
           \(moveOption) <x>,<y>  Move the window so its top-left corner is at x,y first
           \(raiseOption)         Bring iPhone Mirroring in front of other apps' windows first
                           (it becomes the active app)
+          \(stageOption)         With Stage Manager on, add iPhone Mirroring to the active
+                          app's stage first, so the two show together
 
         Reading and moving the window need Accessibility for the app that runs
         scaffold-pocket. Exits 1 when iPhone Mirroring isn't running, has no window,
@@ -81,6 +93,8 @@ enum WindowCommand {
                 options.move = target
             case raiseOption:
                 options.raise = true
+            case stageOption:
+                options.stage = true
             default:
                 throw CLIArguments.unrecognized(args[index], command: commandName)
             }
@@ -106,6 +120,32 @@ enum WindowCommand {
         func whole(_ value: CGFloat) -> Int { Int(value.rounded()) }
         return "{\"x\":\(whole(frame.minX)),\"y\":\(whole(frame.minY)),"
             + "\"width\":\(whole(frame.width)),\"height\":\(whole(frame.height))}"
+    }
+
+    /// Adds `window` to the active app's stage by pressing its item in Stage
+    /// Manager's strip, as dragging it onto the stage would. Does nothing when
+    /// Stage Manager is off or the window is already on stage: it has no item then.
+    static func addToStage(_ window: AXUIElement) {
+        var id: CGWindowID = 0
+        guard axWindowID(window, &id) == .success, id != 0,
+              let manager = RunningAppLocator.byBundleID(windowManagerBundleID),
+              let item = stripItem(showing: id, in: AXUIElementCreateApplication(manager.processIdentifier), depth: 0)
+        else { return }
+        AXUIElementPerformAction(item, "AXAddToStage" as CFString)
+    }
+
+    /// The strip item whose `AXWindowsIDs` holds `id`, searched a few levels down.
+    private static func stripItem(showing id: CGWindowID, in element: AXUIElement, depth: Int) -> AXUIElement? {
+        var ids: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, "AXWindowsIDs" as CFString, &ids) == .success,
+           let numbers = ids as? [NSNumber], numbers.contains(where: { $0.uint32Value == id }) {
+            return element
+        }
+        guard depth < 5 else { return nil }
+        for child in LiveMirroringProbe.children(of: element) {
+            if let found = stripItem(showing: id, in: child, depth: depth + 1) { return found }
+        }
+        return nil
     }
 
     /// Moves or raises the window as asked, then prints its frame. Returns 0, 1
@@ -140,6 +180,9 @@ enum WindowCommand {
                 fputs("Error: macOS didn't move the iPhone Mirroring window (AX error \(result.rawValue)).\n", stderr)
                 return 1
             }
+        }
+        if options.stage {
+            addToStage(window)
         }
         if options.raise {
             // Activating puts the app's windows above other apps'; the raise orders the mirror first among them.

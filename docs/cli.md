@@ -94,7 +94,7 @@ A character the layout types with a dead key (`ê` is `^` then `e` on Canadian-C
 
 ### Window
 
-`scaffold-pocket window [--move <x>,<y>] [--raise]` prints the iPhone Mirroring window's frame as one line of JSON, in points from the top-left corner of the main display (`{"x":1200,"y":80,"width":354,"height":781}`). `--move` moves the window's top-left corner to `x,y` first; `--raise` brings iPhone Mirroring in front of other apps' windows first, which makes it the active app. A fully covered window stops being drawn, so no frame of the phone can be read: Scaffold for Mac uses this command to put iPhone Mirroring beside its own window while a Pocket automation runs. It needs Accessibility for the app that runs `scaffold-pocket`.
+`scaffold-pocket window [--move <x>,<y>] [--raise] [--stage]` prints the iPhone Mirroring window's frame as one line of JSON, in points from the top-left corner of the main display (`{"x":1200,"y":80,"width":354,"height":781}`). `--move` moves the window's top-left corner to `x,y` first; `--raise` brings iPhone Mirroring in front of other apps' windows first, which makes it the active app; `--stage`, with Stage Manager on, adds iPhone Mirroring to the active app's stage first, as dragging it there from the strip would, so the two show together. A fully covered window stops being drawn, so no frame of the phone can be read: Scaffold for Mac uses this command to put iPhone Mirroring beside its own window while a Pocket automation runs. It needs Accessibility for the app that runs `scaffold-pocket`.
 
 ### Serve
 

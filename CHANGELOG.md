@@ -22,5 +22,6 @@ mirroir-mcp's own history is in its repository.
   and OpenClaw plugins, the MCP registry files and the release, website and
   register workflows.
 - Added `scaffold-pocket window`, which prints the iPhone Mirroring window's
-  frame and can move it or bring it forward first, so Scaffold for Mac can keep
+  frame and can move it, bring it forward or add it to the active app's Stage
+  Manager stage first, so Scaffold for Mac can keep
   it beside its own window while a Pocket automation runs.
