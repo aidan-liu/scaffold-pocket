@@ -49,18 +49,14 @@ enum RunCountdown {
         if app.activationPolicy() == .prohibited { app.setActivationPolicy(.accessory) }
 
         let number = NSTextField(labelWithString: "\(seconds)")
-        number.font = .monospacedDigitSystemFont(ofSize: 64, weight: .semibold)
+        number.font = .monospacedDigitSystemFont(ofSize: 72, weight: .semibold)
         number.textColor = .white
         number.alignment = .center
-        let caption = NSTextField(labelWithString: "Scaffold Pocket")
-        caption.font = .systemFont(ofSize: 12, weight: .medium)
-        caption.textColor = NSColor.white.withAlphaComponent(0.75)
-        caption.alignment = .center
-        let column = NSStackView(views: [number, caption])
+        let column = NSStackView(views: [number])
         column.orientation = .vertical
         column.alignment = .centerX
         column.spacing = 2
-        column.edgeInsets = NSEdgeInsets(top: 16, left: 36, bottom: 16, right: 36)
+        column.edgeInsets = NSEdgeInsets(top: 18, left: 40, bottom: 20, right: 40)
 
         let size = column.fittingSize
         let windowCenter = window.map { CGPoint(x: $0.position.x + $0.size.width / 2, y: $0.position.y + $0.size.height / 2) }
