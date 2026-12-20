@@ -494,9 +494,9 @@ enum TapeCommand {
         guard bridge.getWindowInfo() != nil else { return fail("The iPhone Mirroring window isn't open. Open it, then try again.") }
         bridge.activate()
 
-        for second in stride(from: countdown, to: 0, by: -1) {
+        // 3, 2, 1 on screen over the phone, as well as in Scaffold.
+        RunCountdown.show(seconds: countdown, over: bridge.getWindowInfo()) { second in
             say(["state": "countdown", "seconds": second])
-            sleep(1)
         }
 
         let recorder = TapeRecorder(bridge: bridge) { action, count in
@@ -506,7 +506,14 @@ enum TapeCommand {
             return fail("Scaffold can't see your clicks yet. Turn it on in System Settings › Privacy & Security › Accessibility, then try again.")
         }
         say(["state": "recording"])
+        // ⌘Q finishes, the same as Scaffold's Stop; the corner badge says so.
+        nonisolated(unsafe) let mainLoop = CFRunLoopGetCurrent()
+        let finishKey = FinishKey { CFRunLoopStop(mainLoop) }
+        let caught = finishKey.start()
+        let badge = caught ? HUDPanel.recordingBadge() : nil
         SignalStoppedRunLoop.run(stoppedBy: SIGINT)
+        finishKey.stop()
+        badge?.orderOut(nil)
 
         let tape = recorder.stop()
         guard !tape.actions.isEmpty else { return fail("Nothing was recorded. Tap, swipe or type in the iPhone Mirroring window before you stop.") }

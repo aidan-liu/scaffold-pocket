@@ -43,7 +43,8 @@ enum RunCountdown {
 
     /// Counts down from `seconds` over `window`, one number a second, then hides.
     /// Does nothing for 0, or with no screen to draw on.
-    static func show(seconds: Int = seconds, over window: WindowInfo?) {
+    /// `onTick` hears each number as it's shown.
+    static func show(seconds: Int = seconds, over window: WindowInfo?, onTick: (Int) -> Void = { _ in }) {
         guard seconds > 0, let main = NSScreen.screens.first else { return }
         let app = NSApplication.shared
         if app.activationPolicy() == .prohibited { app.setActivationPolicy(.accessory) }
@@ -65,23 +66,41 @@ enum RunCountdown {
         let frame = NSRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2,
                            width: size.width, height: size.height)
 
+        let panel = HUDPanel.make(content: column, frame: frame, corner: 16,
+                                  label: "Scaffold Pocket starts in \(seconds)")
+
+        for left in stride(from: seconds, to: 0, by: -1) {
+            number.stringValue = "\(left)"
+            onTick(left)
+            panel.display()
+            RunLoop.main.run(until: Date().addingTimeInterval(1))
+        }
+        panel.orderOut(nil)
+        // Let the window server take it off screen before the first screen read.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+    }
+}
+
+/// A dark, click-through panel that never takes focus, on every Space: the
+/// countdown, and the corner badge while a recording runs.
+enum HUDPanel {
+    static func make(content: NSView, frame: NSRect, corner: CGFloat, label: String) -> NSPanel {
         let background = NSVisualEffectView()
         background.material = .hudWindow
         background.state = .active
         background.blendingMode = .behindWindow
         background.appearance = NSAppearance(named: .darkAqua)
-        background.maskImage = roundedMask(16)
-        background.addSubview(column)
-        column.translatesAutoresizingMaskIntoConstraints = false
+        background.maskImage = roundedMask(corner)
+        background.addSubview(content)
+        content.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            column.leadingAnchor.constraint(equalTo: background.leadingAnchor),
-            column.trailingAnchor.constraint(equalTo: background.trailingAnchor),
-            column.topAnchor.constraint(equalTo: background.topAnchor),
-            column.bottomAnchor.constraint(equalTo: background.bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: background.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: background.trailingAnchor),
+            content.topAnchor.constraint(equalTo: background.topAnchor),
+            content.bottomAnchor.constraint(equalTo: background.bottomAnchor),
         ])
-
-        let panel = CountdownPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
-                                   backing: .buffered, defer: false)
+        let panel = ClickThroughPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
+                                      backing: .buffered, defer: false)
         panel.contentView = background
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -91,17 +110,38 @@ enum RunCountdown {
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary, .transient]
-        panel.setAccessibilityLabel("Scaffold Pocket starts in \(seconds)")
+        panel.setAccessibilityLabel(label)
         panel.orderFrontRegardless()
+        return panel
+    }
 
-        for left in stride(from: seconds, to: 0, by: -1) {
-            number.stringValue = "\(left)"
-            panel.display()
-            RunLoop.main.run(until: Date().addingTimeInterval(1))
-        }
-        panel.orderOut(nil)
-        // Let the window server take it off screen before the first screen read.
-        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+    /// "Recording · ⌘Q to finish" in the screen's top-right corner, until it's closed.
+    static func recordingBadge() -> NSPanel? {
+        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return nil }
+        let app = NSApplication.shared
+        if app.activationPolicy() == .prohibited { app.setActivationPolicy(.accessory) }
+        let text = NSTextField(labelWithString: "Recording")
+        text.font = .systemFont(ofSize: 13, weight: .semibold)
+        text.textColor = .white
+        let key = NSTextField(labelWithString: "⌘Q to finish")
+        key.font = .systemFont(ofSize: 11, weight: .medium)
+        key.textColor = NSColor.white.withAlphaComponent(0.75)
+        let dot = NSView()
+        dot.wantsLayer = true
+        dot.layer?.backgroundColor = NSColor.systemRed.cgColor
+        dot.layer?.cornerRadius = 4
+        dot.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([dot.widthAnchor.constraint(equalToConstant: 8), dot.heightAnchor.constraint(equalToConstant: 8)])
+        let row = NSStackView(views: [dot, text, key])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 10
+        row.edgeInsets = NSEdgeInsets(top: 11, left: 16, bottom: 11, right: 16)
+        let size = row.fittingSize
+        let visible = screen.visibleFrame
+        let frame = NSRect(x: visible.maxX - size.width - 20, y: visible.maxY - size.height - 20,
+                           width: size.width, height: size.height)
+        return make(content: row, frame: frame, corner: 12, label: "Recording. Press Command Q to finish.")
     }
 
     static func roundedMask(_ radius: CGFloat) -> NSImage {
@@ -117,8 +157,62 @@ enum RunCountdown {
     }
 }
 
+/// ⌘Q while a recording runs: swallowed, so iPhone Mirroring doesn't quit, and the
+/// recording finishes. Only ⌘ with Q; ⌘⇧Q and the rest pass through.
+final class FinishKey {
+    static let qKey: Int64 = 12
+    private var tap: CFMachPort?
+    private var swallowUp = false
+    private let onFinish: () -> Void
+
+    init(onFinish: @escaping () -> Void) { self.onFinish = onFinish }
+
+    /// Catches ⌘Q on the current run loop. False when macOS won't allow it.
+    func start() -> Bool {
+        let mask = (CGEventMask(1) << CGEventType.keyDown.rawValue) | (CGEventMask(1) << CGEventType.keyUp.rawValue)
+        let me = Unmanaged.passUnretained(self).toOpaque()
+        guard let made = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+                                           eventsOfInterest: mask, callback: { _, type, event, refcon in
+            guard let refcon else { return Unmanaged.passUnretained(event) }
+            let key = Unmanaged<FinishKey>.fromOpaque(refcon).takeUnretainedValue()
+            return key.handle(type, event) ? nil : Unmanaged.passUnretained(event)
+        }, userInfo: me) else { return false }
+        tap = made
+        CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, made, 0), .commonModes)
+        CGEvent.tapEnable(tap: made, enable: true)
+        return true
+    }
+
+    func stop() {
+        if let tap { CGEvent.tapEnable(tap: tap, enable: false); CFMachPortInvalidate(tap) }
+        tap = nil
+    }
+
+    static func isFinish(_ flags: CGEventFlags) -> Bool {
+        flags.contains(.maskCommand) && !flags.contains(.maskShift)
+            && !flags.contains(.maskAlternate) && !flags.contains(.maskControl)
+    }
+
+    /// True to swallow the event.
+    private func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
+        if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            return false
+        }
+        guard event.getIntegerValueField(.keyboardEventKeycode) == Self.qKey else { return false }
+        if type == .keyUp {
+            defer { swallowUp = false }
+            return swallowUp
+        }
+        guard Self.isFinish(event.flags) else { return false }
+        swallowUp = true
+        onFinish()
+        return true
+    }
+}
+
 /// Never takes the keyboard or a click.
-private final class CountdownPanel: NSPanel {
+final class ClickThroughPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 }
