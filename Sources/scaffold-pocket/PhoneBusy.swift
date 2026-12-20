@@ -34,9 +34,32 @@ enum PhoneBusy {
         let what: String
         /// When it started, ISO 8601.
         let since: String
+        /// Set on a holder read from scaffold-screen's file: the Mac's pointer and keyboard, not the phone.
+        var onMac: Bool? = nil
     }
 
     static let fileName = "busy.json"
+
+    /// scaffold-screen's busy file. A Desktop automation's screen steps drive the
+    /// Mac's pointer and keyboard, which Pocket's input goes through too, so Pocket
+    /// waits while one runs. Only read here: nothing else is shared with it.
+    static var screenPath: String {
+        let home = ProcessInfo.processInfo.environment["SCAFFOLD_SCREEN_HOME"].flatMap { $0.isEmpty ? nil : $0 }
+            ?? NSHomeDirectory() + "/.scaffold-screen"
+        return home + "/" + fileName
+    }
+
+    /// The live scaffold-screen run holding the Mac's pointer and keyboard, or nil.
+    static func screenHolder(at path: String = screenPath, alive: (Int32) -> Bool = isAlive) -> Holder? {
+        guard var holder = otherHolder(at: path, alive: alive) else { return nil }
+        holder.onMac = true
+        return holder
+    }
+
+    /// Whoever keeps Pocket's input off now: another Pocket command, or a screen run on the Mac.
+    static func blocker() -> Holder? {
+        otherHolder() ?? screenHolder()
+    }
 
     static var path: String { PermissionPolicy.globalConfigDir + "/" + fileName }
 
@@ -88,8 +111,9 @@ enum PhoneBusy {
 
     /// Runs `body` holding the phone, or refuses with exit code 1 while another
     /// process holds it.
-    static func during(_ what: String, at path: String = path, _ body: () -> Int32) -> Int32 {
-        if let holder = acquire(what, at: path) {
+    static func during(_ what: String, at path: String = path, screenPath: String = screenPath,
+                       _ body: () -> Int32) -> Int32 {
+        if let holder = screenHolder(at: screenPath) ?? acquire(what, at: path) {
             fputs("Error: \(busyLine(holder)) Wait for it to finish, then try again.\n", stderr)
             return 1
         }
@@ -99,7 +123,10 @@ enum PhoneBusy {
 
     /// "The phone is busy with … (since …, process …)."
     static func busyLine(_ holder: Holder) -> String {
-        "The phone is busy with \(holder.what) (since \(holder.since), process \(holder.pid))."
+        if holder.onMac == true {
+            return "This Mac's pointer and keyboard are busy with \(holder.what) (since \(holder.since), process \(holder.pid))."
+        }
+        return "The phone is busy with \(holder.what) (since \(holder.since), process \(holder.pid))."
     }
 
     /// Why a call to `tool` is refused while `holder` drives the phone, or nil.

@@ -53,6 +53,21 @@ final class PhoneBusyTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: path), "only the holder gives the phone back")
     }
 
+    func testAScreenRunOnTheMacKeepsPocketOff() throws {
+        let screen = NSTemporaryDirectory() + "screen-busy-\(UUID().uuidString).json"
+        defer { unlink(screen) }
+        let holder = PhoneBusy.Holder(pid: getppid(), what: "a Desktop automation's screen steps", since: "2026-12-19T22:30:00Z")
+        try JSONEncoder().encode(holder).write(to: URL(fileURLWithPath: screen))
+        XCTAssertEqual(PhoneBusy.screenHolder(at: screen)?.onMac, true)
+        XCTAssertEqual(PhoneBusy.during("a recording", at: path, screenPath: screen) { XCTFail("ran while the Mac was busy"); return 0 }, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path), "it never took the phone")
+        let line = PhoneBusy.refusal(tool: "tap", holder: PhoneBusy.screenHolder(at: screen)) ?? ""
+        XCTAssertTrue(line.hasPrefix("This Mac's pointer and keyboard are busy with a Desktop automation's screen steps"), line)
+        unlink(screen)
+        XCTAssertNil(PhoneBusy.screenHolder(at: screen))
+        XCTAssertEqual(PhoneBusy.during("a recording", at: path, screenPath: screen) { 0 }, 0)
+    }
+
     func testADeadHoldersFileHoldsNothing() throws {
         try write(pid: 999_999)
         XCTAssertNil(PhoneBusy.otherHolder(at: path, alive: { _ in false }))

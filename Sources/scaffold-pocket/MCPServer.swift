@@ -152,7 +152,7 @@ final class MCPServer: Sendable {
     /// before input, and a pasteboard write sends the phone no input.
     func permits(_ tool: String) -> Bool {
         policy.checkTool(tool) == .allowed && OwnerPause.refusal(tool: tool, state: OwnerPause.current()) == nil
-            && PhoneBusy.refusal(tool: tool, holder: PhoneBusy.otherHolder()) == nil
+            && PhoneBusy.refusal(tool: tool, holder: PhoneBusy.blocker()) == nil
     }
 
     func handleRequest(_ request: JSONRPCRequest, call: MCPCallControl = MCPCallControl()) -> JSONRPCResponse? {
@@ -438,7 +438,7 @@ final class MCPServer: Sendable {
         }
         // A run, test, compile or recording in another process is driving the phone.
         if let refusal = PhoneBusy.refusal(
-            tool: checkedTool, arguments: arguments, holder: PhoneBusy.otherHolder()) {
+            tool: checkedTool, arguments: arguments, holder: PhoneBusy.blocker()) {
             DebugLog.log("permission", "phone busy refused \(toolName)")
             let result = completeResult([
                 "content": .array([MCPContent.text(refusal).toJSON()]),
