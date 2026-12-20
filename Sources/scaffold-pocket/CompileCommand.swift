@@ -323,7 +323,7 @@ enum CompileCommand {
     }
 
     /// Build StepHints from the step execution result and the recording describer state.
-    private static func buildHints(
+    static func buildHints(
         step: SkillStep,
         result: StepResult,
         describer: RecordingDescriber,

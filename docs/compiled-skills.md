@@ -23,7 +23,7 @@ Compiled:   apps/settings/check-about.compiled.json
 
 Two different artifacts share the `.compiled.json` suffix, and they never stand in for each other:
 
-- **The skill's compiled file** — `check-about.compiled.json` next to a skill, written by `save_compiled` or `scaffold-pocket compile`. It is a speed cache for standalone `scaffold-pocket test`: recorded coordinates, timing and scroll counts, so a replay skips the element search. This page is about that file.
+- **The skill's compiled file** — `check-about.compiled.json` next to a skill, written by `save_compiled`, `scaffold-pocket compile` or `scaffold-pocket test --learn`. It is a speed cache for standalone `scaffold-pocket test`: recorded coordinates, timing and scroll counts, so a replay skips the element search. This page is about that file.
 - **The runner's drift baseline** — `<scenario>.compiled.json` next to an `.ios.yaml` in a consumer repo's `.pocket/`. `pocket-run` records it itself on the first passing run of an `ios` block, and compares the screens of later runs against it (screen drift). The runner never replays from it: every `ios` block runs live through `scaffold-pocket test`.
 
 So `save_compiled` with `emit: true` writes the skill's `.compiled.json` next to the skill and a scenario into `.pocket/`, but never a `.compiled.json` into `.pocket/`: that file belongs to the runner.
@@ -122,6 +122,23 @@ To force full OCR and ignore compiled files:
 scaffold-pocket test --no-compiled apps/settings/check-about
 ```
 
+### Learning from a run
+
+```bash
+scaffold-pocket test --learn apps/settings/check-about
+```
+
+With `--learn`, `scaffold-pocket test` compiles a skill from its own runs:
+
+- **No fresh compiled file:** the skill runs live. When it passes, its `.compiled.json` is saved next to it with the hints `scaffold-pocket compile` would record from the same run: each labeled tap's coordinates and match strategy, each `scroll_to`'s scroll count and direction, each assertion's delay. A failed run saves nothing.
+- **A fresh compiled file:** the skill replays it as above. When the replay fails, the skill runs once more live, from the screen the failed replay left, and when that run passes its compiled file is saved again. When it fails too, the run fails and the old file stays.
+
+Some steps are learned as `passthrough`, so they run live on replay: a tap made on the Home Screen (a live tap goes to the icon above the label, a compiled one would land on the label), and a tap or `scroll_to` made after a `target:` step switched to something other than the iPhone. Nothing is saved for a skill that plays a scene, or for a YAML skill whose compiled file holds the recorded steps of the SKILL.md beside it. A skill that can't be saved still passes; the run says why on stderr.
+
+The learning run makes one extra screen read, of the screen the skill starts from (the file's `screenFingerprint`). A replay is not free of screen reads: each compiled tap still makes one screen read to check its element, as many as a live tap makes, and `wait_for`, assertions and `passthrough` steps read the screen live. What a replay saves is the read after each swipe of a `scroll_to`; a compiled tap goes to its recorded spot when its element is still there, and to where it is now when it moved.
+
+`--learn` is refused with `--dry-run`, and does nothing with `--no-compiled`.
+
 ## File Format
 
 ```json
@@ -197,7 +214,7 @@ The compiled file is invalidated when any of these change:
 | Window dimensions changed | `stale` | Device mismatch → warning, falls back to full OCR |
 | Format version bumped | `stale` | Version mismatch → warning, falls back to full OCR |
 
-Staleness checks return one of two `StalenessResult` values: `fresh` or `stale`. The screen content is not a staleness signal: `scaffold-pocket test` reads compiled files and never rewrites one, so a run cannot quietly re-bless a changed screen. It writes a compiled file only to the path `--compiled-out` names — the reference `pocket-run` records for an iOS scenario's drift check on its first green run or in accept mode.
+Staleness checks return one of two `StalenessResult` values: `fresh` or `stale`. The screen content is not a staleness signal: without `--learn`, `scaffold-pocket test` reads compiled files and never rewrites one, so a run cannot quietly re-bless a changed screen. It then writes a compiled file only to the path `--compiled-out` names — the reference `pocket-run` records for an iOS scenario's drift check on its first green run or in accept mode. With `--learn` it saves a skill's compiled file after a passing live run (see [Learning from a run](#learning-from-a-run)).
 
 When a compiled file is stale, the test runner prints a warning and runs the skill with full OCR. Recompile to update — either by running the skill again via AI (which records the steps again when it sees `[Compiled: stale]`) or via the CLI:
 

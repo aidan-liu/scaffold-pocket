@@ -46,6 +46,10 @@ struct TestRunConfig {
     let compiledOutPath: String?
     /// The file whose SHA-256 the `compiledOutPath` skill records as its source.
     let compiledSourcePath: String?
+    /// Learn from the run: a skill that passes live with no fresh compiled file
+    /// gets one next to it, and a skill whose compiled replay fails runs once
+    /// more live, saving a new one when that passes.
+    var learn = false
 }
 
 /// Orchestrates skill test execution from the CLI.
@@ -211,8 +215,11 @@ enum TestRunner {
             vision: vision
         )
 
-        // Load compiled skills if available. Only read: a test run writes one only
-        // where --compiled-out names it.
+        // Load compiled skills if available. A test run writes one only where
+        // --compiled-out names it, or next to a skill under --learn.
+        // Under --learn a live run keeps what each step found, to save as `compile` saves it.
+        let learner = config.learn && !config.dryRun && !config.noCompiled
+            ? SkillLearner(bridge: bridge) : nil
         var compiledMap: [String: CompiledSkill] = [:]
         if !config.noCompiled {
             let windowInfo = bridge.getWindowInfo()
@@ -234,10 +241,10 @@ enum TestRunner {
         var totalNormalSteps = 0
 
         for skill in skills {
-            let recorder = recordsScreens
+            var recorder = recordsScreens
                 ? StepScreenRecorder(describer: { executor.describer }) : nil
             recorder?.recordStart()
-            let result: ConsoleReporter.SkillResult
+            var result: ConsoleReporter.SkillResult
             if let compiled = compiledMap[skill.filePath] {
                 let compiledExecutor = CompiledStepExecutor(
                     bridge: bridge, input: observedInput,
@@ -257,10 +264,27 @@ enum TestRunner {
                 totalNormalSteps += compiled.steps.filter {
                     $0.hints?.compiledAction == .passthrough || $0.hints == nil
                 }.count
+                if let learner, !result.passed {
+                    // The screen changed since it was learned: walk it live once more.
+                    fputs("\nLearn: the compiled replay of \(skill.name) failed; running it live to re-learn it.\n",
+                          stderr)
+                    recorder = recordsScreens
+                        ? StepScreenRecorder(describer: { executor.describer }) : nil
+                    recorder?.recordStart()
+                    learner.begin(executor)
+                    result = executeSkill(skill: skill, executor: executor,
+                                          verbose: config.verbose, recorder: recorder,
+                                          learner: learner)
+                    totalNormalSteps += skill.steps.count
+                    if result.passed { learner.save(skill, result: result) }
+                }
             } else {
+                learner?.begin(executor)
                 result = executeSkill(skill: skill, executor: executor,
-                                      verbose: config.verbose, recorder: recorder)
+                                      verbose: config.verbose, recorder: recorder,
+                                      learner: learner)
                 totalNormalSteps += skill.steps.count
+                if let learner, result.passed { learner.save(skill, result: result) }
             }
             if config.captureKey != nil, !config.dryRun,
                let screen = executor.describer.describe() {
@@ -332,11 +356,13 @@ enum TestRunner {
     }
 
     /// Execute a single skill and return results. `recorder`, when given, reads
-    /// the settled screen after each step that ran.
+    /// the settled screen after each step that ran; `learner`, when given, keeps
+    /// what each step found for `--learn` to save.
     static func executeSkill(skill: SkillDefinition,
                              executor: StepExecutor,
                              verbose: Bool,
-                             recorder: StepScreenRecorder? = nil) -> ConsoleReporter.SkillResult {
+                             recorder: StepScreenRecorder? = nil,
+                             learner: SkillLearner? = nil) -> ConsoleReporter.SkillResult {
         let stepCount = skill.steps.count
         ConsoleReporter.reportSkillStart(
             name: skill.name, filePath: skill.filePath, stepCount: stepCount)
@@ -358,8 +384,10 @@ enum TestRunner {
                 continue
             }
 
+            learner?.willRun(executor)
             let result = executor.execute(step: step, stepIndex: index,
                                           skillName: skill.name)
+            learner?.didRun(index, step: step, result: result, executor: executor)
             recorder?.recordStep(index, result: result)
             stepResults.append(result)
             ConsoleReporter.reportStep(index: index, total: stepCount,

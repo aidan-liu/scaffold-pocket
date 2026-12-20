@@ -94,6 +94,20 @@ final class StepScreenCaptureTests: XCTestCase {
                        .dryRunWithCompiledOut)
     }
 
+    func testLearnFlagSetsLearn() throws {
+        let config = try TestRunner.parseArguments(["--learn", "block.yaml"])
+        XCTAssertTrue(config.learn)
+        XCTAssertEqual(config.skillArgs, ["block.yaml"])
+    }
+
+    func testLearnIsOffByDefault() throws {
+        XCTAssertFalse(try TestRunner.parseArguments(["block.yaml"]).learn)
+    }
+
+    func testLearnWithDryRunIsRefused() {
+        XCTAssertEqual(parseError(["--dry-run", "--learn", "block.yaml"]), .dryRunWithLearn)
+    }
+
     /// One argument that resolves to two skills (a glob) is refused before
     /// anything runs, and no compiled file appears.
     func testCompiledOutWithAGlobOfTwoSkillsRefusesTheRun() throws {

@@ -47,6 +47,7 @@ extension TestRunner {
         var captureKey: String?
         var compiledOutPath: String?
         var compiledSourcePath: String?
+        var learn = false
 
         /// The value after flag `args[i]`, advancing past it.
         func value(at i: inout Int) throws -> String {
@@ -77,6 +78,8 @@ extension TestRunner {
                 dryRun = true
             case "--no-compiled":
                 noCompiled = true
+            case "--learn":
+                learn = true
             case "--confirm-destructive":
                 confirmDestructive = true
             case "--agent":
@@ -107,6 +110,9 @@ extension TestRunner {
         if dryRun, reportJSONPath != nil {
             throw TestRunnerArgumentError.dryRunWithReport
         }
+        if dryRun, learn {
+            throw TestRunnerArgumentError.dryRunWithLearn
+        }
         switch (compiledOutPath, compiledSourcePath) {
         case (.some, nil):
             throw TestRunnerArgumentError.compiledFlagWithoutPartner(
@@ -123,7 +129,7 @@ extension TestRunner {
             break
         }
 
-        return TestRunConfig(
+        var config = TestRunConfig(
             skillArgs: skillArgs,
             junitPath: junitPath,
             screenshotDir: screenshotDir,
@@ -138,6 +144,8 @@ extension TestRunner {
             compiledOutPath: compiledOutPath,
             compiledSourcePath: compiledSourcePath
         )
+        config.learn = learn
+        return config
     }
 
     /// Resolve skill arguments to file paths.
@@ -293,6 +301,10 @@ extension TestRunner {
           --compiled-source <file>
                               The file whose SHA-256 the --compiled-out skill
                               records as its source (the scenario it came from)
+          --learn             Learn from the run: a skill that passes live gets a
+                              .compiled.json next to it, which later runs replay;
+                              a compiled replay that fails runs once more live
+                              and is learned again when that passes
           --screenshot-dir    Failure screenshot directory (default: ./pocket-test-results/)
           --timeout <sec>     wait_for timeout in seconds (default: \(EnvConfig.waitForTimeoutSeconds))
           --verbose, -v       Show detailed output
@@ -330,6 +342,7 @@ enum TestRunnerArgumentError: LocalizedError, Equatable {
     case compiledFlagWithoutPartner(given: String, missing: String)
     case compiledOutNeedsOneSkill(count: Int)
     case dryRunWithCompiledOut
+    case dryRunWithLearn
 
     var errorDescription: String? {
         switch self {
@@ -340,6 +353,9 @@ enum TestRunnerArgumentError: LocalizedError, Equatable {
             return "option '\(given)' needs '\(missing)' too"
         case .compiledOutNeedsOneSkill(let count):
             return "--compiled-out records exactly one skill, but \(count) were given"
+        case .dryRunWithLearn:
+            return "--dry-run cannot be combined with --learn: a dry run executes "
+                + "no step, so it has nothing to learn"
         case .dryRunWithCompiledOut:
             return "--dry-run cannot be combined with --compiled-out: a dry run executes "
                 + "no step, so it has no screens to record"

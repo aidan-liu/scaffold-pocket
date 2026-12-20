@@ -31,3 +31,8 @@ mirroir-mcp's own history is in its repository.
 - With `windowInput` on `auto`, swipes go as HID input: on macOS 26.7 a swipe
   posted to the window was accepted and nothing scrolled, so `scroll_to` gave
   up early. Taps and keys still go to the window.
+- Added `scaffold-pocket test --learn`: a skill with no fresh `.compiled.json`
+  that passes live gets one saved next to it, with the tap coordinates and
+  scroll counts `compile` would record, and later runs replay it. A replay
+  that fails runs once more live and is saved again when that passes. Each
+  compiled tap still reads the screen once to check its element.

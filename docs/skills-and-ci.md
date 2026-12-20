@@ -178,11 +178,12 @@ scaffold-pocket test --dry-run apps/settings/check-about    # validate without e
 | `--dry-run` | Parse and validate without executing (refused with `--report-json`: a dry run has no verdict to report) |
 | `--confirm-destructive` | Run steps that send, remove, spend, or reset something on the device. Without it, a run holding one is refused before any step executes, naming each. `reset_app:` counts as destructive except when the very next step is a `launch:` of the same app (exact name, case-sensitive after trimming): that pair only returns the app about to be driven to its root, the way every emitted `.ios.yaml` flow opens |
 | `--no-compiled` | Skip compiled skills, force full OCR |
+| `--learn` | Compile skills from their own runs: a skill with no fresh `.compiled.json` that passes live gets one saved next to it, and a skill whose compiled replay fails runs once more live and is saved again when that passes. Refused with `--dry-run`; does nothing with `--no-compiled`. See [Learning from a run](compiled-skills.md#learning-from-a-run) |
 | `--agent <name>` | AI diagnosis of a failed step (see [AI-Assisted Diagnosis](skills-and-ci.md#ai-assisted-diagnosis)) |
 
 Exit code `0` = all pass, `1` = any failure, `2` = refused arguments (an unknown option is named, never ignored). A skill whose every step was skipped is a failure, and a skill holding a step the parser cannot read (an unknown verb, a malformed `target:`) or cannot use (a `drag:` naming neither end, a `measure:` with no action) is refused before anything runs, `--dry-run` included. A skill holding an AI-only step (`verify`, `remember`, `summarize`, or a `condition`/`repeat` other than the one-line form `condition: visible "X" -> tap: X` / `repeat: until visible "X", max 8 -> swipe: up`) fails with `not evaluated: <step> needs an AI client`: the CLI has no AI to check it, so it never reports that skill as passed.
 
-`scaffold-pocket test` only reads `.compiled.json` files, never rewrites them; it writes one only to the path `--compiled-out` names. A compiled file stale for its source, format version or window size is named and the skill runs on live OCR.
+Without `--learn`, `scaffold-pocket test` only reads `.compiled.json` files, never rewrites them; it writes one only to the path `--compiled-out` names. A compiled file stale for its source, format version or window size is named and the skill runs on live OCR.
 
 ### Compiled Skills
 
