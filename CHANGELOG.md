@@ -42,5 +42,4 @@ mirroir-mcp's own history is in its repository.
 - `tape record` shows its 3-2-1 on screen over the phone, then a
   "Recording · ⌘Q to finish" badge in the screen's corner. ⌘Q finishes the
   recording, the same as Ctrl+C, and is kept from iPhone Mirroring so it
-  doesn't quit. `test` and `tape play` show the same on-screen countdown
-  (`SCAFFOLD_POCKET_COUNTDOWN`, 0 to 10 seconds, default 3).
+  doesn't quit.
