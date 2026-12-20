@@ -36,3 +36,6 @@ mirroir-mcp's own history is in its repository.
   scroll counts `compile` would record, and later runs replay it. A replay
   that fails runs once more live and is saved again when that passes. Each
   compiled tap still reads the screen once to check its element.
+- `test` and `tape play` count down 3, 2, 1 over the iPhone Mirroring window
+  before the first step, in a panel that takes no clicks or focus.
+  `SCAFFOLD_POCKET_COUNTDOWN` sets the seconds (0 to 10, 0 turns it off).

@@ -193,6 +193,9 @@ enum TestRunner {
             return 1
         }
 
+        // 3, 2, 1 over the phone before the first step, so the person keeps their hands off.
+        if !config.dryRun { RunCountdown.show(over: bridge.getWindowInfo()) }
+
         // Every step's input is judged for focus steals; the summary prints the totals.
         let observedInput = FocusObservingInput(wrapping: input, bridge: bridge)
 

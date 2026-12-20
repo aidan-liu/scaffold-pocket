@@ -530,6 +530,7 @@ enum TapeCommand {
             return 1
         }
         let bridge = MirroringBridge()
+        RunCountdown.show(over: bridge.getWindowInfo())
         let (input, failure) = toHomeScreen(bridge)
         if let failure {
             fputs("Error: \(failure.detail)\n", stderr)
